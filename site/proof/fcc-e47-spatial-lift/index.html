@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ℓ²(ℤ₅³) ⊗ V₂ ⊗ V₂ ⊗ V₂ ⟶ ⟨𝟏⟩ ⊗ E₄₇</title>
+<style>html{color-scheme:light dark}body{max-width:56rem;margin:auto;padding:1rem;font:1.15rem/1.65 Georgia,serif}h1{font-size:clamp(1.4rem,4vw,2.3rem)}section{border-top:1px solid #8888;padding:.9rem 0;overflow-wrap:anywhere}a{color:inherit}</style><main><h1>ℓ²(ℤ₅³) ⊗ V₂ ⊗ V₂ ⊗ V₂ ⟶ ⟨𝟏⟩ ⊗ E₄₇</h1>
+<section id="p1"><div>ℋᵢ = V₂ ⊗ V₂ ⊗ V₂ ≅ ℂ¹²⁵</div>
+<div>V₂ ⊗ V₂ ≅ ⨁_{ℓ=0}⁴ Vℓ</div>
+<div>Vℓ ⊗ V₂ ≅ ⨁_{|ℓ−2|≤j≤ℓ+2} Vⱼ</div>
+<div>C = (𝐉₁ + 𝐉₂ + 𝐉₃)²  C│Vⱼ = j(j + 1)I</div>
+<div>σ(C) = {0¹, 2⁹, 6²⁵, 12²⁸, 20²⁷, 30²², 42¹³}</div></section>
+<section id="p2"><div>K = (C − 6I)(C − 30I)  B = K² ⪰ 0</div>
+<div>E₄₇ = ker B = ker K ≅ 5V₂ ⊕ 2V₅</div>
+<div>σ(B) = {0⁴⁷, 11664²⁸, 12544⁹, 19600²⁷, 32400¹, 186624¹³}</div>
+<div>P₄₇ = 𝟙_{ {0} }(B)  tr P₄₇ = 25 + 22 = 47</div></section>
+<section id="p3"><div>G = ℤ₅³  |G| = 125  ℋₛ = ℓ²(G)</div>
+<div>S = {e₁, e₂, e₃, e₁−e₂, e₁−e₃, e₂−e₃}  Δ = S ∪ (−S)</div>
+<div>(Lf)(x) = ∑_{δ∈Δ} [f(x) − f(x+δ)]</div>
+<div>⟨f,Lf⟩ = ½∑_{x∈G,δ∈Δ} |f(x+δ) − f(x)|²</div>
+<div>⟨Δ⟩ = G ⇒ ker L = ⟨u₀⟩  u₀ = 𝟏/√125</div></section>
+<section id="p4"><div>χ𝓌(x) = exp(2πi w·x/5)/√125  w ∈ G</div>
+<div>Lχ𝓌 = λ(w)χ𝓌  λ(w) = 2∑_{s∈S} [1 − cos(2π w·s/5)]</div>
+<div>a(w) = #{s∈S ∣ w·s ≡ ±1 (mod 5)}</div>
+<div>b(w) = #{s∈S ∣ w·s ≡ ±2 (mod 5)}</div>
+<div>λ(w) = [5(a+b) + (b−a)√5]/2</div>
+<div>w ≠ 0 ⇒ a+b ≥ 3  #{w ∣ (a,b)=(3,0)} = 8</div>
+<div>γ = min(σ(L) ∖ {0}) = (15−3√5)/2  dim ker(L−γI) = 8</div>
+<div>Λ = max σ(L) = (25+3√5)/2  dim ker(L−ΛI) = 12</div></section>
+<section id="p5"><div>ℋ = ℋₛ ⊗ ℋᵢ ≅ ℂ¹⁵⁶²⁵  D = L ⊗ I₁₂₅ + I₁₂₅ ⊗ B</div>
+<div>Bv = βv ⇒ D(χ𝓌 ⊗ v) = (λ(w)+β)(χ𝓌 ⊗ v)</div>
+<div>λ,β ≥ 0 ⇒ [λ+β = 0 ⇔ λ = β = 0]</div>
+<div>ker D = ⟨u₀⟩ ⊗ E₄₇  P₀ = |u₀⟩⟨u₀| ⊗ P₄₇</div>
+<div>tr P₀ = 47  γ(D) = γ  dim ker(D−γI) = 8·47 = 376</div></section>
+<section id="p6"><div>Λ &lt; 11664 ⇒ 𝟙_{[0,11664)}(D) = I₁₂₅ ⊗ P₄₇ ≕ Π</div>
+<div>tr Π = 125·47 = 5875  P₀Π = ΠP₀ = P₀</div>
+<div>Ωᵢ = 47/125 = tr Π/15625 = 0.376</div>
+<div>Ω₀ = tr P₀/15625 = 47/15625 = Ωᵢ/125 = 0.003008</div></section>
+<section id="p7"><div>t ≥ 0 ⇒ ‖exp(−tD) − P₀‖₂ = exp(−tγ)</div>
+<div>v ∈ E₄₇  ‖v‖ = 1  w = (1,0,0)</div>
+<div>ψ₀ = (u₀ + χ𝓌) ⊗ v/√2</div>
+<div>exp(−itD)ψ₀ = [u₀ + exp(−itγ)χ𝓌] ⊗ v/√2</div></section>
+<section id="p8"><div>𝓑 = {δₓ ⊗ |m₁,m₂,m₃⟩ ∣ x∈G, mⱼ∈{−2,−1,0,1,2}}</div>
+<div>#{(r,s) ∣ [D]𝓑[r,s] ≠ 0} = 401875</div>
+<div>‖λ̂↑ − λ↑‖∞ &lt; 3.3 × 10⁻¹⁴  ‖ψ̂(0.4) − exp(−0.4iD)ψ₀‖₂ &lt; 5.6 × 10⁻¹⁵</div></section>
+<a href="fcc_e47_validation.py" download aria-label="Download Python validator">⟨𝑓⟩ ↓</a></main></html>
