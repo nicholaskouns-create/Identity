@@ -16,6 +16,7 @@ cp formal/e47/E47Spectral.lean formal/e47/E47Spectral.v formal/e47/TowerIdentity
 cp formal/e47/E47WeightAlgebra.lean formal/e47/E47WeightAlgebra.v "$workdir/"
 cp formal/e47/E47TowerKernel.lean formal/e47/E47TowerKernel.v "$workdir/"
 cp formal/e47/E47OddsContraction.lean formal/e47/E47OddsContraction.v "$workdir/"
+cp formal/e47/E47FiveStageFilter.v "$workdir/"
 (
   cd "$workdir"
   lean E47Spectral.lean
@@ -27,6 +28,7 @@ cp formal/e47/E47OddsContraction.lean formal/e47/E47OddsContraction.v "$workdir/
   coqc -q E47TowerKernel.v
   lean E47OddsContraction.lean
   coqc -q E47OddsContraction.v
+  coqc -q E47FiveStageFilter.v
 )
 python3 simulation/validate_e47.py
 # Matrix projector: Coq (about 1 minute) and the exact-integer Python cross-check.
@@ -40,4 +42,4 @@ cp formal/e47/E47MatrixProjector.v formal/e47/E47OddsContraction.v formal/e47/E4
 rm -rf "$mpdir"
 python3 simulation/e47_tqgnn/matrix_projector_check.py
 python3 simulation/e47_tqgnn/odds_link_check.py
-echo "PASS: Lean spectral, Coq spectral, Coq tower, Lean weight algebra, Coq weight algebra, Lean tower-kernel link, Coq tower-kernel link, Lean odds contraction, Coq odds contraction, Python 125x125 validation, Coq matrix projector, Coq odds link, Python matrix projector check, Python odds link check"
+echo "PASS: Lean spectral, Coq spectral, Coq tower, Lean weight algebra, Coq weight algebra, Lean tower-kernel link, Coq tower-kernel link, Lean odds contraction, Coq odds contraction, Coq five-stage filter, Python 125x125 validation, Coq matrix projector, Coq odds link, Python matrix projector check, Python odds link check"
