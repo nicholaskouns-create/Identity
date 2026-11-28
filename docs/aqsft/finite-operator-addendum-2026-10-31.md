@@ -33,3 +33,15 @@ For D_i=yσ_x, y=172/125, t=0.37, U=exp(−itD_i): transition probability 0.2375
 - August validation ZIP: SHA-256 `a36fb4e4a9e8c6edb5270c853a6690e562351da5d2b2ec2d151bd038486ed663` (unchanged).
 - Local finite-operator Python/SymPy model executed October 31, 2026. Exact moment assertions and unitary test passed. This addendum does not claim Lean/Coq compilation.
 - New independently derived physical predictions: **zero**. New explicit computations: centered scalar moments, finite Dirac moments, intertwiner compatibility/counterexample.
+
+## Verified E₄₇ → Standard Model derivation (2026-11-28)
+
+This is an additive pointer only. It does not modify the October 31 finite-operator calculations or the August certificate above.
+
+The verified Lean and Python derivation **E₄₇ ⟶ S(U(3) × U(2)) ⟶ 5̄ ⊕ 10: Verified Derivation and Exact Obstruction Boundary from the Locked E₄₇ Spectral Kernel** is copied in this folder as `E47_StandardModel_Derivation.lean` and `e47_standard_model_derivation.py`. The canonical kernel-authority copy lives in E47-Kartekeya:
+
+https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/standard-model-derivation
+
+Lean 4.36 core (no Mathlib): 60 theorems, no `sorry`, standard axioms only. Python (numpy/sympy): 75/75 checks pass. The kernel does not force n = 3 generations, the Yukawa matrices, or a unique ℒ_SM.
+
+**Hubs:** [E47-Kartekeya](https://github.com/nicholaskouns-create/E47-Kartekeya) · [E47 Identity](https://nicholaskouns-create.github.io/e47-identity/) · [Instruments](https://nicholaskouns-create.github.io/instruments/) · [Public App Index](https://gem-sunny-beacon-mountain.grok.me/)
