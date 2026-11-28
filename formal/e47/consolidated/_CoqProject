@@ -1,0 +1,8 @@
+# Coq 8.20.x project for the consolidated E47 proofs (stdlib only; no external libraries).
+# Each file is self-contained; check.sh compiles them one by one outside the repository.
+-R . E47Consolidated
+kartekeya/KKPSpectralBridge.v
+kartekeya/U5Closure.v
+genesis/M.v
+time/SpinFlowBridge.v
+drive/PQC_NTT_SHOE.v
