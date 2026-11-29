@@ -22,6 +22,12 @@ It does not replace the map, the outage feed or the certified spectral monitor. 
 
 Tests: `node --test grid/lab/core.test.mjs` from the Identity repository root.
 
+## Detached signed receipt export (KKP-GRID-LAB-RECEIPT-1)
+
+The Proof view now has a **Download signed receipt + RO-Crate** button. It signs the exact downloaded UTF-8 receipt payload with browser WebCrypto ECDSA P-256, verifies the result immediately, and downloads the receipt JSON, a detached signature envelope (public JWK, IEEE-P1363 signature, SHA-256), and RO-Crate 1.1 JSON-LD metadata. The private key is ephemeral and is not exported. This provides independent content-integrity checking relative to the embedded public key, not authenticated identity or post-quantum security. Browser multi-download permissions may need to be enabled. HTTPS is required for WebCrypto.
+
+Related research: [AES × KKP-R spectral constraint instrument](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/). This is additive and does not change the separate live GRID landing page.
+
 ## Evidence
 
 The same marks as the monitor. ● live means Open-Meteo answered. ○ stand-in means it did not, and the page says so. △ model means the formula is the one printed on the page. ■ published means LBNL-2001637 or the pinned IEEE topology.
