@@ -29,5 +29,6 @@ The computed SVG geometry files are generated from the analytic energies and the
 - `manton_ruback_validation.json` — full precision and scope evidence.
 - `manton_ruback_4qubit.qasm` — four-qubit OpenQASM 3 quantum dynamics circuit.
 - `quantum_circuit_checks.json` — gate-matrix residuals.
+- `validate_quantum_circuit.py` — independently parses the published OpenQASM gate sequence and checks its matrices and 160-step statevector evolution.
 - `manton_ruback_energy.svg` — computed identity and conformal energy.
 - `quantum_statevector.svg` — computed initial and exact-final quantum probabilities.
