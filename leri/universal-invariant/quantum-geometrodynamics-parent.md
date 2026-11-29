@@ -137,6 +137,12 @@ print("PASS: embedding identity, E47 multiplicities, gap, contraction, unitary p
 | Interacting anomaly-free quantum gravity | Open |
 | Physical quantum gravitational evidence | Not performed |
 
+## Verified archival and computational receipt — 2026-11-29
+
+The Python checks in §V were **executed in the current working container**, with outputs: embedding symbolic residual `(0,0)ᵀ`; multiplicities `(1,3,5,4,3,2,1)`; carrier `125`; kernel `47`; nonzero A spectrum `{11664,12544,19600,32400,186624}`; contraction `0.8823529411764706 = 15/17`; finite unitary residual `2.220446049250313 × 10⁻¹⁶`; protected displacement `0.0`. These are a local computational reproduction, not a physical quantum-device experiment.
+
+[Archived complete formalism in Google Drive](https://docs.google.com/document/d/1oQ448FVgeRJvkZQ4Mq5OFaAaz7ebUqxJVTS_y5YVMBA/edit)
+
 ## VI. Existing-city navigation
 
 - [Universal Recursive Identity parent](https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/)
