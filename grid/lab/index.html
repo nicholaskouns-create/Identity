@@ -1133,7 +1133,9 @@ function renderProof() {
       <div class="row" style="margin-top:12px">
         <button class="btn primary" id="hash" type="button">Hash this run</button>
         <button class="btn" id="download" type="button">Download receipt</button>
+        <button class="btn" id="signed-download" type="button">Download signed receipt + RO-Crate</button>
       </div>
+      <p class="note">Related mathematical instrument: <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/">AES × KKP-R exact spectrum</a>. The detached signature is ECDSA P-256 (not post-quantum); the included public key verifies integrity, not independently authenticated signer identity.</p>
       <p class="hash" id="hash-out">${state.receipt ? esc(state.receipt) : "No hash yet."}</p>
     </div>`;
 }
@@ -1310,6 +1312,71 @@ function onMainInput(event) {
   if (again) again.focus();
 }
 
+
+async function exportSignedGridLabReceipt(jsonBytes) {
+  if (!globalThis.crypto?.subtle) throw new Error("WebCrypto requires HTTPS or a secure origin");
+  const bytes = new TextEncoder().encode(jsonBytes);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("");
+  const keys = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]
+  );
+  const signature = new Uint8Array(await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" }, keys.privateKey, bytes
+  ));
+  const verified = await crypto.subtle.verify(
+    { name: "ECDSA", hash: "SHA-256" }, keys.publicKey, signature, bytes
+  );
+  if (!verified) throw new Error("Local ECDSA signature verification failed");
+  const filename = "kkp-grid-lab-receipt-1.json";
+  const sigFile = "kkp-grid-lab-receipt-1.sig.json";
+  const b64 = btoa(Array.from(signature, c => String.fromCharCode(c)).join(""));
+  const sig = {
+    schema: "KKP-GRID-LAB-SIG-1",
+    algorithm: "ECDSA-P256-SHA256",
+    signatureEncoding: "IEEE-P1363",
+    target: filename, targetSha256: hex,
+    publicKeyJwk: await crypto.subtle.exportKey("jwk", keys.publicKey),
+    signatureBase64: b64
+  };
+  const roCrate = {
+    "@context": "https://w3id.org/ro/crate/1.1/context",
+    "@graph": [
+      { "@id": "ro-crate-metadata.json", "@type": "CreativeWork",
+        conformsTo: { "@id": "https://w3id.org/ro/crate/1.1" }, about: { "@id": "./" } },
+      { "@id": "./", "@type": "Dataset",
+        name: "GRID Laboratory IEEE 14-bus dual-solver verification run",
+        description: "Browser-executed incidence-Gauss and stamp-CG verification with detached ECDSA signature.",
+        datePublished: new Date().toISOString(),
+        hasPart: [{ "@id": filename }, { "@id": sigFile }],
+        mentions: [{ "@id": "#dual-solver" }] },
+      { "@id": filename, "@type": "File", encodingFormat: "application/json",
+        sha256: hex, isBasedOn: { "@id": "#case14" } },
+      { "@id": sigFile, "@type": "File", encodingFormat: "application/json",
+        about: { "@id": filename } },
+      { "@id": "#case14", "@type": "Dataset", name: "IEEE 14-bus DC benchmark" },
+      { "@id": "#dual-solver", "@type": "CreateAction",
+        name: "DC twin: incidence-Gauss and stamp-CG",
+        object: { "@id": "#case14" }, result: { "@id": filename } }
+    ]
+  };
+  for (const [name, payload] of [
+    [filename, jsonBytes],
+    [sigFile, JSON.stringify(sig, null, 2)],
+    ["ro-crate-metadata.json", JSON.stringify(roCrate, null, 2)]
+  ]) {
+    const url = URL.createObjectURL(new Blob([payload], {type:"application/json"}));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+  return hex;
+}
+
 async function onMainClick(event) {
   const bus = event.target.closest("[data-bus]");
   if (bus && state.view === "twin") {
@@ -1344,7 +1411,7 @@ async function onMainClick(event) {
     render();
     return;
   }
-  if (event.target.id === "hash" || event.target.id === "download") {
+  if (event.target.id === "hash" || event.target.id === "download" || event.target.id === "signed-download") {
     const body = receiptBody(twinCase());
     const text = canonicalize(body);
     const hex = await sha256Hex(text);
@@ -1357,6 +1424,14 @@ async function onMainClick(event) {
       a.download = `grid-lab-receipt-${hex.slice(0, 12)}.json`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+    if (event.target.id === "signed-download") {
+      try {
+        const exactPayload = JSON.stringify({ sha256: hex, body }, null, 2);
+        state.receipt = await exportSignedGridLabReceipt(exactPayload);
+      } catch (error) {
+        state.receipt = "Signing failed: " + String(error?.message || error);
+      }
     }
     render();
   }
