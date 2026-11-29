@@ -1,0 +1,26 @@
+{
+  "record": "HKT-E47-ACCORDANT-FINITE-20261129",
+  "method": "SymPy analytical identities; exact finite Casimir; NumPy/SciPy finite matrix and statevector simulation",
+  "execution": "executed locally on 2026-11-29",
+  "kg_polar_expansion": "PASS",
+  "accordant_multiplier_and_continuity": "PASS",
+  "arbitrary_1plus1_embedding_residual": "0",
+  "carrier_dimension": 125,
+  "protected_dimension": 47,
+  "contraction_ratio": "15/17",
+  "unitary_residual": 2.220446049250313e-16,
+  "pauli_tensor_anomaly_decomposition_residual": 1.734723475976807e-18,
+  "nonzero_complement_anomaly_norm": 0.789028795418773,
+  "protected_survival": 0.9999999999999998,
+  "cross_sector_survival": 0.5849835714501204,
+  "mass_ratios_by_j": [
+    "5/3",
+    "28/27",
+    "0",
+    "1",
+    "35/27",
+    "0",
+    "4"
+  ],
+  "boundary": "No continuum regulated quantum-gravity anomaly closure or physical quantum hardware result."
+}
