@@ -1,0 +1,24 @@
+name: E47 Quantum Energy and Variational Selection — Python Verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/e47-quantum-energy/**'
+      - 'website/interfaces/e47-quantum-energy/**'
+      - '.github/workflows/e47-quantum-energy-variational.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-python-quantum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy
+      - name: E47 original twelve-section exact and Hermitian quantum energy proof
+        run: python research/e47-quantum-energy/e47_quantum_energy_proof.py
+      - name: Parameter-free variational bound and 8-qubit unitary dilation
+        run: python research/e47-quantum-energy/validate.py
