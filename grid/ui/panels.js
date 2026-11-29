@@ -456,7 +456,8 @@ export function renderDataCenters(el, D) {
     mapped = `<div class="row"><div class="big">${n.toLocaleString()}<small>sites</small></div>
         <div class="kv"><span>Campuses</span><b>${k('campus').toLocaleString()}</b><span>Buildings</span><b>${k('building').toLocaleString()}</b><span>Markers only</span><b>${k('point').toLocaleString()}</b><span>Building area</span><b>${DC.area(m2, true)}</b></div></div>
       ${top.length ? `<ol class="outlist dclist">${top.map(([f, a]) => { const t = D.tally.byFips.get(f); return `<li><button class="outrow dcrow" data-fips="${esc(f)}"><span class="n">${esc(t?.sites[0]?.county || f)}</span><b>${esc(DC.energy(a.mwh))}</b><small>${t ? `${t.n.toLocaleString()} mapped · ${esc(DC.area(t.m2, true))} · ` : ''}${pct(a.share)} of ${esc(a.st)} footprint</small></button></li>`; }).join('')}</ol>` : ''}
-      <div class="legend"><button class="link-btn" id="dc-fit">Show all on the map</button><span>${D.osmBase ? `OpenStreetMap as of ${esc(new Date(D.osmBase).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }))}` : ''}${D.stale ? ' · last good snapshot' : ''}</span></div>`;
+      <div class="legend"><button class="link-btn" id="dc-fit">Show all on the map</button><span>${D.osmBase ? `OpenStreetMap as of ${esc(new Date(D.osmBase).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }))}` : ''}${D.coverage ? '' : D.stale ? ' · last good snapshot' : ''}</span></div>
+      ${D.coverage ? `<p class="note${D.coverage.missing ? ' err' : ''}">${D.coverage.missing ? `These counts cover ${D.coverage.of - D.coverage.missing} of ${D.coverage.of} Census divisions: ` : ''}${esc(D.coverage.text)}.</p>` : ''}`;
   } else mapped = `<p class="note">${D.err ? `OpenStreetMap data centers did not load: ${esc(D.err)}` : D.busy ? 'Reading the data centers mapped in OpenStreetMap…' : 'Data centers load with the map.'}</p>`;
   // 3. The county map.
   const M = D.metric ? DC.METRICS[D.metric] : null;
@@ -486,7 +487,7 @@ function countyCard(D) {
   const s = D.sel;
   if (!s) return `<p class="note">Tap a county while counties are coloured, search for one (press /), or allow location to see your own: its electricity this hour and by year, the water it withdraws, and its data centers.</p><button class="btn small" id="dc-locate">◎ Use my location</button>`;
   const { row, now, w, t, a } = dcCountyFigures(D, s.fips);
-  const st = s.st, stName = stateName(st);
+  const st = s.st, stName = stateName(st), gone = D.coverage?.goneStates?.get(st) || null;
   if (!row && !w && !t) return `<div class="dccard"><div class="wk"><span>${esc(s.label)}</span></div><p class="note">${/^(02|15|72|78|60|66|69)/.test(s.fips) ? 'NREL’s county electricity covers the contiguous United States only.' : s.fips.startsWith('09') ? 'NREL publishes Connecticut by its nine planning regions, which this county map does not use.' : 'No county figures for this place.'}</p></div>`;
   const P = D.P, yrs = P?.years || [], mwh23 = row ? row.mwh.at(-1) : null;
   const main = row ? P.zones[row.zone] : null, mainBa = row?.bas[0] ? P.ba[row.bas[0].ba] : null;
@@ -496,7 +497,7 @@ function countyCard(D) {
     ['Electricity now', nowTxt, nowSub],
     ['Electricity, 2023', mwh23 != null ? DC.energy(mwh23) : '—', row ? `${ev('PUBLISHED', 'NREL')} ${row.pop ? (mwh23 / row.pop).toFixed(1) + ' MWh/person' : ''}` : 'not in NREL'],
     ['Water withdrawn, 2015', w ? DC.mgd(w.total) : '—', w ? `${ev('PUBLISHED', 'USGS')} ${w.pop_k ? Math.round((w.total * 1e6) / (w.pop_k * 1e3)).toLocaleString() + ' gal/person/day' : ''}` : D.water ? 'not in USGS' : D.wErr ? 'unavailable' : 'loading'],
-    ['Data centers mapped', t ? t.n.toLocaleString() : D.list ? '0' : '—', t ? `${ev(D.via || 'RELAY', 'OSM')} ${esc(DC.area(t.m2, true))}` : D.list ? 'none in OpenStreetMap' : 'loading'],
+    ['Data centers mapped', t ? t.n.toLocaleString() : D.list && !gone ? '0' : '—', t ? `${ev(D.via || 'RELAY', 'OSM')} ${esc(DC.area(t.m2, true))}` : gone ? `no data yet for ${esc(gone)}` : D.list ? 'none in OpenStreetMap' : 'loading'],
   ];
   const served = row ? `<div class="kv dcserve"><span>Served by</span><b>${esc(mainBa?.name || row.bas[0]?.ba || '')}${main && main.ba !== row.zone ? ` · ${esc(main.name)}` : ''}${row.bas.length > 1 ? ` <small>+${row.bas.length - 1} more, ${pct(1 - row.bas[0].frac)}</small>` : ''}</b>
       ${now && Number.isFinite(now.mw) ? `<span>EIA-930 hour</span><b>${hourText(now.t)} · ${esc(now.parts.map((p) => `${p.ba} ${DC.power(p.baMw)}`).join(' + '))}</b>` : ''}

@@ -206,9 +206,10 @@ export function updateSources(root, st, settings) {
   const tb = root.querySelector('#src-table'); if (!tb) return;
   const relay = root.querySelector('#set-relay'); if (relay && !relay.value) relay.value = settings.relayUrl;
   const key = root.querySelector('#set-eia'); if (key && !key.value && settings.eiaKey) key.value = settings.eiaKey;
-  tb.innerHTML = `<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tr><th>Source</th><th>Publisher</th><th>Evidence</th><th>Status</th><th>Updated</th></tr>` + SOURCES.map((s) => {
+  // On a phone each row becomes a card (grid.css, table.t.src-table under 760px): data-k names each cell there.
+  tb.innerHTML = `<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tr class="hd"><th>Source</th><th>Publisher</th><th>Evidence</th><th>Status</th><th>Updated</th></tr>` + SOURCES.map((s) => {
     const x = st.status[s.id] || {};
     const dot = x.state === 'ok' ? 'ok' : x.state === 'error' ? 'err' : x.state === 'loading' ? 'warn' : 'idle';
-    return `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a><br><small style="color:var(--faint)">${esc(s.why)}</small></td><td style="text-align:left">${esc(s.provider)}</td><td>${ev(s.evidence)}</td><td style="text-align:left"><span class="dot ${dot}"></span> ${esc(x.state || 'idle')}${x.detail ? `<br><small style="color:var(--faint)">${esc(x.detail)}</small>` : ''}</td><td>${x.at ? ago(x.at) : '—'}${s.cadence ? `<br><small style="color:var(--faint)">every ${s.cadence >= 60 ? s.cadence / 60 + ' min' : s.cadence + ' s'}</small>` : ''}</td></tr>`;
+    return `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a><br><small style="color:var(--faint)">${esc(s.why)}</small></td><td data-k="Publisher" style="text-align:left">${esc(s.provider)}</td><td data-k="Evidence">${ev(s.evidence)}</td><td data-k="Status" style="text-align:left"><span class="dot ${dot}"></span> ${esc(x.state || 'idle')}${x.detail ? `<br><small style="color:var(--faint)">${esc(x.detail)}</small>` : ''}</td><td data-k="Updated">${x.at ? ago(x.at) : '—'}${s.cadence ? `<br><small style="color:var(--faint)">every ${s.cadence >= 60 ? s.cadence / 60 + ' min' : s.cadence + ' s'}</small>` : ''}</td></tr>`;
   }).join('');
 }

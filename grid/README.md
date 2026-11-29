@@ -121,7 +121,7 @@ The Eastern and Western Interconnections do not publish a live public frequency;
 **Where the data centers are.** Every feature in OpenStreetMap tagged `telecom=data_center` or `building=data_center` in the United States. PNNL's IM3 Open Source Data Center Atlas is built from the same source.
 - **On the map.** A violet glow where they cluster; from regional zoom, a die for each site, sized by its footprint; close in, the mapped outline of each campus (dashed) and building.
 - **Counting.** A building inside a mapped campus, or a marker inside a mapped building, counts once, with the larger one. A site nobody has mapped does not appear, and OpenStreetMap does not record power or water.
-- **Where it comes from.** Grid's daily relay asks Overpass once a day for everyone (`.github/workflows/grid-daily.yml`, branch `grid-daily`). A phone reads only the sites (`datacenter-sites.json`, a few hundred kilobytes); the outlines load once the map is zoomed in close. When no snapshot is reachable, the browser asks Overpass itself, with the same query and the same code.
+- **Where it comes from.** Grid's daily relay reads Overpass once a day for everyone (`.github/workflows/grid-daily.yml`, branch `grid-daily`), one Census division at a time. A division's answer is used only if it is whole and current; one no server answers well keeps its last good copy, dated, or is named as missing, and the panel and Sources say which. A phone reads only the sites (`datacenter-sites.json`, a few hundred kilobytes); the outlines load once the map is zoomed in close. When no snapshot is reachable, the browser asks Overpass itself, with the same code, and refuses an answer Overpass cut short.
 - **The popup** gives the operator, what was mapped, the footprint, the address and start date where mapped, the county, and a link to the feature on OpenStreetMap.
 
 **The nation.** LBNL's *2024 United States Data Center Energy Usage Report* (LBNL-2001637): data centers used **176 TWh** in 2023, **4.4%** of U.S. electricity, about 20.1 GW on average, and **325–580 TWh** by 2028 (p. 7). They consumed **66 billion liters** of water on site (p. 57) and about **800 billion liters** at the power plants that supply them (p. 58).
@@ -145,7 +145,7 @@ The Eastern and Western Interconnections do not publish a live public frequency;
 
 **Water by county.** USGS, *Estimated Use of Water in the United States County-Level Data for 2015* (Dieter and Linsey 2018, version 2.0, doi:10.5066/F7TB15V5), the last national compilation made county by county.
 - Total withdrawals, fresh and saline, ground and surface water, and withdrawals for thermoelectric power, irrigation, public supply, industry, mining, aquaculture, livestock and domestic wells.
-- The daily relay reads it from ScienceBase and publishes it only if its counties add up to USGS's national **322 billion gallons a day** (Circular 1441) within 1.5%. The dataset is fixed, so a passing copy is carried forward.
+- The daily relay reads it from ScienceBase (its direct file link, else its item record) and publishes it only if its counties add up to USGS's national **322 billion gallons a day** (Circular 1441) within 1.5%. The dataset is fixed, so a passing copy is carried forward. USGS retired the NWISWeb water-use pages in 2025–26, so ScienceBase is the source.
 - USGS counts water **withdrawn**, much of which returns to rivers; LBNL counts water **consumed**. The panel says so wherever both appear.
 - Drought for the county you are reading about comes from the U.S. Drought Monitor through `grid-live`, as in the Water panel.
 
@@ -253,12 +253,12 @@ The relay also publishes the latest EIA-930 demand of every balancing authority 
 
 **The daily relay.** `.github/workflows/grid-daily.yml` runs once a day, and whenever its code changes on `main`:
 
-1. `tools/grid/daily.py` asks Overpass for every U.S. data center in OpenStreetMap and writes `datacenters.json`.
+1. `tools/grid/daily.py` asks Overpass for every U.S. data center in OpenStreetMap, in nine queries (one per Census division, whole states), and writes `datacenters.json`. It tries the main instance, Private.coffee and VK Maps in turn, the one answering best first. An answer is refused if Overpass stopped early (a `remark`), if OpenStreetMap on that server is more than seven days behind, if any state's boundary is missing, if it holds fewer than three features, or if it holds under half of the division's last good count read within thirty days. A refused division keeps its last good copy with its date, or is listed as missing. Every attempt, refused or used, is logged in `daily.json` and shown in the run's summary on GitHub.
 2. `tools/grid/dc_sites.mjs` counts the sites with the browser's own code (`grid/live/datacenters.js`) and writes `datacenter-sites.json`.
-3. The first time, `daily.py` reads USGS's 2015 county water use from ScienceBase, checks it against 322 billion gallons a day, and writes `water-use.json`.
-4. It force-pushes them to the orphan branch **`grid-daily`**. A source that fails keeps the last good file, marked stale with its error.
+3. Until it has a passing copy, `daily.py` reads USGS's 2015 county water use from ScienceBase (the direct file link, then the item record; the relay's own User-Agent first, a browser's only after a refusal), checks it against 322 billion gallons a day, and writes `water-use.json` with the route that worked and every refusal.
+4. It force-pushes them to the orphan branch **`grid-daily`**. A source that fails keeps the last good file, marked with its error.
 
-It needs no secret.
+It needs no secret. On a pull request that changes the relay it runs the same fetches and publishes nothing, so the summary shows what each server answers before the change reaches `main`.
 
 **Turning it on in the GitHub website:**
 
@@ -413,8 +413,12 @@ node tools/grid/test_grid_datacenters.mjs
 # the same in the real app, headless, with synthetic publisher fixtures (serve the repository on :8765 first)
 node tools/grid/test_grid_datacenters_browser.mjs
 
+# the daily relay against simulated servers, including a replay of its first run
+python3 tools/grid/test_daily.py
+
 # one daily relay run by hand
 pip install requests openpyxl && python3 tools/grid/daily.py --out out && node tools/grid/dc_sites.mjs out/datacenters.json out/datacenter-sites.json
+python3 tools/grid/daily.py --summary out/daily.json
 
 # alert service: encryption against http_ece, VAPID against an independent verifier, then end to end
 npm install --prefix /tmp/wpt web-push@3.6.7 http_ece@1.2.0
@@ -455,7 +459,7 @@ tools/grid/supabase/grid-live/index.ts   the edge function for ERCOT, ODIN, HHS 
 tools/grid/supabase/grid-alerts/         the alert service: index.ts (requests and the sweep), logic.ts (what is due), webpush.ts (RFC 8291 + VAPID)
 tools/grid/supabase/migrations/          its two tables and the five-minute schedule
 tools/grid/  build_grid_data.py, acceptance.py, prng.py, relay.py, render_share_card.py, share_card.html, install_door.py,
-             build_county_power.py, daily.py, dc_sites.mjs
+             build_county_power.py, daily.py, test_daily.py, dc_sites.mjs
 .github/workflows/grid-live.yml, grid-daily.yml, grid-datacenters-browser.yml
 ```
 

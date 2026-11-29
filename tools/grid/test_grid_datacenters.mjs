@@ -208,4 +208,26 @@ assert.equal(DC.power(812.4), '812 MW'); assert.equal(DC.power(1590), '1.59 GW')
 assert.equal(DC.mgd(58.3), '58.3 Mgal/d'); assert.equal(DC.mgd(0.36), '360 thousand gal/d');
 ok('numbers read as people say them: ft², MW and GW, GWh and TWh, Mgal/d');
 
+// 14. The relay's reading of Overpass and ScienceBase, with every server simulated (tools/grid/test_daily.py), including
+//     a replay of the first real run, when a months-old partial copy of OpenStreetMap was published as the nation.
+const relay = JSON.parse(execFileSync('python3', [join(here, 'test_daily.py')], { encoding: 'utf8' }).trim().split('\n').at(-1));
+assert.ok(relay.checks >= 10, `test_daily.py: ${relay.checks} checks`);
+ok(`daily relay: ${relay.checks} checks on Overpass divisions, refusals, last good copies and ScienceBase routes`);
+
+// 15. The browser refuses a partial Overpass answer in the relay's words, and reads the relay's divisions back.
+const remark = 'runtime error: Query timed out in "query" at line 1 after 241 seconds.';
+const pyWhy = py(`from daily import check_answer\nfrom datetime import datetime, timezone\nprint(json.dumps(check_answer(json.load(sys.stdin), ["VA"], datetime(2026, 11, 29, tzinfo=timezone.utc))))`, JSON.stringify({ ...overpass, remark }));
+assert.equal(DC.overpassProblem({ ...overpass, remark }), pyWhy);
+assert.equal(DC.overpassProblem(overpass), null);
+const regions = [['new-england', 'New England', ['CT', 'ME']], ['mountain', 'Mountain', ['AZ']], ['pacific', 'Pacific', ['CA', 'OR']]].map(([id, name, states]) => ({ id, name, states, ok: true, features: 10, osm_base: '2026-11-29T06:00:00Z', read_utc: '2026-11-29T09:41:00Z', server: 'overpass-api.de' }));
+assert.equal(DC.coverageNote(regions), null, 'every division fresh: nothing to say');
+assert.equal(DC.coverageNote(null), null, 'a browser’s own read has no divisions');
+const gaps = [{ ...regions[0], ok: false, carried: true, read_utc: '2026-11-28T09:41:00Z' }, { ...regions[1], ok: false, missing: true, features: 0 }, { ...regions[2], ok: false, missing: true, features: 0 }];
+assert.deepEqual(DC.coverageNote(gaps), { text: 'no data yet for Mountain and Pacific · New England kept from Nov 28', missing: 2, of: 3, goneStates: new Map([['AZ', 'Mountain'], ['CA', 'Pacific'], ['OR', 'Pacific']]) });
+const lightR = DC.lightSites({ ...js, regions: gaps, complete: false, stale: true, error: 'no good Overpass answer for Mountain (missing)' });
+assert.equal(lightR.complete, false); assert.equal(lightR.regions.length, 3);
+assert.deepEqual(Object.keys(lightR.regions[0]).sort(), ['carried', 'features', 'id', 'name', 'ok', 'osm_base', 'read_utc', 'states'], 'divisions travel with their states, not the servers’ notes');
+assert.equal(DC.lightSites(js).complete, true); assert.equal(DC.lightSites(js).regions, null);
+ok('a partial Overpass answer is refused in the relay’s words; the relay’s divisions read back as one line on what is missing');
+
 console.log(`data centers: ${n} checks passed`);

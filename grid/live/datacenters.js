@@ -126,10 +126,14 @@ export const addrOf = (t) => [[t?.['addr:housenumber'], t?.['addr:street']].filt
 // The sites alone, for the national map: what the relay publishes as datacenter-sites.json (tools/grid/dc_sites.mjs
 // runs lightSites on the day's snapshot), so a phone reads a few hundred kilobytes instead of every outline.
 export const LIGHT_FIELDS = ['id', 'kind', 'lon', 'lat', 'area_m2', 'buildings_m2', 'parts', 'name', 'operator', 'address', 'city', 'start_date'];
+// What the relay says about each Census division it read (tools/grid/daily.py): fresh, kept from an earlier day, or missing.
+export const REGION_FIELDS = ['id', 'name', 'states', 'ok', 'carried', 'missing', 'features', 'osm_base', 'read_utc'];
 export function lightSites(compact) {
   const { top } = siteIndex(compact);
   const r5 = (x) => Math.round(x * 1e5) / 1e5;
-  return { schema: 'KKP-GRID-DC-SITES-1.0', generated_utc: compact.generated_utc || null, osm_base: compact.osm_base || null, stale: !!compact.stale, error: compact.error || null,
+  const regions = Array.isArray(compact.regions) ? compact.regions.map((r) => Object.fromEntries(REGION_FIELDS.filter((k) => r[k] != null).map((k) => [k, r[k]]))) : null;
+  return { schema: 'KKP-GRID-DC-SITES-1.0', generated_utc: compact.generated_utc || null, osm_base: compact.osm_base || null, stale: !!compact.stale,
+    complete: compact.complete !== false, regions, error: compact.error || null,
     features: compact.elements.length, rules: footprintRules(top), fields: LIGHT_FIELDS,
     rows: top.map((s) => [s.id, s.kind, r5(s.lon), r5(s.lat), Math.round(s.area), Math.round(s.bldg), s.parts, s.name || null, s.operator || null, s.addr || null, s.city || null, s.start || null]) };
 }
@@ -298,8 +302,27 @@ export async function fetchDailyDataCenters() {
   if (!j || j.schema !== 'KKP-GRID-DC-1.0' || !Array.isArray(j.elements)) throw new Error('relay snapshot: unexpected schema');
   return j;
 }
+// Overpass answers a timeout or memory stop with HTTP 200, the partial result and a `remark`: that is a refusal, worded
+// as tools/grid/daily.py words it.
+export const overpassProblem = (j) => (j && j.remark ? `Overpass stopped early: ${String(j.remark).trim().slice(0, 160)}` : null);
 export async function fetchOverpassDataCenters() {
-  return compactOverpass(await getJSON(OVERPASS_URL, { timeoutMs: 180000, init: { method: 'POST', body: new URLSearchParams({ data: DC_QUERY }) } }));
+  const j = await getJSON(OVERPASS_URL, { timeoutMs: 180000, init: { method: 'POST', body: new URLSearchParams({ data: DC_QUERY }) } });
+  const why = overpassProblem(j);
+  if (why) throw new Error(why);
+  return compactOverpass(j);
+}
+// One line on how whole a relay snapshot is, or null when every division was read fresh that day.
+const dayOf = (iso) => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : null; };
+const andList = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+export function coverageNote(regions) {
+  if (!Array.isArray(regions) || !regions.length) return null;
+  const gone = regions.filter((r) => r.missing), kept = regions.filter((r) => r.carried && !r.missing);
+  if (!gone.length && !kept.length) return null;
+  const parts = [];
+  if (gone.length) parts.push(`no data yet for ${andList(gone.map((r) => r.name))}`);
+  for (const r of kept) parts.push(`${r.name} kept from ${dayOf(r.read_utc || r.osm_base) || 'an earlier day'}`);
+  // goneStates: state → its missing division, so a county there reads “no data yet”, not “none mapped”.
+  return { text: parts.join(' · '), missing: gone.length, of: regions.length, goneStates: new Map(gone.flatMap((r) => (r.states || []).map((st) => [st, r.name]))) };
 }
 export const fetchWaterUse = () => getJSON(`${DAILY_URL}water-use.json?d=${day()}`, { timeoutMs: 45000 }).then(parseWaterUse);
 

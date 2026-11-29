@@ -29,7 +29,7 @@ const live = { schema: 'KKP-GRID-RELAY-1.0', generated_utc: new Date().toISOStri
 
 const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const failures = [], styleWarnings = [];
-async function open(viewport) {
+async function open(viewport, sitesBody = sites) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const page = await context.newPage();
   page.on('pageerror', (e) => failures.push('page: ' + e.message));
@@ -38,7 +38,7 @@ async function open(viewport) {
   await page.route('**/*', (r) => {
     const u = r.request().url();
     if (u.startsWith(base.replace(/grid\/$/, ''))) return r.continue();
-    if (u.includes('/grid-daily/datacenter-sites.json')) return json(r, sites);
+    if (u.includes('/grid-daily/datacenter-sites.json')) return json(r, sitesBody);
     if (u.includes('/grid-daily/water-use.json')) return json(r, water);
     if (u.includes('/grid-live/live.json')) return json(r, live);
     return r.abort();
@@ -102,6 +102,34 @@ try {
   const over = await phone.evaluate(() => { const el = document.querySelector('#p-dc'); return el.scrollWidth - el.clientWidth; });
   assert.ok(over <= 1, `panel overflows by ${over}px`);
   await phone.screenshot({ path: 'artifacts/grid-datacenters-phone.png' });
+  // The Sources tab on a phone: one card per source, every field named, nothing wider than the screen.
+  await phone.click('#tab-sources');
+  await phone.waitForSelector('#src-table tr:nth-child(3) td[data-k="Publisher"]');
+  const cards = await phone.evaluate(() => {
+    const t = document.querySelector('#src-table'), row = t.querySelectorAll('tr')[3], cell = row.querySelector('td[data-k="Status"]');
+    return { head: getComputedStyle(t.querySelector('tr.hd')).display, row: getComputedStyle(row).display, label: getComputedStyle(cell, '::before').content,
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth, width: row.getBoundingClientRect().width };
+  });
+  assert.equal(cards.head, 'none'); assert.equal(cards.row, 'block'); assert.equal(cards.label, '"Status"');
+  assert.ok(cards.over <= 1 && cards.width > 300, `sources cards: ${JSON.stringify(cards)}`);
+  await phone.screenshot({ path: 'artifacts/grid-sources-phone.png' });
+  // A relay snapshot missing a Census division says so beside the count, and in Sources.
+  const regions = ['New England', 'Middle Atlantic', 'East North Central', 'West North Central', 'South Atlantic', 'East South Central', 'West South Central', 'Mountain', 'Pacific']
+    .map((name) => ({ id: name.toLowerCase().replace(/ /g, '-'), name, ok: name !== 'Pacific', ...(name === 'Pacific' ? { missing: true, features: 0, states: ['AK', 'CA', 'HI', 'OR', 'WA'] } : { features: 9, osm_base: '2026-11-29T06:00:00Z', read_utc: '2026-11-29T09:41:00Z' }) }));
+  const gap = await open({ width: 390, height: 844 }, { ...sites, complete: false, regions, error: 'no good Overpass answer for Pacific (missing)' });
+  await gap.click('#sheet-panels'); await gap.waitForTimeout(300);
+  const note = await gap.innerText('#p-dc');
+  assert.ok(note.includes('These counts cover 8 of 9 Census divisions: no data yet for Pacific.'), note);
+  await gap.click('#tab-sources');
+  await gap.waitForFunction(() => /8 of 9 Census divisions/.test(document.querySelector('#src-table')?.innerText || ''));
+  // ...and a county in the missing division reads "no data yet", not "none mapped".
+  const gapDesk = await open({ width: 1440, height: 900 }, { ...sites, complete: false, regions, error: 'no good Overpass answer for Pacific (missing)' });
+  await gapDesk.keyboard.press('/'); await gapDesk.fill('#palette-q', 'Los Angeles, CA');
+  await gapDesk.waitForFunction(() => /county[\s\S]*los angeles, ca/i.test(document.querySelector('#palette-res')?.innerText || ''));
+  await gapDesk.keyboard.press('Enter');
+  await gapDesk.waitForFunction(() => /LOS ANGELES, CA/.test(document.querySelector('#p-dc .dccard')?.innerText || ''), null, { timeout: 20000 });
+  const la = await gapDesk.innerText('#p-dc .dccard');
+  assert.ok(la.includes('no data yet for Pacific') && !la.includes('none in OpenStreetMap'), la);
   assert.deepEqual(failures, []);
-  console.log(JSON.stringify({ status: 'PASS', tests: ['style loads', '5 sites drawn', 'site popup', 'county now = share × BA demand', 'EPRI × footprint', 'county card', 'water', 'off', 'search', 'phone fits'], simulation: 'all publisher responses synthetic in this test' }, null, 2));
+  console.log(JSON.stringify({ status: 'PASS', tests: ['style loads', '5 sites drawn', 'site popup', 'county now = share × BA demand', 'EPRI × footprint', 'county card', 'water', 'off', 'search', 'phone fits', 'sources as phone cards', 'missing division named', 'county in a missing division: no data, not zero'], simulation: 'all publisher responses synthetic in this test' }, null, 2));
 } finally { await browser.close(); }

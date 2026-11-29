@@ -12,6 +12,11 @@ on:
       - 'grid/data/datacenter-reference.json'
       - 'tools/grid/test_grid_datacenters.mjs'
       - 'tools/grid/test_grid_datacenters_browser.mjs'
+      - 'tools/grid/daily.py'
+      - 'tools/grid/test_daily.py'
+      - 'tools/grid/dc_sites.mjs'
+      - 'grid/ui/pages.js'
+      - 'grid/grid.css'
   workflow_dispatch:
 permissions:
   contents: read
