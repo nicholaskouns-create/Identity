@@ -140,6 +140,10 @@ For each quadratic qᵢ, define Oᵢ|z⟩ = (−1)^{qᵢ(z)}|z⟩ for z∈𝔉�
 
 Define Π₀=(𝕀+Z₍ₓ₀₎)/2, where Z₍ₓ₀₎|z⟩=(−1)^{x₀}|z⟩. Π₀Π=ΠΠ₀ and tr(Π₀Π)=128. For the uniform normalized common-eigenstate |V⟩=256⁻¹ᐟ²∑_{z∈V}|z⟩, ⟨V|Π₀|V⟩=1/2; the normalized x₀=0 projection has overlap 1/√2 with |V⟩. Classical statevector simulation checked the diagonal eigenphases and projector dimensions; no quantum device was used.
 
+## Existing AES quantum simulator and native code
+
+[Live AES E₂₅₆ 16-qubit parity/QASM tester, spectrum and C99 sources](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/) · [Source directory](https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/website/interfaces/aes-spectral). Browser and Python validators recognize the archived QASM2 constant comments and the existing QASM3 `gphase(pi)` constants. The two languages represent the same 39 quadratic equations.
+
 ## VI. Reproducibility and files
 
 - [Original 39-parity QASM](aes_parity.qasm)
