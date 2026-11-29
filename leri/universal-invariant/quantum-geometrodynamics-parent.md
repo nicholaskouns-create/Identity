@@ -143,6 +143,51 @@ The Python checks in §V were **executed in the current working container**, wit
 
 [Archived complete formalism in Google Drive](https://docs.google.com/document/d/1oQ448FVgeRJvkZQ4Mq5OFaAaz7ebUqxJVTS_y5YVMBA/edit)
 
+## V.b. Observatory interaction question: necessary and sufficient E₄₇ preservation condition
+
+Let P̂=I_embed⊗P₄₇, Q̂=I−P̂. For a self-adjoint interacting generator
+H_int-total = H_embed⊗I + V, the exact preserved-sector criterion is
+
+[H_int-total,P̂]=0 ⇔ [V,P̂]=0 ⇔ Q̂VP̂=P̂VQ̂=0.
+
+Since V is self-adjoint, Q̂VP̂=0 already implies its adjoint P̂VQ̂=0. A one-way invariant protected range requires Q̂VP̂=0. For unitary self-adjoint dynamics, it becomes a reducing subspace, giving both off-diagonal blocks zero.
+
+For V commuting with P̂,
+
+e⁻ⁱᵗᴴ P̂=P̂e⁻ⁱᵗᴴ,
+
+and every initial protected state stays protected. If Q̂VP̂≠0, the tensor factor alone does not prevent leakage under generic evolution.
+
+**Executed 2026-11-29:** On a 250-dimensional 2⊗125 finite test, block-diagonal interaction V_safe = σₓ⊗P₄₇ + σ_z⊗(I−P₄₇) gives ‖[V_safe,P̂]‖₂=0 and ‖Q̂V_safeP̂‖₂=0. A cross-sector coupling with one matrix element between selected and nonselected internal basis states gives ‖[V_mix,P̂]‖₂=1 and ‖Q̂V_mixP̂‖₂=1. A corresponding 4-dimensional supported-sector unitary evolution at t=0.7 retains population 1 (within floating precision) for the preserving generator, versus 0.5849835714501204 for the mixing generator.
+
+```python
+import numpy as np
+from scipy.linalg import expm
+p = np.diag(np.r_[np.ones(47), np.zeros(78)]).astype(complex)
+q = np.eye(125)-p
+sx = np.array([[0,1],[1,0]],complex)
+sz = np.diag([1.,-1.])
+P = np.kron(np.eye(2),p)
+Q = np.eye(250)-P
+Vsafe = np.kron(sx,p) + np.kron(sz,q)
+coupling = np.zeros((125,125),complex)
+coupling[0,47] = coupling[47,0] = 1
+Vmix = np.kron(sx,coupling)
+assert np.linalg.norm(Vsafe@P-P@Vsafe,2)==0
+assert np.linalg.norm(Q@Vsafe@P,2)==0
+assert np.isclose(np.linalg.norm(Vmix@P-P@Vmix,2),1)
+assert np.isclose(np.linalg.norm(Q@Vmix@P,2),1)
+p2 = np.diag([1.,0.]); P2 = np.kron(np.eye(2),p2)
+psi = np.array([1,0,0,0],complex)
+preserving = np.kron(sx,p2)+np.kron(sz,np.eye(2)-p2)
+mixing = np.kron(sx,np.array([[0,1],[1,0]]))
+survival = lambda H: np.linalg.norm(P2@expm(-0.7j*H)@psi)**2
+assert np.isclose(survival(preserving),1)
+assert np.isclose(survival(mixing),0.5849835714501204)
+```
+
+This theorem establishes a precise necessary-and-sufficient **internal-sector preservation condition**. It does not establish a gravitational interaction V satisfying Einstein constraints, nor anomaly-free quantum-gravity dynamics.
+
 ## VI. Existing-city navigation
 
 - [Universal Recursive Identity parent](https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/)
