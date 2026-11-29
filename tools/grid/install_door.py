@@ -53,6 +53,8 @@ LEAD_CSS = (
     '.kkp-grid-lead-t{display:block;font:400 clamp(34px,5vw,52px)/1 Newsreader,"Iowan Old Style",Georgia,serif;letter-spacing:-.02em;color:#efeae0;margin-bottom:10px}'
     '.kkp-grid-lead-d{display:block;color:#a7b1b4;font:400 15.5px/1.5 "IBM Plex Sans",system-ui,-apple-system,sans-serif;max-width:52ch}'
     '.kkp-grid-lead-go{display:inline-block;margin-top:14px;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:#c1e8ce}'
+    '.kkp-grid-lab{grid-column:1/-1;margin:-8px 0 10px;justify-self:start;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:#6edfd4;text-decoration:none}'
+    '.kkp-grid-lab:hover,.kkp-grid-lab:focus-visible{color:#efeae0}'
     '@media(max-width:760px){.kkp-grid-lead{grid-template-columns:1fr}}'
     '@media(prefers-reduced-motion:reduce){.kkp-grid-lead{transition:none}}'
 )
@@ -67,6 +69,7 @@ LEAD = (
     'from your own GPS position, with a certified spectral auditor that refuses what a corrupted topology file would pass.</span>'
     '<span class="kkp-grid-lead-go">OPEN GRID ↗</span></span>\n'
     '</a>\n'
+    f'<a class="kkp-grid-lab" href="{GRID}lab/">Laboratory · twin, forecast, proof, emergence ↗</a>\n'
     '<!-- /KKP-GRID-LEAD-1 -->\n'
 )
 

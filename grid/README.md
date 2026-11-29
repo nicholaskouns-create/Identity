@@ -12,6 +12,12 @@ Open it at **https://nicholaskouns-create.github.io/Identity/grid/**. It runs en
 
 Grid reads public publishers directly where they allow browser access, and through a scheduled relay where they do not. It draws the grid on night-light, satellite and 3D terrain maps that you can fly from your own GPS position. Beside the map, the certified auditor from the *certified spectral monitor* specification runs on the IEEE 14-bus and 118-bus systems. Their operating point is driven by live U.S. demand, and a corrupted runtime topology file is refused, not passed.
 
+## Laboratory
+
+**[GRID laboratory](lab/)** is the next instrument on this page: a browser DC twin of the pinned IEEE 14-bus system, run by two independent assemblies; an Open-Meteo forecast with stated wind, solar and load curves; an illustrative dispatch and storage heuristic; a SHA-256 proof receipt; a joint kernel whose dimension is computed rather than set to 47; and the LBNL 2023 data-center efficiency laboratory.
+
+pandapower, PyPSA, OpenDSS, GridLAB-D, ANDES, HELICS, MATPOWER and PowerMCP are registered there. This page does not claim to have executed those stacks. See [lab/README.md](lab/README.md).
+
 ![Grid](og-grid.png)
 
 ## Views
