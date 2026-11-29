@@ -39,7 +39,7 @@ Operator norm of Γ on the complement = 15/17 exactly.
 
 Executed on the explicit 125×125 carrier built from the spin-2 generators:
 
-A spectrum (eigenvalue, multiplicity):
+B spectrum (eigenvalue, multiplicity):
 (0, 5), (11664, 49), (19600, 9), (23328, 21), (24208, 9),
 (31264, 18), (32400, 1), (186624, 13)
 
@@ -62,3 +62,7 @@ spectral contraction, adjoint representation, 8-qubit statevector dilation.
   required for the residual figures reported here.
 
 Certificate generated 2026-11-27.
+
+## Reproduction executed 2026-11-28
+
+Run `python apotheosis.py` with NumPy installed. Seed 47, normalized real state, 220 iterations, 250-dimensional dilation. All 12 assertions passed. E47 residual 6.5880633260832e-13, E5 residual 6.946414348219146e-13. Frobenius unitarity errors respectively 1.035317969381714e-14 and 1.4470436215237578e-14. Both numerical gaps and maxima agree with 11664 and 186624 to within 3e-10. The earlier full-matrix spectrum above is B, not A. No new compiler or hardware execution.
