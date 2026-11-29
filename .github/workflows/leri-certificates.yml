@@ -24,9 +24,13 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install numeric dependencies
-        run: python -m pip install numpy==2.3.5 scipy==1.16.3
+        run: python -m pip install numpy==2.3.5 scipy==1.16.3 sympy==1.14.0
       - name: Execute first-principles and eight-qubit statevector validation
         run: python leri/validate.py
+      - name: Reproduce Accordant-HKT-E47 and full 39-quadrics archive
+        run: |
+          python leri/universal-invariant/verify_hkt_e47.py
+          python leri/universal-invariant/verify_39_quadrics.py leri/universal-invariant/aes_parity.qasm
       - name: Check publication artifacts
         shell: bash
         run: |
