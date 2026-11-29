@@ -443,7 +443,8 @@ function render() {
   if (!renderers[state.view]) state.view = "twin";
   renderModes();
   main.innerHTML = renderers[state.view]();
-  if (location.pathname.endsWith("index.html") || location.pathname.includes("/grid-lab")) {
+  const path = location.pathname;
+  if (path.endsWith("index.html") || path.includes("/grid-lab") || path.includes("/grid/lab")) {
     history.replaceState(null, "", `#${state.view}`);
   }
 }

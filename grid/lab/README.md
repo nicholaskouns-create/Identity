@@ -4,6 +4,8 @@ Additive instrument on the [live Grid monitor](https://nicholaskouns-create.gith
 
 Open it at **https://nicholaskouns-create.github.io/Identity/grid/lab/**.
 
+The same page is the local mirror. `index.html` embeds `core.js`, `ui.js` and `lab.css` unchanged, so opening that file from a clone of the repository runs the identical instrument, including where a browser will not load an ES module from `file://`. Rebuild the embed with `node grid/lab/embed.mjs` after editing the siblings. The tests import the siblings, not the page.
+
 It does not replace the map, the outage feed or the certified spectral monitor. It adds the next layer: a numerical twin, a forecast, a dispatch, a comparison of two solvers, and a joint kernel whose dimension is computed.
 
 ## What actually runs

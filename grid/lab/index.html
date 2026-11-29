@@ -7,7 +7,170 @@
 <title>GRID laboratory · twin, forecast, proof, emergence</title>
 <meta name="description" content="GRID laboratory: an auditable electrical twin, weather-driven forecast, dispatch, spectral comparison and a joint kernel whose dimension is computed, not set to 47.">
 <link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/grid/lab/">
-<link rel="stylesheet" href="lab.css">
+<!-- KKP-GRID-LAB-MIRROR: core.js, ui.js and lab.css are embedded below, byte for byte, so this file runs on GitHub Pages and when opened locally. -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap");
+
+:root {
+  --bg: #090b0d;
+  --surface: #12161b;
+  --surface-2: #181e24;
+  --line: #2a3438;
+  --text: #e7ecea;
+  --muted: #9aaba6;
+  --accent: #9de7d9;
+  --accent-dim: #1c3c38;
+  --brass: #d4b483;
+  --danger: #e7a097;
+  --ok: #b7e3c0;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --serif: Newsreader, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  min-height: 100vh;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.skip {
+  position: absolute; left: 12px; top: -40px; background: var(--accent); color: #06211e;
+  padding: 8px 12px; z-index: 5;
+}
+.skip:focus { top: 12px; }
+
+.bar {
+  display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end;
+  justify-content: space-between; padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.kicker {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--accent); text-decoration: none;
+}
+h1 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 64px);
+  line-height: 0.9; letter-spacing: -0.03em; margin: 4px 0 0;
+}
+.tagline { display: block; color: var(--muted); margin-top: 6px; max-width: 46ch; }
+.arc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.arc li {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 8px;
+}
+.arc li + li::before { content: ""; }
+
+.shell { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: calc(100vh - 118px); }
+.modes {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 12px;
+  border-right: 1px solid var(--line); position: sticky; top: 0; align-self: start;
+}
+.modes button {
+  text-align: left; background: transparent; border: 0; border-radius: 8px;
+  padding: 10px 12px; color: var(--muted); min-height: 44px;
+}
+.modes button[aria-current="page"] { background: var(--accent-dim); color: var(--accent); }
+.modes button small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+main { padding: 18px 18px 48px; min-width: 0; }
+.lead {
+  font-family: var(--serif); font-size: clamp(22px, 3vw, 30px); line-height: 1.25;
+  font-weight: 400; margin: 0 0 8px; letter-spacing: -0.02em;
+}
+.sub { color: var(--muted); margin: 0 0 16px; max-width: 68ch; }
+
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow);
+}
+.panel h2 {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-weight: 500; color: var(--accent); margin: 0 0 10px;
+}
+.stat b {
+  display: block; font-family: var(--serif); font-size: 34px; font-weight: 400; letter-spacing: -0.03em; line-height: 1;
+}
+.stat span { color: var(--muted); font-size: 13px; }
+.mark {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--brass);
+}
+
+label.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); margin: 10px 0; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+select, .btn {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; min-height: 44px;
+}
+.btn { color: var(--text); }
+.btn.primary { background: var(--accent); color: #06211e; border-color: transparent; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 10px; min-height: 36px; font-family: var(--mono); font-size: 12px; color: var(--muted);
+}
+.chips button[aria-pressed="true"] { color: #06211e; background: var(--accent); border-color: transparent; }
+
+svg.network { width: 100%; height: auto; display: block; background: #0c1014; border-radius: 10px; }
+.network text { font-family: var(--mono); font-size: 11px; fill: var(--text); }
+.note { color: var(--muted); font-size: 13px; }
+.formula {
+  font-family: var(--serif); font-size: 20px; line-height: 1.45; color: var(--text);
+  background: #0c1014; border-radius: 10px; padding: 12px 14px; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.ok { color: var(--ok); }
+.warn { color: var(--brass); }
+.bad { color: var(--danger); }
+.hash {
+  font-family: var(--mono); font-size: 12px; word-break: break-all; color: var(--accent);
+}
+.banner {
+  border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 8px;
+  padding: 10px 12px; color: var(--muted); margin: 0 0 12px;
+}
+.chart { width: 100%; height: auto; display: block; }
+.eig { display: flex; align-items: flex-end; gap: 3px; height: 88px; }
+.eig i {
+  display: block; flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; opacity: 0.85;
+}
+.eig i.zero { background: var(--brass); }
+.phase { display: grid; grid-template-columns: 42px 1fr auto; gap: 8px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.phase b { font-family: var(--mono); color: var(--accent); }
+footer.colophon { margin-top: 22px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .modes {
+    position: sticky; top: 0; z-index: 2; flex-direction: row; overflow-x: auto;
+    background: rgba(9, 11, 13, 0.94); border-right: 0; border-bottom: 1px solid var(--line);
+    padding: 8px;
+  }
+  .modes button { white-space: nowrap; }
+  .modes button small { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .bar { padding: 14px 14px 10px; }
+  main { padding: 14px 14px 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the laboratory</a>
@@ -27,7 +190,1255 @@
     <p class="lead">Opening the laboratory.</p>
   </main>
 </div>
-<noscript><p class="banner">This laboratory runs in the browser and needs JavaScript. The numerical core is <a href="core.js">core.js</a>.</p></noscript>
-<script type="module" src="ui.js"></script>
+<noscript><p class="banner">This laboratory runs in the browser and needs JavaScript. The original modules are embedded in this file.</p></noscript>
+<script type="text/plain" id="kkp-grid-core">
+// GRID laboratory core.
+// Browser replicas of published power-system equations, the LBNL efficiency
+// model, and the joint-kernel construction. External engines are not imported.
+
+export const IEEE14 = {
+  schema: "KKP-GRID-TOPOLOGY-1.0",
+  system: "IEEE 14-bus",
+  source: "MATPOWER case14 (PYPOWER 5.1.21, BSD-3-Clause). Reactance and tap only; the pinned Grid file has no resistance, so this twin is the DC model.",
+  baseMVA: 100,
+  buses: [
+    { id: 1, type: 3, pd: 0, qd: 0 },
+    { id: 2, type: 2, pd: 21.7, qd: 12.7 },
+    { id: 3, type: 2, pd: 94.2, qd: 19 },
+    { id: 4, type: 1, pd: 47.8, qd: -3.9 },
+    { id: 5, type: 1, pd: 7.6, qd: 1.6 },
+    { id: 6, type: 2, pd: 11.2, qd: 7.5 },
+    { id: 7, type: 1, pd: 0, qd: 0 },
+    { id: 8, type: 2, pd: 0, qd: 0 },
+    { id: 9, type: 1, pd: 29.5, qd: 16.6 },
+    { id: 10, type: 1, pd: 9, qd: 5.8 },
+    { id: 11, type: 1, pd: 3.5, qd: 1.8 },
+    { id: 12, type: 1, pd: 6.1, qd: 1.6 },
+    { id: 13, type: 1, pd: 13.5, qd: 5.8 },
+    { id: 14, type: 1, pd: 14.9, qd: 5 },
+  ],
+  branches: [
+    [1, 2, 0.05917, 0, 1], [1, 5, 0.22304, 0, 1], [2, 3, 0.19797, 0, 1],
+    [2, 4, 0.17632, 0, 1], [2, 5, 0.17388, 0, 1], [3, 4, 0.17103, 0, 1],
+    [4, 5, 0.04211, 0, 1], [4, 7, 0.20912, 0.978, 1], [4, 9, 0.55618, 0.969, 1],
+    [5, 6, 0.25202, 0.932, 1], [6, 11, 0.1989, 0, 1], [6, 12, 0.25581, 0, 1],
+    [6, 13, 0.13027, 0, 1], [7, 8, 0.17615, 0, 1], [7, 9, 0.11001, 0, 1],
+    [9, 10, 0.0845, 0, 1], [9, 14, 0.27038, 0, 1], [10, 11, 0.19207, 0, 1],
+    [12, 13, 0.19988, 0, 1], [13, 14, 0.34802, 0, 1],
+  ],
+  gens: [
+    { bus: 1, pg: 232.4 },
+    { bus: 2, pg: 40 },
+    { bus: 3, pg: 0 },
+    { bus: 6, pg: 0 },
+    { bus: 8, pg: 0 },
+  ],
+};
+
+export const LAYOUT = {
+  1: [78, 42], 2: [210, 42], 3: [360, 86], 4: [210, 150], 5: [78, 150],
+  6: [78, 268], 7: [210, 214], 8: [340, 214], 9: [210, 300], 10: [140, 352],
+  11: [78, 352], 12: [48, 418], 13: [150, 418], 14: [270, 400],
+};
+
+export const LBNL = Object.freeze({
+  year: 2023,
+  electricityTWh: 176,
+  directWaterL: 66e9,
+  indirectWaterL: 800e9,
+  report: "LBNL-2001637",
+  doi: "10.71468/P1WC7Q",
+  citation: "Shehabi, Smith, Hubbard, Newkirk, Lei, Siddik, Holecek, Koomey, Masanet and Sartor. 2024 United States Data Center Energy Usage Report. Lawrence Berkeley National Laboratory.",
+});
+
+export const DOMAINS = ["energy", "water", "atmosphere", "transport", "compute"];
+
+export const ENGINES = [
+  { id: "pandapower", role: "AC/DC power flow, state estimation, optimal power flow", here: "DC replica", url: "https://www.pandapower.org/" },
+  { id: "PyPSA", role: "Energy optimization, storage, renewables, economic dispatch", here: "Dispatch replica", url: "https://pypsa.org/" },
+  { id: "OpenDSS", role: "Distribution networks, three-phase, distributed energy", here: "Catalogued", url: "https://www.epri.com/pages/sa/opendss" },
+  { id: "GridLAB-D", role: "Buildings, markets, distribution simulation", here: "Catalogued", url: "https://www.gridlabd.org/" },
+  { id: "ANDES", role: "Transient stability, dynamic electrical systems", here: "Catalogued", url: "https://docs.andes.app/" },
+  { id: "HELICS", role: "Multidomain federated co-simulation", here: "Catalogued", url: "https://helics.org/" },
+  { id: "MATPOWER", role: "Power-system numerical benchmarks", here: "case14 DC", url: "https://matpower.org/" },
+  { id: "PowerMCP", role: "Natural-language interfaces to power-system engines", here: "Catalogued", url: "https://github.com/Power-Agent/PowerMCP" },
+];
+
+export const CATALOG = [
+  { id: "HRRR", agency: "NOAA", role: "High-resolution atmospheric forecasts", url: "https://rapidrefresh.noaa.gov/hrrr/" },
+  { id: "National Water Model", agency: "NOAA", role: "Forecasts on about 3.2 million stream reaches", url: "https://water.noaa.gov/about/nwm" },
+  { id: "HEFS", agency: "NOAA", role: "Probabilistic hydrological ensemble forecasts", url: "https://water.noaa.gov/" },
+  { id: "POWER", agency: "NASA", role: "Solar and meteorological resource data", url: "https://power.larc.nasa.gov/" },
+  { id: "FIRMS", agency: "NASA", role: "Satellite thermal and wildfire observations", url: "https://firms.modaps.eosdis.nasa.gov/" },
+  { id: "Open Data", agency: "EIA", role: "Energy production, consumption, economic series", url: "https://www.eia.gov/opendata/" },
+  { id: "Water Data", agency: "USGS", role: "Hydrological observations", url: "https://waterdata.usgs.gov/" },
+  { id: "OpenStreetMap", agency: "OSM", role: "Geographic context", url: "https://www.openstreetmap.org/" },
+  { id: "Climate Data Store", agency: "Copernicus", role: "Global historical climate and atmosphere", url: "https://cds.climate.copernicus.eu/" },
+  { id: "Open Data", agency: "World Bank", role: "International energy and socioeconomic indicators", url: "https://data.worldbank.org/" },
+];
+
+export const PLACES = [
+  { id: "las-vegas", name: "Las Vegas", lat: 36.17, lon: -115.14 },
+  { id: "phoenix", name: "Phoenix", lat: 33.45, lon: -112.07 },
+  { id: "dallas", name: "Dallas", lat: 32.78, lon: -96.8 },
+  { id: "denver", name: "Denver", lat: 39.74, lon: -104.99 },
+  { id: "chicago", name: "Chicago", lat: 41.88, lon: -87.63 },
+  { id: "atlanta", name: "Atlanta", lat: 33.75, lon: -84.39 },
+  { id: "new-york", name: "New York", lat: 40.71, lon: -74.01 },
+  { id: "seattle", name: "Seattle", lat: 47.61, lon: -122.33 },
+];
+
+/** Illustrative quadratic costs. Not a published bid stack. Cost = b·P + c·P² ($/h). */
+export const DISPATCH_UNITS = [
+  { id: "firm", name: "Firm", pmin: 200, pmax: 700, b: 18, c: 0.004 },
+  { id: "mid", name: "Mid-merit", pmin: 80, pmax: 500, b: 32, c: 0.01 },
+  { id: "peak", name: "Peaker", pmin: 0, pmax: 280, b: 55, c: 0.03 },
+  { id: "flex", name: "Flexible", pmin: 0, pmax: 220, b: 48, c: 0.02 },
+];
+
+export function tapOf(tap) {
+  return !tap ? 1 : tap;
+}
+
+export function branchSusceptance(x, tap, status) {
+  if (!status || !x) return 0;
+  return 1 / (x * tapOf(tap));
+}
+
+function zeros(n) {
+  return Array.from({ length: n }, () => 0);
+}
+
+function matVec(B, x) {
+  const n = x.length;
+  const y = zeros(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    const row = B[i];
+    for (let j = 0; j < n; j++) s += row[j] * x[j];
+    y[i] = s;
+  }
+  return y;
+}
+
+function dot(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  return s;
+}
+
+function gauss(aug) {
+  const n = aug.length;
+  const A = aug.map((row) => row.slice());
+  for (let k = 0; k < n; k++) {
+    let p = k;
+    for (let i = k + 1; i < n; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+    if (Math.abs(A[p][k]) < 1e-14) throw new Error("DC system is singular");
+    if (p !== k) [A[k], A[p]] = [A[p], A[k]];
+    const piv = A[k][k];
+    for (let j = k; j <= n; j++) A[k][j] /= piv;
+    for (let i = 0; i < n; i++) {
+      if (i === k) continue;
+      const f = A[i][k];
+      if (f === 0) continue;
+      for (let j = k; j <= n; j++) A[i][j] -= f * A[k][j];
+    }
+  }
+  return A.map((row) => row[n]);
+}
+
+function solveCG(A, b, tol = 1e-12) {
+  const n = b.length;
+  const x = zeros(n);
+  const r = b.slice();
+  const p = b.slice();
+  let rs = dot(r, r);
+  let it = 0;
+  const maxIt = Math.max(40, 4 * n);
+  for (; it < maxIt && Math.sqrt(rs) > tol; it++) {
+    const Ap = matVec(A, p);
+    const denom = dot(p, Ap);
+    if (Math.abs(denom) < 1e-18) break;
+    const alpha = rs / denom;
+    for (let i = 0; i < n; i++) {
+      x[i] += alpha * p[i];
+      r[i] -= alpha * Ap[i];
+    }
+    const rs2 = dot(r, r);
+    const beta = rs2 / rs;
+    for (let i = 0; i < n; i++) p[i] = r[i] + beta * p[i];
+    rs = rs2;
+  }
+  return { x, iterations: it, residual: Math.sqrt(rs) };
+}
+
+function injections(net, loadScale, busScale) {
+  const n = net.buses.length;
+  const byId = new Map(net.buses.map((b, i) => [b.id, i]));
+  const pd = zeros(n);
+  const pg = zeros(n);
+  net.buses.forEach((b, i) => {
+    const s = busScale?.[b.id] ?? 1;
+    pd[i] = b.pd * loadScale * s;
+  });
+  let slack = 0;
+  net.buses.forEach((b, i) => { if (b.type === 3) slack = i; });
+  net.gens.forEach((g) => {
+    const i = byId.get(g.bus);
+    if (i === undefined || i === slack) return;
+    pg[i] += g.pg;
+  });
+  const p = zeros(n);
+  let nonSlack = 0;
+  for (let i = 0; i < n; i++) {
+    if (i === slack) continue;
+    p[i] = (pg[i] - pd[i]) / net.baseMVA;
+    nonSlack += pg[i] - pd[i];
+  }
+  const slackMW = -nonSlack;
+  p[slack] = slackMW / net.baseMVA;
+  const loadMW = pd.reduce((s, v) => s + v, 0);
+  return { p, pd, pg, slack, slackMW, loadMW, byId };
+}
+
+function susceptanceList(net) {
+  return net.branches.map(([from, to, x, tap, status]) => ({
+    from, to, b: branchSusceptance(x, tap, status),
+  }));
+}
+
+function buildFullB(net, byId) {
+  const n = net.buses.length;
+  const B = Array.from({ length: n }, () => zeros(n));
+  for (const br of susceptanceList(net)) {
+    if (!br.b) continue;
+    const f = byId.get(br.from);
+    const t = byId.get(br.to);
+    B[f][f] += br.b;
+    B[t][t] += br.b;
+    B[f][t] -= br.b;
+    B[t][f] -= br.b;
+  }
+  return B;
+}
+
+function reducedFromFull(B, idx) {
+  const m = idx.length;
+  return Array.from({ length: m }, (_, r) => idx.map((c) => B[idx[r]][c]));
+}
+
+function stampReduced(net, byId, idx) {
+  const pos = new Map(idx.map((bus, k) => [bus, k]));
+  const m = idx.length;
+  const A = Array.from({ length: m }, () => zeros(m));
+  for (const br of susceptanceList(net)) {
+    if (!br.b) continue;
+    const f = pos.get(byId.get(br.from));
+    const t = pos.get(byId.get(br.to));
+    if (f !== undefined) A[f][f] += br.b;
+    if (t !== undefined) A[t][t] += br.b;
+    if (f !== undefined && t !== undefined) {
+      A[f][t] -= br.b;
+      A[t][f] -= br.b;
+    }
+  }
+  return A;
+}
+
+function flowsFrom(net, byId, theta) {
+  const flows = [];
+  for (const [from, to, x, tap, status] of net.branches) {
+    const b = branchSusceptance(x, tap, status);
+    const f = byId.get(from);
+    const t = byId.get(to);
+    const mw = b * (theta[f] - theta[t]) * net.baseMVA;
+    flows.push({ from, to, mw });
+  }
+  return flows;
+}
+
+export function dcPowerFlow(net = IEEE14, opts = {}) {
+  const loadScale = opts.loadScale ?? 1;
+  const busScale = opts.busScale ?? {};
+  const assembly = opts.assembly === "stamp" ? "stamp" : "incidence";
+  const { p, slack, slackMW, loadMW, byId } = injections(net, loadScale, busScale);
+  const n = net.buses.length;
+  const idx = [];
+  for (let i = 0; i < n; i++) if (i !== slack) idx.push(i);
+  const B = buildFullB(net, byId);
+  let theta = zeros(n);
+  let iterations = null;
+  let solverResidual = 0;
+
+  if (assembly === "incidence") {
+    const A = reducedFromFull(B, idx);
+    const aug = A.map((row, k) => [...row, p[idx[k]]]);
+    const x = gauss(aug);
+    idx.forEach((bus, k) => { theta[bus] = x[k]; });
+  } else {
+    const A = stampReduced(net, byId, idx);
+    const b = idx.map((bus) => p[bus]);
+    const solved = solveCG(A, b);
+    idx.forEach((bus, k) => { theta[bus] = solved.x[k]; });
+    iterations = solved.iterations;
+    solverResidual = solved.residual;
+  }
+
+  const pCalc = matVec(B, theta);
+  let maxMismatchMW = 0;
+  for (let i = 0; i < n; i++) maxMismatchMW = Math.max(maxMismatchMW, Math.abs((pCalc[i] - p[i]) * net.baseMVA));
+  const anglesDeg = theta.map((t) => t * 180 / Math.PI);
+  return {
+    assembly: assembly === "incidence" ? "incidence-gauss" : "stamp-cg",
+    theta,
+    anglesDeg,
+    slackMW,
+    loadMW,
+    flows: flowsFrom(net, byId, theta),
+    maxMismatchMW,
+    iterations,
+    solverResidual,
+    baseMVA: net.baseMVA,
+  };
+}
+
+export function compareReplicas(net = IEEE14, opts = {}) {
+  const a = dcPowerFlow(net, { ...opts, assembly: "incidence" });
+  const b = dcPowerFlow(net, { ...opts, assembly: "stamp" });
+  let maxAngleRad = 0;
+  let maxFlowMW = 0;
+  for (let i = 0; i < a.theta.length; i++) maxAngleRad = Math.max(maxAngleRad, Math.abs(a.theta[i] - b.theta[i]));
+  for (let k = 0; k < a.flows.length; k++) maxFlowMW = Math.max(maxFlowMW, Math.abs(a.flows[k].mw - b.flows[k].mw));
+  const agree = maxAngleRad < 1e-6 && maxFlowMW < 1e-3 && a.maxMismatchMW < 1e-4 && b.maxMismatchMW < 1e-3;
+  return { a, b, maxAngleRad, maxFlowMW, agree };
+}
+
+export function economicDispatch(units, demand) {
+  const lo0 = Math.min(...units.map((u) => u.b));
+  const hi0 = Math.max(...units.map((u) => u.b + 2 * u.c * u.pmax)) + 1;
+  function at(lambda) {
+    let served = 0;
+    const powers = units.map((u) => {
+      let x = u.c > 0 ? (lambda - u.b) / (2 * u.c) : u.pmax;
+      x = Math.min(u.pmax, Math.max(u.pmin, x));
+      served += x;
+      return x;
+    });
+    return { powers, served };
+  }
+  let lo = lo0;
+  let hi = hi0;
+  for (let k = 0; k < 70; k++) {
+    const mid = (lo + hi) / 2;
+    if (at(mid).served < demand) lo = mid;
+    else hi = mid;
+  }
+  const lambda = (lo + hi) / 2;
+  const { powers, served } = at(lambda);
+  const marginal = units.map((u, i) => {
+    const p = powers[i];
+    const atBound = p <= u.pmin + 1e-6 || p >= u.pmax - 1e-6;
+    return { id: u.id, p, incremental: u.b + 2 * u.c * p, atBound };
+  });
+  const cost = units.reduce((s, u, i) => s + u.b * powers[i] + u.c * powers[i] * powers[i], 0);
+  return {
+    lambda,
+    powers,
+    served,
+    shortage: Math.max(0, demand - served),
+    marginal,
+    cost,
+  };
+}
+
+export function storageSchedule(net, powerMW, energyMWh, soc0 = 0.5) {
+  const H = net.length;
+  const sorted = [...net].sort((a, b) => a - b);
+  const med = sorted[Math.floor((H - 1) / 2)] ?? 0;
+  let soc = Math.min(energyMWh, Math.max(0, soc0 * energyMWh));
+  const charge = [];
+  const discharge = [];
+  const socTrace = [];
+  for (let h = 0; h < H; h++) {
+    let c = 0;
+    let d = 0;
+    if (net[h] > med && soc > 1e-9) {
+      d = Math.min(powerMW, soc, net[h] - med);
+      soc -= d;
+    } else if (net[h] < med && soc < energyMWh - 1e-9) {
+      c = Math.min(powerMW, energyMWh - soc, med - net[h]);
+      soc += c;
+    }
+    charge.push(c);
+    discharge.push(d);
+    socTrace.push(soc);
+  }
+  const residual = net.map((v, h) => v - discharge[h] + charge[h]);
+  const peak = (arr) => arr.reduce((m, v) => Math.max(m, v), -Infinity);
+  return {
+    charge, discharge, soc: socTrace, residual,
+    peakBefore: peak(net), peakAfter: peak(residual),
+    heuristic: "Charge below the median net load and discharge above it, within power and energy limits. Not an optimal power flow.",
+  };
+}
+
+export function windCapacityFactor(ms) {
+  if (ms < 3 || ms >= 25) return 0;
+  if (ms >= 12) return 1;
+  const t = (ms - 3) / 9;
+  return t * t * t;
+}
+
+export function solarCapacityFactor(ghi) {
+  return Math.max(0, Math.min(1, ghi / 1000)) * 0.85;
+}
+
+export function loadShape(tempC, hour) {
+  const heat = Math.max(0, 15 - tempC) / 15;
+  const cool = Math.max(0, tempC - 18) / 15;
+  const evening = Math.exp(-0.5 * ((hour - 19) / 2.2) ** 2);
+  const morning = Math.exp(-0.5 * ((hour - 8) / 1.8) ** 2);
+  return 0.55 + 0.22 * heat + 0.2 * cool + 0.1 * evening + 0.05 * morning;
+}
+
+export function efficiencyScenario({
+  electricityTWh = LBNL.electricityTWh,
+  reductionPct = 10,
+  directWaterL = LBNL.directWaterL,
+  indirectWaterL = LBNL.indirectWaterL,
+} = {}) {
+  const savedTWh = electricityTWh * reductionPct / 100;
+  const avgGW = savedTWh * 1000 / 8760;
+  return {
+    savedTWh,
+    avgGW,
+    directSavedL: directWaterL * reductionPct / 100,
+    indirectSavedL: indirectWaterL * reductionPct / 100,
+    directLperKwh: directWaterL / (electricityTWh * 1e9),
+    indirectLperKwh: indirectWaterL / (electricityTWh * 1e9),
+    note: "Proportional to the stated annual electricity and the stated water totals. Actual savings depend on cooling technology, generation mix and location.",
+  };
+}
+
+function jacobiEigenvalues(Ain) {
+  const n = Ain.length;
+  const A = Ain.map((row) => row.slice());
+  for (let sweep = 0; sweep < 32; sweep++) {
+    let max = 0;
+    for (let p = 0; p < n; p++) {
+      for (let q = p + 1; q < n; q++) {
+        const apq = A[p][q];
+        const v = Math.abs(apq);
+        if (v > max) max = v;
+        if (v < 1e-15) continue;
+        const app = A[p][p];
+        const aqq = A[q][q];
+        const tau = (aqq - app) / (2 * apq);
+        const t = Math.abs(tau) < 1e-18
+          ? 1
+          : Math.sign(tau) / (Math.abs(tau) + Math.sqrt(1 + tau * tau));
+        const c = 1 / Math.sqrt(1 + t * t);
+        const s = t * c;
+        A[p][p] = c * c * app - 2 * s * c * apq + s * s * aqq;
+        A[q][q] = s * s * app + 2 * s * c * apq + c * c * aqq;
+        A[p][q] = 0;
+        A[q][p] = 0;
+        for (let k = 0; k < n; k++) {
+          if (k === p || k === q) continue;
+          const aik = A[k][p];
+          const aiq = A[k][q];
+          const np = c * aik - s * aiq;
+          const nq = s * aik + c * aiq;
+          A[k][p] = np;
+          A[p][k] = np;
+          A[k][q] = nq;
+          A[q][k] = nq;
+        }
+      }
+    }
+    if (max < 1e-12) break;
+  }
+  return A.map((row, i) => row[i]).sort((a, b) => a - b);
+}
+
+export function jointKernel(coupling) {
+  const d = DOMAINS.length;
+  const m = 4;
+  const n = d * m;
+  const A = Array.from({ length: n }, () => zeros(n));
+  const L = [
+    [1, -1, 0, 0],
+    [-1, 2, -1, 0],
+    [0, -1, 2, -1],
+    [0, 0, -1, 1],
+  ];
+  for (let dom = 0; dom < d; dom++) {
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < m; j++) A[dom * m + i][dom * m + j] += L[i][j];
+    }
+  }
+  const parent = DOMAINS.map((_, i) => i);
+  const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  const unite = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  };
+  for (let i = 0; i < d; i++) {
+    for (let j = i + 1; j < d; j++) {
+      const c = Math.max(0, coupling?.[i]?.[j] ?? 0);
+      if (c > 0) unite(i, j);
+      for (let k = 0; k < m; k++) {
+        const ii = i * m + k;
+        const jj = j * m + k;
+        A[ii][ii] += c;
+        A[jj][jj] += c;
+        A[ii][jj] -= c;
+        A[jj][ii] -= c;
+      }
+    }
+  }
+  const eigenvalues = jacobiEigenvalues(A);
+  const kernelDim = eigenvalues.filter((v) => Math.abs(v) < 1e-7).length;
+  const predictedDim = new Set(DOMAINS.map((_, i) => find(i))).size;
+  const roots = new Map();
+  DOMAINS.forEach((_, i) => {
+    const r = find(i);
+    if (!roots.has(r)) roots.set(r, []);
+    roots.get(r).push(i);
+  });
+  let kernelResidual = 0;
+  for (const members of roots.values()) {
+    const v = zeros(n);
+    for (const dom of members) for (let k = 0; k < m; k++) v[dom * m + k] = 1;
+    const Av = matVec(A, v);
+    kernelResidual = Math.max(kernelResidual, Math.sqrt(dot(Av, Av)));
+  }
+  return { eigenvalues, kernelDim, predictedDim, dimension: n, kernelResidual };
+}
+
+export function canonicalize(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonicalize(value[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function rotr(n, x) {
+  return (x >>> n) | (x << (32 - n));
+}
+
+/** SHA-256 without Web Crypto, so a local file:// open still seals a receipt. */
+export function sha256HexPure(input) {
+  const bytes = input instanceof Uint8Array ? input : new TextEncoder().encode(String(input));
+  const K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]);
+  const bitLen = bytes.length * 8;
+  const padded = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setUint32(padded.length - 8, Math.floor(bitLen / 0x100000000), false);
+  view.setUint32(padded.length - 4, bitLen >>> 0, false);
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let i = 0; i < padded.length; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4, false);
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(7, w[t - 15]) ^ rotr(18, w[t - 15]) ^ (w[t - 15] >>> 3);
+      const s1 = rotr(17, w[t - 2]) ^ rotr(19, w[t - 2]) ^ (w[t - 2] >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = ((e & f) ^ (~e & g)) >>> 0;
+      const temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+      const temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((n) => n.toString(16).padStart(8, "0")).join("");
+}
+
+export async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  if (globalThis.isSecureContext && globalThis.crypto?.subtle) {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch {
+      /* A local file page has no Web Crypto. The pure function is the same hash. */
+    }
+  }
+  return sha256HexPure(data);
+}
+
+export const E47_REFERENCE = Object.freeze({
+  carrier: 125,
+  kernel: 47,
+  omega: "47/125",
+  omegaFloat: 47 / 125,
+  operator: "K = (C − 6I)(C − 30I)",
+  note: "Reference construction on the City's spin-2 carrier. The joint kernel on this page is a different operator. Its dimension is counted from the eigenvalues. It is not set to 47.",
+});
+
+export const PHASES = [
+  { n: 1, name: "Independent DC engines", here: "Running", detail: "Incidence-matrix Gaussian elimination and a stamped conjugate-gradient solve of the same DC susceptance." },
+  { n: 2, name: "Spectral comparison", here: "Running", detail: "Angle gap, flow gap, conservation residual, and a SHA-256 receipt. Not yet five external Python stacks." },
+  { n: 3, name: "Forecast and playback", here: "Running", detail: "Open-Meteo hourly weather, stated wind and solar curves, and a time scrubber. HRRR, NWM and HEFS stay in the catalogue." },
+  { n: 4, name: "Distribution engines", here: "Catalogued", detail: "OpenDSS and GridLAB-D are registered. They are not executed in the browser." },
+  { n: 5, name: "Federated co-simulation", here: "Catalogued", detail: "HELICS is the reference federation layer. This page does not open a broker." },
+  { n: 6, name: "Energy–water–compute laboratory", here: "Running", detail: "LBNL 2023 national totals, proportional savings only." },
+  { n: 7, name: "Joint spectral operators", here: "Running", detail: "Five domain Laplacians plus explicit couplings. Kernel dimension is computed." },
+  { n: 8, name: "Reproducible receipts", here: "Running", detail: "Canonical JSON of the twin inputs and both solver outputs, hashed in the browser." },
+];
+</script>
+<script type="text/plain" id="kkp-grid-ui">
+import {
+  IEEE14, LAYOUT, LBNL, DOMAINS, ENGINES, CATALOG, PLACES, DISPATCH_UNITS, PHASES,
+  E47_REFERENCE, compareReplicas, dcPowerFlow, economicDispatch, efficiencyScenario,
+  jointKernel, storageSchedule, windCapacityFactor, solarCapacityFactor, loadShape,
+  canonicalize, sha256Hex,
+} from "./core.js";
+
+const VIEWS = [
+  ["twin", "Twin", "DC network"],
+  ["forecast", "Forecast", "Weather cone"],
+  ["optimize", "Optimize", "Dispatch"],
+  ["temporal", "Temporal", "Playback"],
+  ["proof", "Proof", "Two engines"],
+  ["emergence", "Emergence", "Joint kernel"],
+  ["efficiency", "Efficiency", "LBNL 2023"],
+  ["registry", "Registry", "Engines & data"],
+];
+
+const state = {
+  view: location.hash.replace("#", "") || "twin",
+  loadScale: 1,
+  busScale: {},
+  place: "las-vegas",
+  windMW: 400,
+  solarMW: 280,
+  peakMW: 1400,
+  storageMW: 180,
+  storageMWh: 720,
+  demandMW: 1100,
+  reduction: 10,
+  electricityTWh: LBNL.electricityTWh,
+  series: null,
+  seriesError: "",
+  hour: 0,
+  loading: false,
+  coupling: DOMAINS.map(() => DOMAINS.map(() => 0)),
+  receipt: "",
+};
+
+function mainEl() {
+  return document.querySelector("#main");
+}
+function modesEl() {
+  return document.querySelector("#modes");
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => {
+    if (c === "&") return "\u0026amp;";
+    if (c === "<") return "\u0026lt;";
+    if (c === ">") return "\u0026gt;";
+    if (c === '"') return "\u0026quot;";
+    return "\u0026#39;";
+  });
+}
+function num(n, d = 2) {
+  if (!Number.isFinite(n)) return "—";
+  return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function place() {
+  return PLACES.find((p) => p.id === state.place) ?? PLACES[0];
+}
+
+function renderModes() {
+  const modes = modesEl();
+  if (!modes) return;
+  modes.innerHTML = VIEWS.map(([id, name, hint]) =>
+    `<button type="button" data-view="${id}" aria-current="${state.view === id ? "page" : "false"}">${esc(name)}<small>${esc(hint)}</small></button>`
+  ).join("");
+}
+
+function twinCase() {
+  return compareReplicas(IEEE14, { loadScale: state.loadScale, busScale: state.busScale });
+}
+
+function networkSvg(cmp) {
+  const flows = cmp.a.flows;
+  const max = Math.max(...flows.map((f) => Math.abs(f.mw)), 1);
+  const lines = flows.map((f) => {
+    const a = LAYOUT[f.from];
+    const b = LAYOUT[f.to];
+    const w = (1.2 + 4.2 * Math.abs(f.mw) / max).toFixed(2);
+    const hot = Math.abs(f.mw) / max;
+    const color = hot > 0.72 ? "#d4b483" : "#7ed9cb";
+    return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" opacity="${0.55 + 0.45 * hot}"/>`;
+  }).join("");
+  const buses = IEEE14.buses.map((b) => {
+    const [x, y] = LAYOUT[b.id];
+    const ang = cmp.a.anglesDeg[b.id - 1];
+    const scaled = (state.busScale[b.id] ?? 1) !== 1;
+    const fill = b.type === 3 ? "#d4b483" : scaled ? "#9de7d9" : "#16302d";
+    const ink = b.type === 3 || scaled ? "#06211e" : "#e7ecea";
+    return `<g class="bus" data-bus="${b.id}" tabindex="0" role="button" aria-label="Bus ${b.id}, angle ${num(ang, 2)} degrees">
+      <circle cx="${x}" cy="${y}" r="${b.type === 3 ? 16 : 13}" fill="${fill}" stroke="#9de7d9" stroke-width="1.4"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" style="fill:${ink}">${b.id}</text>
+      <text x="${x + 18}" y="${y - 10}" style="fill:#9aaba6">${num(ang, 2)}°</text>
+    </g>`;
+  }).join("");
+  return `<svg class="network" viewBox="0 0 430 460" role="img" aria-label="IEEE 14-bus direct-current twin. Line width is flow. Numbers on buses are the bus index. Nearby figures are angles in degrees.">${lines}${buses}</svg>`;
+}
+
+function flowTable(flow) {
+  const rows = [...flow.flows].sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw)).slice(0, 6);
+  return `<table><thead><tr><th>Branch</th><th>MW</th></tr></thead><tbody>${
+    rows.map((f) => `<tr><td>${f.from}–${f.to}</td><td>${num(f.mw, 2)}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+
+function renderTwin() {
+  const cmp = twinCase();
+  const flow = cmp.a;
+  return `
+    <p class="lead">Two solvers, one published network.</p>
+    <p class="sub">IEEE 14-bus from the pinned Grid topology. Replica A assembles the susceptance by incidence matrix and eliminates. Replica B stamps the reduced matrix and solves it by conjugate gradient. Resistance is not in the file, so this is the DC model, not an AC power flow.</p>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Twin · ${esc(IEEE14.system)}</h2>
+        ${networkSvg(cmp)}
+        <div class="chips" style="margin-top:10px">${IEEE14.buses.filter((b) => b.pd > 0).map((b) =>
+          `<button type="button" data-bus="${b.id}" aria-pressed="${(state.busScale[b.id] ?? 1) !== 1}">Bus ${b.id} · ×${num(state.busScale[b.id] ?? 1, 2)}</button>`
+        ).join("")}</div>
+        <p class="note">Tap a bus to cycle its load ×1.25, ×1.50, ×0.75, then back. Slack is bus 1.</p>
+      </div>
+      <div>
+        <div class="grid-3">
+          <div class="panel stat"><span class="mark">△ Model</span><b>${num(flow.loadMW, 1)}</b><span>Load MW</span></div>
+          <div class="panel stat"><span class="mark">Slack</span><b>${num(flow.slackMW, 1)}</b><span>Balance MW</span></div>
+          <div class="panel stat"><span class="mark">${cmp.agree ? "Agree" : "Split"}</span><b class="${cmp.agree ? "ok" : "bad"}">${cmp.agree ? "Yes" : "No"}</b><span>Replicas</span></div>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <h2>System load scale · ${num(state.loadScale, 2)}</h2>
+          <label class="field">Scale every published load
+            <input id="load-scale" type="range" min="0.6" max="1.6" step="0.01" value="${state.loadScale}">
+          </label>
+          ${flowTable(flow)}
+          <p class="note">Largest mismatch between Bθ and the injections: ${num(flow.maxMismatchMW, 6)} MW. Angle gap ${num(cmp.maxAngleRad * 180 / Math.PI, 6)}°. Flow gap ${num(cmp.maxFlowMW, 5)} MW.</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+function hourModel(hours) {
+  return hours.map((h) => {
+    const demand = state.peakMW * h.load;
+    const wind = state.windMW * h.wind;
+    const solar = state.solarMW * h.solar;
+    const net = demand - wind - solar;
+    return { ...h, demand, wind, solar, net };
+  });
+}
+
+function spark(values, color = "#9de7d9") {
+  if (!values.length) return "";
+  const w = 640;
+  const h = 140;
+  const min = Math.min(...values, 0);
+  const max = Math.max(...values, 1);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => {
+    const x = (i / Math.max(1, values.length - 1)) * (w - 8) + 4;
+    const y = h - 16 - ((v - min) / span) * (h - 28);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const zero = h - 16 - ((0 - min) / span) * (h - 28);
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Series chart"><line x1="0" y1="${zero}" x2="${w}" y2="${zero}" stroke="#2a3438"/>
+    <polyline fill="none" stroke="${color}" stroke-width="2.2" points="${pts}"/></svg>`;
+}
+
+function renderForecast() {
+  const s = state.series;
+  const banner = state.seriesError
+    ? `<p class="banner">${esc(state.seriesError)}</p>`
+    : s?.source === "live"
+      ? `<p class="banner"><span class="mark">● Live</span> Open-Meteo hourly forecast for ${esc(s.place)} (${esc(s.timezone)}). Wind and solar capacity factors are the stated curves below, not a utility forecast.</p>`
+      : `<p class="banner"><span class="mark">○ Stand-in</span> No live forecast yet.</p>`;
+  const model = s ? hourModel(s.hours) : [];
+  return `
+    <p class="lead">From the weather that is published, not a guessed grid.</p>
+    <p class="sub">NOAA HRRR, the National Water Model and HEFS are catalogued and not proxied here. What runs is the Open-Meteo hourly feed: temperature, 10 m wind and shortwave radiation. Capacity factors are explicit functions, so the cone can be checked.</p>
+    ${banner}
+    <div class="panel">
+      <h2>Place and fleet</h2>
+      <div class="row">
+        <label class="field">City
+          <select id="place">${PLACES.map((p) => `<option value="${p.id}" ${p.id === state.place ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+        </label>
+        <button class="btn primary" id="reload-wx" type="button">${state.loading ? "Reading…" : "Read forecast"}</button>
+      </div>
+      <label class="field">Peak load scale ${num(state.peakMW, 0)} MW
+        <input id="peak" type="range" min="600" max="2200" step="10" value="${state.peakMW}">
+      </label>
+      <label class="field">Wind fleet ${num(state.windMW, 0)} MW
+        <input id="wind" type="range" min="0" max="1200" step="10" value="${state.windMW}">
+      </label>
+      <label class="field">Solar fleet ${num(state.solarMW, 0)} MW
+        <input id="solar" type="range" min="0" max="1200" step="10" value="${state.solarMW}">
+      </label>
+      <p class="note">Demand = peak × (0.55 + 0.22 heating + 0.20 cooling + 0.10 evening + 0.05 morning). Wind: 0 below 3 m/s and at 25 m/s, cubic to 12 m/s, then 1. Solar: 0.85 × min(1, GHI/1000).</p>
+    </div>
+    ${model.length ? `
+      <div class="panel" style="margin-top:12px"><h2>Net load after wind and solar</h2>${spark(model.map((h) => h.net))}<p class="note">${esc(model[0].t)} → ${esc(model[model.length - 1].t)}. Teal is net MW.</p></div>
+      <div class="grid-3" style="margin-top:12px">
+        <div class="panel stat"><b>${num(Math.max(...model.map((h) => h.demand)), 0)}</b><span>Peak demand MW</span></div>
+        <div class="panel stat"><b>${num(Math.max(...model.map((h) => h.wind + h.solar)), 0)}</b><span>Peak renewable MW</span></div>
+        <div class="panel stat"><b>${num(Math.max(...model.map((h) => h.net)), 0)}</b><span>Peak net MW</span></div>
+      </div>` : ""}`;
+}
+
+function renderOptimize() {
+  const s = state.series;
+  const model = s ? hourModel(s.hours) : [];
+  const hour = model[Math.min(state.hour, Math.max(0, model.length - 1))];
+  const demand = hour ? Math.max(0, hour.net) : state.demandMW;
+  const dispatch = economicDispatch(DISPATCH_UNITS, demand);
+  const store = model.length ? storageSchedule(model.map((h) => h.net), state.storageMW, state.storageMWh) : null;
+  return `
+    <p class="lead">A dispatch you can read, not a black-box commitment.</p>
+    <p class="sub">Quadratic costs on four illustrative units. Equal incremental cost for units that are not on a limit. Storage is a median heuristic, labelled as such. This is not PyPSA and not an optimal power flow.</p>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Hourly net used as demand</h2>
+        ${hour ? `<p class="note">${esc(hour.t)} · net ${num(demand, 1)} MW · λ ${num(dispatch.lambda, 2)} $/MWh</p>` : `<p class="note">Read a forecast to drive this from weather. Using the slider instead.</p>`}
+        ${model.length ? `<label class="field">Hour ${state.hour + 1} of ${model.length}<input id="opt-hour" type="range" min="0" max="${model.length - 1}" step="1" value="${Math.min(state.hour, model.length - 1)}"></label>` : `
+          <label class="field">Demand ${num(state.demandMW, 0)} MW<input id="demand" type="range" min="400" max="1700" step="10" value="${state.demandMW}"></label>`}
+        <table><thead><tr><th>Unit</th><th>MW</th><th>dC/dP</th><th></th></tr></thead><tbody>
+          ${dispatch.marginal.map((m) => `<tr><td>${esc(m.id)}</td><td>${num(m.p, 1)}</td><td>${num(m.incremental, 2)}</td><td>${m.atBound ? "limit" : "marginal"}</td></tr>`).join("")}
+        </tbody></table>
+        <p class="note">Served ${num(dispatch.served, 1)} MW · shortage ${num(dispatch.shortage, 1)} MW · cost ${num(dispatch.cost, 0)} $/h. Costs are bP + cP² and are illustrative.</p>
+      </div>
+      <div class="panel">
+        <h2>Storage heuristic</h2>
+        <label class="field">Power ${num(state.storageMW, 0)} MW<input id="sp" type="range" min="0" max="400" step="10" value="${state.storageMW}"></label>
+        <label class="field">Energy ${num(state.storageMWh, 0)} MWh<input id="se" type="range" min="100" max="1600" step="20" value="${state.storageMWh}"></label>
+        ${store ? `<p class="note">Peak net ${num(store.peakBefore, 0)} MW → ${num(store.peakAfter, 0)} MW after the heuristic.</p>${spark(store.residual, "#d4b483")}<p class="note">${esc(store.heuristic)}</p>` : `<p class="note">Storage needs the forecast series. Open Forecast and read one.</p>`}
+      </div>
+    </div>`;
+}
+
+function renderTemporal() {
+  const s = state.series;
+  if (!s) {
+    return `<p class="lead">Playback waits on a series.</p><p class="sub">Read a forecast first. The scrubber then scales the IEEE 14 injections so total load matches that hour’s model demand, and both DC replicas run again.</p><p><button class="btn primary" id="goto-forecast" type="button">Open forecast</button></p>`;
+  }
+  const model = hourModel(s.hours);
+  const h = Math.min(state.hour, model.length - 1);
+  const row = model[h];
+  const scale = row.demand / 259;
+  const cmp = compareReplicas(IEEE14, { loadScale: scale });
+  return `
+    <p class="lead">The same network, hour by hour.</p>
+    <p class="sub">Topology stays the IEEE 14 benchmark. Only the injection scale moves, equal to this hour’s weather-shaped demand divided by the published 259 MW. ${esc(s.source === "live" ? "Live Open-Meteo series." : "Stand-in series.")}</p>
+    <div class="panel">
+      <label class="field">${esc(row.t)} · demand ${num(row.demand, 0)} MW · scale ${num(scale, 2)}
+        <input id="scrub" type="range" min="0" max="${model.length - 1}" step="1" value="${h}">
+      </label>
+      ${spark(model.map((x) => x.demand))}
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="panel">${networkSvg(cmp)}</div>
+      <div class="panel">
+        <h2>This hour</h2>
+        <div class="grid-3">
+          <div class="stat"><b>${num(row.temp, 1)}</b><span>°C</span></div>
+          <div class="stat"><b>${num(row.windMs, 1)}</b><span>m/s</span></div>
+          <div class="stat"><b>${num(row.ghi, 0)}</b><span>W/m²</span></div>
+        </div>
+        <p class="note" style="margin-top:12px">Replica gap ${num(cmp.maxFlowMW, 4)} MW. Slack ${num(cmp.a.slackMW, 1)} MW. Mismatch ${num(cmp.a.maxMismatchMW, 4)} MW.</p>
+        ${flowTable(cmp.a)}
+      </div>
+    </div>`;
+}
+
+function receiptBody(cmp) {
+  return {
+    schema: "KKP-GRID-LAB-RECEIPT-1",
+    system: IEEE14.system,
+    source: IEEE14.source,
+    loadScale: state.loadScale,
+    busScale: state.busScale,
+    incidence: {
+      assembly: cmp.a.assembly,
+      slackMW: round(cmp.a.slackMW),
+      mismatchMW: round(cmp.a.maxMismatchMW),
+      anglesDeg: cmp.a.anglesDeg.map((v) => round(v, 8)),
+      flowsMW: cmp.a.flows.map((f) => ({ from: f.from, to: f.to, mw: round(f.mw) })),
+    },
+    stamp: {
+      assembly: cmp.b.assembly,
+      iterations: cmp.b.iterations,
+      residual: round(cmp.b.solverResidual, 12),
+      mismatchMW: round(cmp.b.maxMismatchMW),
+    },
+    maxAngleRad: round(cmp.maxAngleRad, 12),
+    maxFlowMW: round(cmp.maxFlowMW, 8),
+    agree: cmp.agree,
+  };
+}
+function round(n, d = 6) {
+  const p = 10 ** d;
+  return Math.round(n * p) / p;
+}
+
+function renderProof() {
+  const cmp = twinCase();
+  return `
+    <p class="lead">A receipt, not a badge.</p>
+    <p class="sub">The auditor on the live Grid monitor refuses a corrupted topology against a pinned certificate. This page adds a second numerical path for the same DC equation and writes both results into a canonical JSON hash. It does not claim to have run pandapower, PyPSA or MATPOWER in process.</p>
+    <div class="grid-3">
+      <div class="panel stat"><span class="mark">Angle gap</span><b>${num(cmp.maxAngleRad, 8)}</b><span>radians</span></div>
+      <div class="panel stat"><span class="mark">Flow gap</span><b>${num(cmp.maxFlowMW, 5)}</b><span>MW</span></div>
+      <div class="panel stat"><span class="mark">Conservation</span><b class="${cmp.agree ? "ok" : "bad"}">${cmp.agree ? "Holds" : "Fails"}</b><span>both replicas</span></div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <h2>Assemblies</h2>
+      <table><thead><tr><th></th><th>Incidence · Gauss</th><th>Stamp · CG</th></tr></thead><tbody>
+        <tr><td>Slack MW</td><td>${num(cmp.a.slackMW, 4)}</td><td>${num(cmp.b.slackMW, 4)}</td></tr>
+        <tr><td>Max |Bθ − P| MW</td><td>${num(cmp.a.maxMismatchMW, 6)}</td><td>${num(cmp.b.maxMismatchMW, 6)}</td></tr>
+        <tr><td>Iterations</td><td>direct</td><td>${cmp.b.iterations}</td></tr>
+        <tr><td>Solver residual</td><td>—</td><td>${num(cmp.b.solverResidual, 8)}</td></tr>
+      </tbody></table>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="hash" type="button">Hash this run</button>
+        <button class="btn" id="download" type="button">Download receipt</button>
+      </div>
+      <p class="hash" id="hash-out">${state.receipt ? esc(state.receipt) : "No hash yet."}</p>
+    </div>`;
+}
+
+function renderEmergence() {
+  const result = jointKernel(state.coupling);
+  const maxEv = Math.max(...result.eigenvalues.map((v) => Math.abs(v)), 1e-9);
+  const bars = result.eigenvalues.map((v) => {
+    const h = Math.max(2, Math.round(86 * Math.abs(v) / maxEv));
+    return `<i class="${Math.abs(v) < 1e-7 ? "zero" : ""}" style="height:${h}px" title="${v.toExponential(2)}"></i>`;
+  }).join("");
+  const sliders = [];
+  for (let i = 0; i < DOMAINS.length; i++) {
+    for (let j = i + 1; j < DOMAINS.length; j++) {
+      const c = state.coupling[i][j];
+      sliders.push(`<label class="field">${esc(DOMAINS[i])}–${esc(DOMAINS[j])} · ${num(c, 2)}
+        <input data-i="${i}" data-j="${j}" class="couple" type="range" min="0" max="1" step="0.01" value="${c}"></label>`);
+    }
+  }
+  return `
+    <p class="lead">The dimension is counted. It is not 47 unless the operator says so.</p>
+    <p class="sub">Five path Laplacians, one per domain, plus the couplings you set. A = diag(Lₑ, L𝓌, Lₐ, Lₜ, L꜀) + Σ Bᵢⱼᵀ Bᵢⱼ. The invariant space is the intersection of the domain kernels with every coupling kernel. E₄₇ stays the reference construction on a different space.</p>
+    <div class="formula">ker A = (⊕ᵢ ker Lᵢ) ∩ (∩ᵢⱼ ker Bᵢⱼ)</div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="panel">
+        <h2>Couplings</h2>
+        <div class="row">
+          <button class="btn" id="couple-none" type="button">Sever all</button>
+          <button class="btn" id="couple-chain" type="button">Chain them</button>
+        </div>
+        ${sliders.join("")}
+      </div>
+      <div>
+        <div class="grid-3">
+          <div class="panel stat"><span class="mark">Computed</span><b>${result.kernelDim}</b><span>dim ker A</span></div>
+          <div class="panel stat"><span class="mark">Graph</span><b>${result.predictedDim}</b><span>components</span></div>
+          <div class="panel stat"><span class="mark">‖Av‖</span><b>${result.kernelResidual.toExponential(1)}</b><span>kernel certificate</span></div>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <h2>Eigenvalues · brass marks the kernel</h2>
+          <div class="eig" aria-hidden="true">${bars}</div>
+          <p class="note">Space dimension ${result.dimension}. A zero is an eigenvalue below 10⁻⁷. The certificate vector is constant on each connected component of domains and should be annihilated by A.</p>
+        </div>
+        <div class="panel" style="margin-top:10px">
+          <h2>E₄₇ reference, not this operator</h2>
+          <p class="note">${esc(E47_REFERENCE.operator)} on the 125-dimensional carrier. Kernel ${E47_REFERENCE.kernel}. Ω꜀ = ${E47_REFERENCE.omega}. ${esc(E47_REFERENCE.note)}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderEfficiency() {
+  const fixed = efficiencyScenario({
+    electricityTWh: state.electricityTWh,
+    reductionPct: state.reduction,
+  });
+  return `
+    <p class="lead">Resource efficiency, with the ratio showing.</p>
+    <p class="sub">${esc(LBNL.citation)} Year ${LBNL.year}. Electricity ${LBNL.electricityTWh} TWh, on-site water ${num(LBNL.directWaterL / 1e9, 2)} billion litres, generation-associated water ${num(LBNL.indirectWaterL / 1e9, 2)} billion litres. ${esc(fixed.note)}</p>
+    <div class="panel">
+      <label class="field">Annual electricity ${num(state.electricityTWh, 1)} TWh
+        <input id="twh" type="range" min="50" max="400" step="1" value="${state.electricityTWh}">
+      </label>
+      <label class="field">Energy reduction ${num(state.reduction, 1)}%
+        <input id="red" type="range" min="0" max="40" step="0.5" value="${state.reduction}">
+      </label>
+    </div>
+    <div class="grid-3" style="margin-top:12px">
+      <div class="panel stat"><span class="mark">■ Published ratios</span><b>${num(fixed.savedTWh, 2)}</b><span>TWh/year saved</span></div>
+      <div class="panel stat"><b>${num(fixed.avgGW, 2)}</b><span>Average GW avoided</span></div>
+      <div class="panel stat"><b>${num(fixed.directSavedL / 1e9, 2)}</b><span>On-site billion litres</span></div>
+      <div class="panel stat"><b>${num(fixed.indirectSavedL / 1e9, 2)}</b><span>Generation billion litres</span></div>
+      <div class="panel stat"><b>${num(fixed.directLperKwh, 3)}</b><span>On-site L/kWh</span></div>
+      <div class="panel stat"><b>${num(fixed.indirectLperKwh, 2)}</b><span>Generation L/kWh</span></div>
+    </div>
+    <p class="note">Water savings use the published national totals times the reduction fraction. Changing the electricity baseline changes the implied intensity (litres per kilowatt-hour) and the energy saved. It does not invent a new water census. Intensities above use your electricity setting against the 2023 water totals. Report ${esc(LBNL.report)}.</p>`;
+}
+
+function renderRegistry() {
+  return `
+    <p class="lead">Incorporate the engines. Do not pretend they ran.</p>
+    <p class="sub">The rows marked “Running” are browser replicas of the shared equations. The rows marked “Catalogued” are real software and real archives. None of those processes were started by this page.</p>
+    <div class="panel">
+      <h2>Sequence</h2>
+      ${PHASES.map((p) => `<div class="phase"><b>${String(p.n).padStart(2, "0")}</b><div><strong>${esc(p.name)}</strong><div class="note">${esc(p.detail)}</div></div><span class="mark">${esc(p.here)}</span></div>`).join("")}
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <h2>Engines</h2>
+      <table><thead><tr><th>Engine</th><th>Capability</th><th>On this page</th></tr></thead><tbody>
+        ${ENGINES.map((e) => `<tr><td><a href="${esc(e.url)}">${esc(e.id)}</a></td><td>${esc(e.role)}</td><td>${esc(e.here)}</td></tr>`).join("")}
+      </tbody></table>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <h2>Public archives</h2>
+      <table><thead><tr><th>Source</th><th>Agency</th><th>What it would add</th></tr></thead><tbody>
+        ${CATALOG.map((c) => `<tr><td><a href="${esc(c.url)}">${esc(c.id)}</a></td><td>${esc(c.agency)}</td><td>${esc(c.role)}</td></tr>`).join("")}
+      </tbody></table>
+    </div>
+    <footer class="colophon">GRID laboratory · part of <a href="../">the live Grid monitor</a> · Mathematical City. Evidence marks follow the monitor: ● live, ■ published, △ model, ○ stand-in.</footer>`;
+}
+
+const renderers = {
+  twin: renderTwin,
+  forecast: renderForecast,
+  optimize: renderOptimize,
+  temporal: renderTemporal,
+  proof: renderProof,
+  emergence: renderEmergence,
+  efficiency: renderEfficiency,
+  registry: renderRegistry,
+};
+
+function render() {
+  const main = mainEl();
+  if (!main || !renderers[state.view]) {
+    if (main && !renderers[state.view]) state.view = "twin";
+    else if (!main) return;
+  }
+  if (!renderers[state.view]) state.view = "twin";
+  renderModes();
+  main.innerHTML = renderers[state.view]();
+  const path = location.pathname;
+  if (path.endsWith("index.html") || path.includes("/grid-lab") || path.includes("/grid/lab")) {
+    history.replaceState(null, "", `#${state.view}`);
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const viewBtn = event.target.closest?.("#modes button[data-view]");
+  if (viewBtn) {
+    state.view = viewBtn.dataset.view;
+    render();
+    return;
+  }
+  if (!event.target.closest?.("#main")) return;
+  onMainClick(event);
+});
+
+document.addEventListener("input", (event) => {
+  if (!event.target.closest?.("#main")) return;
+  onMainInput(event);
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.id === "place" && event.target.closest?.("#main")) {
+    state.place = event.target.value;
+    state.series = null;
+    render();
+  }
+});
+
+function onMainInput(event) {
+  const t = event.target;
+  if (t.id === "load-scale") state.loadScale = Number(t.value);
+  else if (t.id === "peak") state.peakMW = Number(t.value);
+  else if (t.id === "wind") state.windMW = Number(t.value);
+  else if (t.id === "solar") state.solarMW = Number(t.value);
+  else if (t.id === "demand") state.demandMW = Number(t.value);
+  else if (t.id === "sp") state.storageMW = Number(t.value);
+  else if (t.id === "se") state.storageMWh = Number(t.value);
+  else if (t.id === "opt-hour" || t.id === "scrub") state.hour = Number(t.value);
+  else if (t.id === "twh") state.electricityTWh = Number(t.value);
+  else if (t.id === "red") state.reduction = Number(t.value);
+  else if (t.classList.contains("couple")) {
+    const i = Number(t.dataset.i);
+    const j = Number(t.dataset.j);
+    state.coupling[i][j] = Number(t.value);
+    state.coupling[j][i] = Number(t.value);
+  } else return;
+  render();
+  const root = mainEl();
+  const again = (t.id && root?.querySelector(`#${CSS.escape(t.id)}`))
+    || (t.dataset.i != null && root?.querySelector(`.couple[data-i="${t.dataset.i}"][data-j="${t.dataset.j}"]`));
+  if (again) again.focus();
+}
+
+async function onMainClick(event) {
+  const bus = event.target.closest("[data-bus]");
+  if (bus && state.view === "twin") {
+    const id = Number(bus.dataset.bus);
+    const cur = state.busScale[id] ?? 1;
+    const next = cur === 1 ? 1.25 : cur === 1.25 ? 1.5 : cur === 1.5 ? 0.75 : 1;
+    if (next === 1) delete state.busScale[id];
+    else state.busScale[id] = next;
+    render();
+    return;
+  }
+  if (event.target.id === "goto-forecast") {
+    state.view = "forecast";
+    render();
+    return;
+  }
+  if (event.target.id === "reload-wx") {
+    await loadForecast();
+    return;
+  }
+  if (event.target.id === "couple-none") {
+    state.coupling = DOMAINS.map(() => DOMAINS.map(() => 0));
+    render();
+    return;
+  }
+  if (event.target.id === "couple-chain") {
+    state.coupling = DOMAINS.map(() => DOMAINS.map(() => 0));
+    for (let i = 0; i < DOMAINS.length - 1; i++) {
+      state.coupling[i][i + 1] = 0.35;
+      state.coupling[i + 1][i] = 0.35;
+    }
+    render();
+    return;
+  }
+  if (event.target.id === "hash" || event.target.id === "download") {
+    const body = receiptBody(twinCase());
+    const text = canonicalize(body);
+    const hex = await sha256Hex(text);
+    state.receipt = hex;
+    if (event.target.id === "download") {
+      const blob = new Blob([JSON.stringify({ sha256: hex, body }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `grid-lab-receipt-${hex.slice(0, 12)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    render();
+  }
+}
+
+async function loadForecast() {
+  const p = place();
+  state.loading = true;
+  state.seriesError = "";
+  render();
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=temperature_2m,shortwave_radiation,wind_speed_10m&forecast_days=2&wind_speed_unit=ms&timezone=auto`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Open-Meteo responded ${res.status}`);
+    const data = await res.json();
+    const h = data.hourly;
+    if (!h?.time?.length) throw new Error("Open-Meteo returned no hours");
+    state.series = {
+      source: "live",
+      place: p.name,
+      timezone: data.timezone || "local",
+      hours: h.time.map((t, i) => ({
+        t,
+        hour: Number(String(t).slice(11, 13)) || 0,
+        temp: h.temperature_2m[i],
+        windMs: h.wind_speed_10m[i],
+        ghi: h.shortwave_radiation[i],
+        load: loadShape(h.temperature_2m[i], Number(String(t).slice(11, 13)) || 0),
+        wind: windCapacityFactor(h.wind_speed_10m[i]),
+        solar: solarCapacityFactor(h.shortwave_radiation[i]),
+      })),
+    };
+    state.hour = Math.min(state.hour, state.series.hours.length - 1);
+  } catch (err) {
+    state.series = standIn(p.name);
+    state.seriesError = `Open-Meteo could not be read (${err instanceof Error ? err.message : "request failed"}). Showing a stated 48-hour stand-in, not a forecast.`;
+  } finally {
+    state.loading = false;
+    render();
+  }
+}
+
+function localStamp(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`;
+}
+
+function standIn(name) {
+  const hours = [];
+  const start = new Date();
+  start.setMinutes(0, 0, 0);
+  for (let i = 0; i < 48; i++) {
+    const d = new Date(start.getTime() + i * 3600e3);
+    const hour = d.getHours();
+    const temp = 16 + 8 * Math.sin(((hour - 8) / 24) * Math.PI * 2);
+    const windMs = 5 + 3 * Math.sin(((hour - 2) / 24) * Math.PI * 2);
+    const ghi = Math.max(0, Math.sin(((hour - 6) / 12) * Math.PI)) * 860;
+    hours.push({
+      t: localStamp(d),
+      hour, temp, windMs, ghi,
+      load: loadShape(temp, hour),
+      wind: windCapacityFactor(windMs),
+      solar: solarCapacityFactor(ghi),
+    });
+  }
+  return { source: "stand-in", place: name, timezone: "local", hours };
+}
+
+export function boot() {
+  render();
+  if (!state.series && !state.loading) loadForecast();
+}
+
+if (document.querySelector("#modes")) boot();
+</script>
+<script type="module">
+const core = document.getElementById("kkp-grid-core").textContent.replace(/^\n/, "");
+const ui = document.getElementById("kkp-grid-ui").textContent.replace(/^\n/, "");
+const coreUrl = URL.createObjectURL(new Blob([core], { type: "text/javascript" }));
+const linked = ui.replace('from "./core.js"', "from " + JSON.stringify(coreUrl));
+const uiUrl = URL.createObjectURL(new Blob([linked], { type: "text/javascript" }));
+await import(uiUrl);
+</script>
 </body>
 </html>

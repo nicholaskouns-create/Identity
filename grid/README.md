@@ -16,7 +16,7 @@ Grid reads public publishers directly where they allow browser access, and throu
 
 **[GRID laboratory](lab/)** is the next instrument on this page: a browser DC twin of the pinned IEEE 14-bus system, run by two independent assemblies; an Open-Meteo forecast with stated wind, solar and load curves; an illustrative dispatch and storage heuristic; a SHA-256 proof receipt; a joint kernel whose dimension is computed rather than set to 47; and the LBNL 2023 data-center efficiency laboratory.
 
-pandapower, PyPSA, OpenDSS, GridLAB-D, ANDES, HELICS, MATPOWER and PowerMCP are registered there. This page does not claim to have executed those stacks. See [lab/README.md](lab/README.md).
+pandapower, PyPSA, OpenDSS, GridLAB-D, ANDES, HELICS, MATPOWER and PowerMCP are registered there. This page does not claim to have executed those stacks. The page embeds `core.js`, `ui.js` and `lab.css` unchanged, so opening `grid/lab/index.html` locally runs the same instrument as this site. See [lab/README.md](lab/README.md).
 
 ![Grid](og-grid.png)
 

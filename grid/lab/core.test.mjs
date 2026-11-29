@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   IEEE14, LBNL, compareReplicas, dcPowerFlow, economicDispatch, efficiencyScenario,
   jointKernel, storageSchedule, windCapacityFactor, solarCapacityFactor, DISPATCH_UNITS,
-  sha256Hex, canonicalize,
+  sha256Hex, sha256HexPure, canonicalize,
 } from "./core.js";
 
 test("IEEE 14 published load is 259 MW and DC balance closes", () => {
@@ -90,7 +91,21 @@ test("joint kernel dimension follows the coupling graph, not 47", () => {
 test("receipt hash is stable", async () => {
   const body = canonicalize({ b: 1, a: [2, 1] });
   assert.equal(body, '{"a":[2,1],"b":1}');
+  assert.equal(sha256HexPure(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  assert.equal(sha256HexPure("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   const hex = await sha256Hex(body);
   assert.equal(hex.length, 64);
+  assert.equal(hex, sha256HexPure(body));
   assert.equal(hex, await sha256Hex(body));
+});
+
+test("the page embeds the original modules, unchanged", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const core = readFileSync(new URL("./core.js", import.meta.url), "utf8");
+  const ui = readFileSync(new URL("./ui.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./lab.css", import.meta.url), "utf8");
+  assert.ok(html.includes(core));
+  assert.ok(html.includes(ui));
+  assert.ok(html.includes(css));
+  assert.match(html, /KKP-GRID-LAB-MIRROR/);
 });
