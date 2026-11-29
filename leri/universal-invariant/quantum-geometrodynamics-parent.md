@@ -290,7 +290,7 @@ W(Φ)=V(Φ)+βΦᵀAΦ.
 
 Potential terms cancel in antisymmetrized Poisson brackets. The classical matter deformation bracket follows for the standard minimal coupling, compatible boundary conditions and gravitational constraints.
 
-For a spacelike embedding X:Σ↪M, eᵘᵢ=∂ᵢXᵘ and n·n=−1=n·n, n·eᵢ=0. The defining variation gives
+For a spacelike embedding X:Σ↪M, eᵘᵢ=∂ᵢXᵘ and n·n=−1, n·eᵢ=0. The defining variation gives
 
 δ_Nnᵘ=qⁱʲ(∂ᵢN)eᵘⱼ,
 
@@ -421,6 +421,7 @@ The 39 complete original polynomials, explicit quadratic generators, all seven-v
 - [Machine-readable result and source digest](finite_field_39_results.json)
 - [Exhaustive Python point-set and phase-oracle validator](verify_39_quadrics.py)
 - [Accordant–HKT–E₄₇ symbolic and finite quantum validator](verify_hkt_e47.py)
+- [Executed Accordant/HKT/E₄₇ numerical and symbolic receipt](hkt_e47_computed_results.json)
 
 Full finite Boolean variety size 256, affine hull dimension 16, mean Hamming weight 8, output ANF degrees (7,7,7,7,7,7,7,7).
 
