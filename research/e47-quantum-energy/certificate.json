@@ -1,0 +1,43 @@
+{
+  "schema": "KKP-E47-QUANTUM-VARIATIONAL-2026-11-29",
+  "carrierDimension": 125,
+  "casimirEigenvalues": [
+    0,
+    2,
+    6,
+    12,
+    20,
+    30,
+    42
+  ],
+  "multiplicities": [
+    1,
+    9,
+    25,
+    28,
+    27,
+    22,
+    13
+  ],
+  "mu": "18",
+  "sigmaSquared": "144",
+  "kernel": 47,
+  "groundEnergy": 0,
+  "nonzeroSpectrum": [
+    11664,
+    12544,
+    19600,
+    32400,
+    186624
+  ],
+  "spectralGap": "11664",
+  "maxEnergy": "186624",
+  "variationalShift": "5832",
+  "minimum": "-274104",
+  "coercivity": "5832",
+  "stationaryStep": "1/99144",
+  "ratio": "15/17",
+  "pythonExecution": "Both supplied Python programs executed successfully 2026-11-29",
+  "unitaryDilation": "Classical 8-qubit statevector simulation, not hardware",
+  "formalProof": "Lean and Coq scalar lemmas supplied, not compiled"
+}
