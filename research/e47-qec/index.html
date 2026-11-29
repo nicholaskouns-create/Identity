@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="E47 quantum error-correction: 47-dimensional invariant spectral code, explicit Knill-Laflamme correctable isometric errors, CPTP recovery, Python verification."><link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/research/e47-qec/"><title>E₄₇ · Quantum Error Correction and Spectral Recovery</title><style>:root{color-scheme:dark;font:15px/1.48 system-ui;background:#0b1119;color:#e6eeed}*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:16px 22px 48px}a{color:#83dfd1}nav{display:flex;flex-wrap:wrap;gap:10px 18px;border-bottom:1px solid #38505a;padding:12px 0}h1{font:500 clamp(1.6rem,3.4vw,2.6rem)/1.2 Georgia,serif;margin:22px 0}h2{font:500 1.15rem Georgia,serif;color:#9ad5d3;margin:22px 0 7px}p{max-width:100ch}.muted{color:#adc3cb}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.tile{background:#14212e;border:1px solid #36515c;padding:10px 12px;border-radius:8px}.tile b{display:block;font:600 1.4rem ui-monospace,monospace;color:#91e4cb}.math{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}pre{font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#111e29;border:1px solid #304859;border-radius:8px;padding:14px;margin:6px 0}section{min-width:0}.links{display:flex;gap:14px;flex-wrap:wrap;padding:13px 0;border-top:1px solid #344757}footer{border-top:1px solid #344757;padding-top:12px;color:#a9bcc6;margin-top:25px}@media(max-width:730px){.math{grid-template-columns:1fr}body{padding:12px}pre{font-size:12px}}</style></head><body><nav aria-label="Platform links"><a href="https://nicholaskouns-create.github.io/">Main city</a><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-first-principles/">First principles</a><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-quantum-energy/">Quantum energy</a><a href="https://nicholaskouns-create.github.io/Identity/leri/">LERI</a><a href="https://nicholaskouns-create.github.io/e47-formalism/">Formal platform</a><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/instruments/">Instruments</a></nav><h1>𝕰₄₇ — Quantum Error Correction &amp; Spectral Recovery</h1><p class="muted">An exact 47-dimensional protected spectral subspace, with a separately constructed Knill–Laflamme correctable error family and deterministic quantum recovery map. Mathematical proof plus reproducible classical simulation.</p><div class="tiles"><div class="tile">Carrier<b>125</b></div><div class="tile">Code<b>47</b></div><div class="tile">Complement<b>78</b></div><div class="tile">Gap<b>11664</b></div><div class="tile">Contraction<b>15/17</b></div><div class="tile">Error model<b>span{I,W}</b></div></div><div class="math"><section><h2>Ⅰ. Spectral carrier and energy</h2><pre>ℋ = V₂ ⊗ V₂ ⊗ V₂, dim ℋ = 125
+C = Jₓ² + Jᵧ² + J𝓏²
+σ(C) = {0,2,6,12,20,30,42}
+m(C) = (1,9,25,28,27,22,13)
+K = (C−6I)(C−30I), H = K² ⪰ 0
+E₄₇ = ker H = ker K ≅ 5V₂ ⊕ 2V₅
+P⋆ = P₆+P₃₀ = 𝟙₍₀₎(H)
+rank P⋆ = 47, Q = I−P⋆
+P⋆²=P⋆=P⋆†, HP⋆=0
+Δ = 11664, M = 186624
+ΔQ ⪯ H ⪯ MQ</pre><h2>Ⅱ. Invariance and asymptotic filtering</h2><pre>ε⋆ = 1/99144, Γ = I−ε⋆H
+ΓP⋆=P⋆, exp(−tH)P⋆=P⋆
+‖Γⁿ−P⋆‖₂ = (15/17)ⁿ
+‖exp(−tH)−P⋆‖₂ = exp(−11664t)
+ψ∈E₄₇, δ∈E₄₇⊥ ⇒
+Γⁿ(ψ+δ)=ψ+Γⁿδ
+‖Γⁿ(ψ+δ)−ψ‖≤(15/17)ⁿ‖δ‖
+limₙ→∞ Γⁿ(ψ+δ)=ψ</pre></section><section><h2>Ⅲ. Knill–Laflamme condition</h2><pre>dim E₄₇⊥ = 78 ≥ 47
+∃W:E₄₇→E₄₇⊥
+W†W=P⋆, WW†⪯Q, P⋆W=0
+E₀=I, E₁=W
+P⋆E₀†E₀P⋆=P⋆
+P⋆E₀†E₁P⋆=0
+P⋆E₁†E₀P⋆=0
+P⋆E₁†E₁P⋆=P⋆
+P⋆Eₐ†EᵦP⋆=δₐᵦP⋆</pre><h2>Ⅳ. Exact deterministic recovery</h2><pre>ρ=P⋆ρP⋆, Trρ=1, 0≤p≤1
+𝒩ₚ(ρ)=(1−p)ρ+pWρW†
+Q₀=I−P⋆−WW† ⪰0
+ρ₀=P⋆ρ₀P⋆, Trρ₀=1
+𝓡(X)=P⋆XP⋆+W†XW+Tr(Q₀X)ρ₀
+𝓡: CPTP, 𝓡∘𝒩ₚ(ρ)=ρ
+Ω꜀ = 47/125 = 0.376</pre></section></div><h2>Ⅴ. Numerical evidence and operational boundary</h2><p>Spin-2 Casimir spectrum and the rank-47 kernel; isometry and Knill–Laflamme equalities; explicit mixed-state noise and recovery identity are checked by the downloadable NumPy script. Spectral filtering is a <em>conditional non-unitary operation</em>; the separate map 𝓡 is the deterministic CPTP recovery for the specified error family, not an arbitrary-error decoder. The LERI Π-dependent five-dimensional attractor is a separate construction.</p><div class="links"><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-qec/validate_qec.py">Download Python validator</a><a href="https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/research/e47-qec">Source and README</a><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-qec/">Canonical E₄₇ QEC page</a><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-qec/">Kartekeya</a><a href="https://nicholaskouns-create.github.io/e47-qec/">Main site</a><a href="https://nicholaskouns-create.github.io/Identity/research/e47-qec/">Identity</a></div><footer>Cross-linked E₄₇ instruments · symbolic proof, classical numerical replay · no physical quantum-hardware execution claimed.</footer></body></html>
