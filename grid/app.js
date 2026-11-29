@@ -14,6 +14,7 @@ import { EnfMeter } from './live/enf.js';
 import { loadCounties, countyAt, unionBbox } from './live/counties.js';
 import * as AL from './live/alerts.js';
 import * as W from './live/water.js';
+import * as DC from './live/datacenters.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ORIGIN = location.origin;
@@ -111,6 +112,8 @@ const LAYERS = [
   { id: 'outages', label: 'Power outages by county (ODIN)', src: 'odin', layers: ['outage-fill', 'outage-line', 'outage-pulse'], on: true },
   { id: 'rivers', label: 'Rivers at flood stage (NOAA)', src: 'nwps', layers: ['rivers-glow', 'rivers'], on: true },
   { id: 'waterarea', label: 'Your water system’s service area (EPA)', src: 'epa-sab', layers: ['waterarea-fill', 'waterarea-line'], on: true },
+  { id: 'datacenters', label: 'Data centers (OpenStreetMap)', src: 'osm-dc', layers: ['dc-heat', 'dc-glow', 'dc-core', 'dcarea-fill', 'dcarea-line', 'dcarea-campus'], on: true },
+  { id: 'countyuse', label: 'Counties by electricity or water', src: 'nrel-county', layers: ['countyuse-fill', 'countyuse-line'], on: false },
   { id: 'alerts', label: 'Severe weather warnings', src: 'nws', layers: ['alerts-fill', 'alerts-line'], on: true },
   { id: 'fires', label: 'Wildfires', src: 'wfigs', layers: ['fires-glow', 'fires-core'], on: true },
   { id: 'perims', label: 'Fire perimeters', src: 'wfigs-perim', layers: ['perim-fill', 'perim-line'], on: false },
@@ -134,6 +137,8 @@ function setLayer(id, on) {
   const l = LAYERS.find((x) => x.id === id); if (!l || !gm) return;
   if (id === 'terminator') { gm.paint('terminator', 'raster-opacity', on && (gm.scene === 'satellite' || gm.scene === 'terrain') ? 0.82 : 0); return; }
   gm.vis(l.layers, on);
+  if (id === 'countyuse') { if (on && !dc.metric) dc.metric = dc.demand.size ? 'now' : dc.water ? 'water' : 'dc'; if (!on) dc.metric = null; applyCountyMetric(); renderDcPanel(); }
+  if (id === 'datacenters' && on && !dc.list && !dc.busy) loadDataCenters();
   if (id === 'lines' && on) refreshLines();
   if (id === 'perims' && on && !st.perimeters) loadPerimeters();
   if (id === 'skyline' && on && gm.map.getPitch() < 30) gm.map.easeTo({ pitch: 60, duration: 1200 });
@@ -161,7 +166,7 @@ async function bootMap() {
     staticReady.then(pushStatic);
     updateTerminator(); setInterval(updateTerminator, 60000);
     wireMapInteractions();
-    gm.map.on('moveend', () => { clearTimeout(gm._lt); gm._lt = setTimeout(refreshLines, 700); });
+    gm.map.on('moveend', () => { clearTimeout(gm._lt); gm._lt = setTimeout(refreshLines, 700); maybeDcOutlines(); });
     refreshLines();
     if (st.gps && st.gps.source === 'device') gm.setGps(st.gps);
     pushMapData();
@@ -196,11 +201,13 @@ function pushMapData() {
   if (outageGeo) { gm.set('outages', outageGeo.fill); gm.set('outagept', outageGeo.pts); }
   if (water.rivers?.geo) gm.set('rivers', water.rivers.geo);
   gm.set('waterarea', { type: 'FeatureCollection', features: water.here?.area?.features || [] });
+  if (dc.geo) { gm.set('dc', dc.geo.points); gm.set('dcarea', dc.geo.areas); }
 }
 
 function wireMapInteractions() {
   const m = gm.map;
-  const clickable = ['rivers', 'outage-fill', 'plants-core', 'skyline', 'alerts-fill', 'fires-core', 'quakes', 'lines-core', 'osm-line', 'osm-point', 'osm-area', 'perim-fill', 'waterarea-fill'];
+  // Symbols drawn with icon-ignore-placement are not hit-testable, so a data center is tapped through its glow.
+  const clickable = ['rivers', 'dc-core', 'dc-glow', 'dcarea-fill', 'outage-fill', 'plants-core', 'skyline', 'alerts-fill', 'fires-core', 'quakes', 'lines-core', 'osm-line', 'osm-point', 'osm-area', 'perim-fill', 'waterarea-fill', 'countyuse-fill'];
   m.on('click', (e) => {
     const f = m.queryRenderedFeatures(e.point, { layers: clickable.filter((id) => m.getLayer(id)) })[0];
     if (!f) return;
@@ -214,6 +221,8 @@ function wireMapInteractions() {
     else if (L === 'outage-fill') html = outagePopup(p);
     else if (L === 'rivers') html = riverPopup(p);
     else if (L === 'waterarea-fill') html = waterAreaPopup(p);
+    else if (L === 'dc-core' || L === 'dc-glow' || L === 'dcarea-fill') html = dcPopup(p.id);
+    else if (L === 'countyuse-fill') { selectDcCounty(p.fips, 'pick'); html = countyUsePopup(p.fips); }
     else if (L === 'perim-fill') html = `<div class="pop"><div class="k">Fire perimeter · ${P.ev('LIVE')}</div><h3>${P.esc(p.name)}</h3><div class="kv"><span>Area</span><b>${p.acres ? Number(p.acres).toLocaleString() + ' ac' : '—'}</b></div></div>`;
     if (html) gm.popup(e.lngLat, html);
   });
@@ -296,6 +305,143 @@ $('#p-water').addEventListener('click', (e) => {
   else if (e.target.closest('#w-locate')) locate();
   else if (e.target.closest('#w-area')) { const fts = water.here?.area?.features; if (fts && fts[0]) { closeSheets(); if (!layerState.waterarea) syncLayer('waterarea', true); fitBox(bboxOf(fts[0].geometry), 13); } }
 });
+
+// ----------------------------------------------------------------- data centers, and electricity and water by county
+// The reference figures and NREL's county electricity ship with Grid. Data centers come from the daily relay's
+// OpenStreetMap snapshot (Overpass directly if it cannot be read); USGS county water from the same relay. Each
+// balancing authority's EIA-930 demand comes with the ISO relay every few minutes, or with your own EIA key.
+const dc = { ref: null, P: null, list: null, tally: null, rules: null, apport: null, geo: null, via: null, at: null, osmBase: null, stale: false,
+  err: null, busy: false, triedOverpass: false, compact: null, water: null, wErr: null, demand: new Map(), demandVia: null,
+  metric: null, ramp: null, sel: null, drought: {}, countyGeoSet: false };
+async function loadDcStatic() {
+  try {
+    const [p, r] = await Promise.all([fetch('data/county-power.json').then((x) => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }), fetch('data/datacenter-reference.json').then((x) => x.json())]);
+    dc.P = DC.parseCountyPower(p); dc.ref = r;
+    setStatus('nrel-county', 'ok', `${dc.P.byFips.size.toLocaleString()} counties · ${Object.keys(dc.P.ba).length} balancing authorities · 2016–2023 · commit ${dc.P.source.commit.slice(0, 7)}`);
+    setStatus('epri-dc', 'ok', `${r.epri.rows.length} states · ${DC.energy(r.check.epri_sum_mwh)} in ${r.epri.year}`);
+    setStatus('lbnl-dc', 'ok', `${r.lbnl.electricity_twh} TWh · ${(r.lbnl.share_of_us * 100).toFixed(1)}% of U.S. electricity in ${r.lbnl.year}`);
+    refreshDcDemand(); recomputeDc();
+  } catch (e) { setStatus('nrel-county', 'error', String(e.message || e)); renderDcPanel(); }
+}
+// The relay's light site list first; the full snapshot (every outline) only once the map is zoomed in close.
+// With no snapshot reachable, one Overpass read in this browser gives both.
+async function loadDataCenters() {
+  if (dc.busy) return;
+  dc.busy = true; setStatus('osm-dc', 'loading'); renderDcPanel();
+  try {
+    let list, via = 'RELAY', meta;
+    try { meta = await DC.fetchDailySites(); list = DC.fromLight(meta); }
+    catch (e) {
+      if (dc.triedOverpass) throw e;
+      dc.triedOverpass = true; via = 'LIVE'; setStatus('osm-dc', 'loading', `relay snapshot unavailable (${String(e.message || e)}); asking Overpass directly`);
+      const c = await DC.fetchOverpassDataCenters(); c.generated_utc = new Date().toISOString();
+      dc.compact = c; const ix = DC.siteIndex(c); dc.host = ix.host; list = ix.top;
+      meta = { generated_utc: c.generated_utc, osm_base: c.osm_base, features: c.elements.length };
+    }
+    dc.via = via; dc.at = meta.generated_utc; dc.osmBase = meta.osm_base || null; dc.stale = !!meta.stale; dc.err = null; dc.features = meta.features;
+    await ensureCounties(); buildDcSites(list);
+    if (dc.compact) dcOutlines();
+    setStatus('osm-dc', 'ok', `${dc.list.length.toLocaleString()} data centers from ${Number(meta.features || 0).toLocaleString()} OpenStreetMap features · ${via === 'LIVE' ? 'Overpass, read now' : 'relay snapshot'}${dc.osmBase ? ' · OSM ' + String(dc.osmBase).slice(0, 10) : ''}${dc.stale ? ' · last good snapshot (' + (meta.error || 'Overpass did not answer') + ')' : ''}`);
+  } catch (e) { dc.err = String(e.message || e); setStatus('osm-dc', 'error', dc.err); }
+  finally { dc.busy = false; renderDcPanel(); scheduleNow(); }
+}
+function buildDcSites(list) {
+  if (!counties) return;
+  dc.list = DC.assignCounties(list, counties, countyAt);
+  dc.rules = DC.footprintRules(dc.list);
+  dc.tally = DC.tally(dc.list, dc.rules);
+  const wOf = (fp) => Math.max(0, Math.min(1, (Math.log10(Math.max(100, fp)) - 2.5) / 3.5));
+  const points = dc.list.map((s) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { id: s.id, kind: s.kind, w: wOf(s.fp) } }));
+  dc.geo = { points: { type: 'FeatureCollection', features: points }, areas: dc.geo?.areas || { type: 'FeatureCollection', features: [] } };
+  dc.byId = new Map(dc.list.map((s) => [s.id, s]));
+  recomputeDc(); pushMapData();
+}
+function dcOutlines() {
+  if (!dc.compact) return;
+  if (!dc.host) dc.host = DC.siteIndex(dc.compact).host;
+  dc.geo = { ...(dc.geo || { points: { type: 'FeatureCollection', features: [] } }), areas: DC.outlines(dc.compact) };
+  pushMapData();
+}
+async function maybeDcOutlines() {
+  if (!gm || dc.compact || dc.outlineBusy || !dc.list || !layerState.datacenters || gm.map.getZoom() < 10.5) return;
+  dc.outlineBusy = true;
+  try { dc.compact = await DC.fetchDailyDataCenters(); dcOutlines(); } catch (e) { console.warn('data-center outlines', e); }
+  finally { dc.outlineBusy = false; }
+}
+async function loadWaterUse() {
+  setStatus('usgs-wu', 'loading');
+  try { dc.water = await DC.fetchWaterUse(); dc.wErr = null; setStatus('usgs-wu', 'ok', `${dc.water.byFips.size.toLocaleString()} counties · ${dc.water.check.computed_total_bgal_d.toFixed(1)} Bgal/d against USGS’s ${dc.water.check.reference_total_bgal_d} · via the daily relay`); }
+  catch (e) { dc.wErr = String(e.message || e); setStatus('usgs-wu', 'error', dc.wErr); }
+  if (dc.metric === 'water' || !dc.metric) applyCountyMetric();
+  renderDcPanel();
+}
+function refreshDcDemand() {
+  const live = st.eia?.data?.bas, relay = st.relay?.data?.eia?.bas;
+  const src = live && Object.keys(live).length ? live : relay;
+  dc.demandVia = src === live && live ? 'LIVE' : src ? 'RELAY' : null;
+  dc.demand = dc.P && src ? DC.baDemand(src, dc.P) : new Map();
+  if (dc.P) setStatus('county-now', dc.demand.size ? 'ok' : 'idle', dc.demand.size ? `${dc.demand.size} of ${Object.keys(dc.P.ba).length} balancing authorities reporting · ${dc.demandVia === 'LIVE' ? 'your EIA key' : 'Grid relay'}` : 'waiting for EIA-930 demand by balancing authority');
+  if (dc.metric === 'now') applyCountyMetric();
+  renderDcPanel();
+}
+function recomputeDc() {
+  if (dc.tally && dc.ref) dc.apport = DC.apportion(dc.tally, dc.ref);
+  applyCountyMetric(); renderDcPanel();
+}
+function applyCountyMetric() {
+  if (!gm || !gm.ready) return;
+  if (!dc.metric) { gm.setCountyRamp(null); return; }
+  if (!dc.countyGeoSet && counties) { gm.set('countyuse', { type: 'FeatureCollection', features: counties.features.map((f) => ({ type: 'Feature', geometry: f.geometry, properties: { fips: f.id, label: f.properties.label } })) }); dc.countyGeoSet = true; }
+  else if (!counties) { ensureCounties().then(() => applyCountyMetric()); return; }
+  const values = DC.metricValues(dc.metric, { P: dc.P, demand: dc.demand, apport: dc.apport, water: dc.water });
+  dc.ramp = DC.rampStops(values.values(), DC.METRICS[dc.metric].ramp);
+  gm.setCountyRamp(dc.ramp); gm.setCountyValues(values, dc.sel?.fips);
+}
+function selectDcCounty(fips, source = 'pick') {
+  const f = counties?.byFips.get(fips); if (!f) return;
+  dc.sel = { fips, label: f.properties.label, st: f.properties.st, source };
+  if (dc.metric) gm?.setCountyValues(DC.metricValues(dc.metric, { P: dc.P, demand: dc.demand, apport: dc.apport, water: dc.water }), fips);
+  // Drought for the county you are reading about, through the same cached edge-function read the Water panel uses.
+  if (!dc.drought[fips]) W.fetchDrought(fips).then((d) => { dc.drought[fips] = d; renderDcPanel(); }).catch(() => {});
+  renderDcPanel();
+}
+function renderDcPanel() { P.renderDataCenters($('#p-dc'), dc); }
+function dcPopup(id) {
+  // a building drawn inside a campus opens the campus it is counted with
+  const s = dc.byId?.get(dc.host?.get(id) || id) || null;
+  if (!s) return '';
+  const addr = s.addr || '', since = s.start || '';
+  const a = s.fips ? dc.apport?.get(s.fips) : null;
+  return `<div class="pop"><div class="k">Data center · OpenStreetMap · ${P.ev(dc.via || 'RELAY')}</div><h3>${P.esc(DC.siteLabel(s))}</h3><div class="kv">
+    ${s.operator && s.name ? `<span>Operator</span><b>${P.esc(s.operator)}</b>` : ''}
+    <span>Mapped as</span><b>${P.esc(DC.kindText[s.kind])}${s.parts ? ` · ${s.parts} inside` : ''}</b>
+    ${s.kind === 'campus' ? `<span>Land</span><b>${DC.area(s.area)}</b>${s.bldg ? `<span>Buildings</span><b>${DC.area(s.bldg)}</b>` : ''}` : s.kind === 'building' ? `<span>Footprint</span><b>${DC.area(s.area)}</b>` : ''}
+    ${since ? `<span>Since</span><b>${P.esc(since)}</b>` : ''}${addr ? `<span>Address</span><b>${P.esc(addr)}</b>` : ''}
+    <span>County</span><b>${P.esc(s.county || '—')}</b>
+    ${a && s.fp ? `<span>Share of state (model)</span><b>${(s.fp / dc.tally.byState.get(s.st).fp * 100).toFixed(2)}% of ${P.esc(P.stateName(s.st))}’s footprint</b>` : ''}</div>
+    <p class="pop-link"><a href="https://www.openstreetmap.org/${P.esc(s.osm)}" target="_blank" rel="noopener">OpenStreetMap ↗</a>${s.fips ? ` · <button class="link-btn" data-dcsel="${P.esc(s.fips)}">County electricity and water</button>` : ''}</p></div>`;
+}
+function countyUsePopup(fips) {
+  const f = counties?.byFips.get(fips); if (!f) return '';
+  const { row, now, w, t, a } = P.dcCountyFigures(dc, fips);
+  return `<div class="pop"><div class="k">County · electricity and water</div><h3>${P.esc(f.properties.label)}</h3><div class="kv">
+    <span>Electricity now</span><b>${now && Number.isFinite(now.mw) ? DC.power(now.mw) + ' ' + P.ev('MODEL') : '—'}</b>
+    <span>Electricity, 2023</span><b>${row ? DC.energy(row.mwh.at(-1)) + ' ' + P.ev('PUBLISHED') : '—'}</b>
+    <span>Water withdrawn, 2015</span><b>${w ? DC.mgd(w.total) + ' ' + P.ev('PUBLISHED') : '—'}</b>
+    <span>Data centers mapped</span><b>${t ? t.n.toLocaleString() : dc.list ? '0' : '—'}</b>
+    ${a ? `<span>Their share (model)</span><b>${DC.energy(a.mwh)}/yr ${P.ev('MODEL')}</b>` : ''}</div>
+    <p class="pop-link"><button class="link-btn" data-dcsel="${P.esc(fips)}">Full figures in the panel</button></p></div>`;
+}
+$('#p-dc').addEventListener('click', (e) => {
+  const m = e.target.closest('[data-metric]'), row = e.target.closest('.dcrow'), site = e.target.closest('.dcsite');
+  if (m) { const k = m.dataset.metric; if (k === 'off') syncLayer('countyuse', false); else { dc.metric = k; syncLayer('countyuse', true); applyCountyMetric(); renderDcPanel(); } }
+  else if (row) { selectDcCounty(row.dataset.fips, 'pick'); focusCounty(row.dataset.fips); }
+  else if (site && gm) { closeSheets(); if (!layerState.datacenters) syncLayer('datacenters', true); gm.map.flyTo({ center: [Number(site.dataset.lon), Number(site.dataset.lat)], zoom: 15, pitch: 45, duration: 1800 }); }
+  else if (e.target.closest('#dc-fit') && dc.list?.length) { closeSheets(); if (!layerState.datacenters) syncLayer('datacenters', true); gm.fitConus(); }
+  else if (e.target.closest('#dc-county-map') && dc.sel) { if (!layerState.countyuse) { dc.metric ||= 'now'; syncLayer('countyuse', true); } focusCounty(dc.sel.fips); }
+  else if (e.target.closest('#dc-locate')) locate();
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-dcsel]'); if (b) { selectDcCounty(b.dataset.dcsel, 'pick'); goPanel('p-dc'); } });
 
 // ----------------------------------------------------------------- frequency (ERCOT) and outages (ODIN) via grid-live
 let counties = null, outageGeo = null, outageByFips = new Map();
@@ -403,6 +549,7 @@ function fitBox(b, maxZoom = 9) { if (gm && b) gm.map.fitBounds([[b[0], b[1]], [
 function fitOutages() { const o = st.outages?.data; if (!o || !counties) return; fitBox(unionBbox(o.counties.slice(0, 40).map((r) => counties.byFips.get(r[0])?.bbox)), 8); }
 function focusCounty(fips) {
   const f = counties?.byFips.get(fips); if (!f || !gm) return;
+  if (dc.sel?.fips !== fips) selectDcCounty(fips, 'pick');
   closeSheets(); fitBox(f.bbox, 9.5);
   const r = outageByFips.get(fips);
   if (r) gm.map.once('moveend', () => gm.popup([(f.bbox[0] + f.bbox[2]) / 2, (f.bbox[1] + f.bbox[3]) / 2], outagePopup({ label: f.properties.label, m: r[1], n: r[2], util: P.utilName(r[3]), nu: r[4], since: r[5], back: r[6], cause: r[7], ...empProps(fips) })));
@@ -438,7 +585,7 @@ $('#p-outages').addEventListener('click', (e) => { const r = e.target.closest('.
 
 // ----------------------------------------------------------------- at a glance
 let nowTimer = null;
-function scheduleNow() { if (!nowTimer) nowTimer = setTimeout(() => { nowTimer = null; P.renderNow($('#now'), st, { enf, auditor: (($('#audit-pill')?.textContent || '').split('·').pop() || '').trim().toLowerCase() || null, alertsOn: alerts.prefs.on, localOut: !!(local.county && outageByFips.get(local.county.id)), rivers: water.rivers?.data || null }); }, 250); }
+function scheduleNow() { if (!nowTimer) nowTimer = setTimeout(() => { nowTimer = null; P.renderNow($('#now'), st, { enf, auditor: (($('#audit-pill')?.textContent || '').split('·').pop() || '').trim().toLowerCase() || null, alertsOn: alerts.prefs.on, localOut: !!(local.county && outageByFips.get(local.county.id)), rivers: water.rivers?.data || null, dcCount: dc.list ? dc.list.length : null }); }, 250); }
 function closeSheets() { $('#rail-right').classList.remove('open'); $('#rail-left').classList.remove('open'); }
 function goPanel(id) {
   if (currentTab !== 'map') showTab('map');
@@ -453,6 +600,7 @@ $('#now').addEventListener('click', (e) => {
   if (b.dataset.now === 'out' && st.outages?.data) { if (!layerState.outages) syncLayer('outages', true); fitOutages(); }
   if (b.dataset.now === 'wx' && !layerState.alerts) syncLayer('alerts', true);
   if (b.dataset.now === 'water' && !layerState.rivers) syncLayer('rivers', true);
+  if (b.dataset.now === 'dc' && !layerState.datacenters) syncLayer('datacenters', true);
   goPanel(b.dataset.go);
 });
 function syncLayer(id, on) { setLayer(id, on); const cb = document.querySelector(`[data-layer="${id}"]`); if (cb) cb.checked = on; }
@@ -469,6 +617,7 @@ function buildIndex() {
   if (counties) for (const f of counties.features) { const r = outageByFips.get(f.id); items.push({ k: 'County', label: f.properties.label, sub: r ? `${r[1].toLocaleString()} customers out now` : '', b: f.bbox, fips: f.id, w: r ? 4.5 : 4 }); }
   if (st.outages?.data) for (const u of st.outages.data.utilities) items.push({ k: 'Utility', label: P.utilName(u[1]), sub: `${u[2].toLocaleString()} customers out · ${u[4]} ${u[4] === 1 ? 'county' : 'counties'}`, fipsList: String(u[5] || '').split(',').filter(Boolean), w: 3.5 });
   if (plants) for (const r of plants.rows) items.push({ k: 'Plant', label: r[4], sub: `${Math.round(r[2]).toLocaleString()} MW · ${fuelLabel(r[3])}`, pt: [r[0], r[1]], w: 1 + Math.min(1.5, r[2] / 1500) });
+  if (dc.list) for (const s of dc.list) { if (!s.name && !s.operator) continue; items.push({ k: 'Data center', label: DC.siteLabel(s), sub: [s.name && s.operator ? s.operator : '', s.county || '', s.kind === 'point' ? '' : DC.area(s.kind === 'campus' && s.bldg > 0 ? s.bldg : s.area)].filter(Boolean).join(' · '), pt: [s.lon, s.lat], dc: s.id, w: 1.2 + Math.min(1.3, (s.fp || 0) / 80000) }); }
   for (const it of items) it.n = it.label.toLowerCase();
   return items;
 }
@@ -517,7 +666,8 @@ async function choose(it) {
   }
   closePalette(); closeSheets();
   if (currentTab !== 'map' && currentTab !== 'fly') showTab('map');
-  if (it.pt) gm.map.flyTo({ center: it.pt, zoom: 12.5, pitch: 55, duration: 1800 });
+  if (it.dc && !layerState.datacenters) syncLayer('datacenters', true);
+  if (it.pt) gm.map.flyTo({ center: it.pt, zoom: it.dc ? 15 : 12.5, pitch: 55, duration: 1800 });
   else if (it.fips) focusCounty(it.fips);
   else if (it.b) fitBox(it.b, it.k === 'Place' ? 13 : 7.5);
   else if (it.fipsList && counties) fitBox(unionBbox(it.fipsList.map((f) => counties.byFips.get(f)?.bbox)), 9);
@@ -609,6 +759,7 @@ function computeLocal() {
   if (counties) local.county = countyAt(counties, g.lon, g.lat);
   if (local.county?.id !== before) {
     renderAlertsPanel(); renderOutagePanel();
+    if (local.county && (!dc.sel || dc.sel.source === 'gps')) selectDcCounty(local.county.id, 'gps');
     if (!before && local.county && !alerts.prefs.on) { try { if (!sessionStorage.getItem('kkp-grid-alert-tip')) { sessionStorage.setItem('kkp-grid-alert-tip', '1'); toast(`Tap 🔔 Alerts at the top for outage alerts in ${local.county.properties.label}.`); } } catch { /* private mode */ } }
   }
   if (statesGeo) { const sf = statesGeo.features.find((f) => pointInGeom(here, f.geometry)); local.state = sf ? sf.properties.name : null; local.ic = interconnectionFor(local.state, g.lon, g.lat); enf.ic = local.ic; }
@@ -706,7 +857,7 @@ async function pollEia() {
   if (!settings.eiaKey) { setStatus('eia', 'idle', 'add a free EIA API key in Sources'); P.renderDemand($('#p-demand'), st); return; }
   try { st.eia = { data: await SRC.fetchEia(settings.eiaKey), at: new Date() }; setStatus('eia', 'ok', `Lower 48 + ${Object.keys(st.eia.data.regions).length} regions`); }
   catch (e) { st.eia = { error: String(e.message || e) }; setStatus('eia', 'error', st.eia.error); }
-  P.renderDemand($('#p-demand'), st); P.renderMix($('#p-mix'), st);
+  P.renderDemand($('#p-demand'), st); P.renderMix($('#p-mix'), st); refreshDcDemand();
 }
 async function pollRelay() {
   try {
@@ -714,7 +865,7 @@ async function pollRelay() {
     const live = Object.values(d.isos).filter((x) => Number.isFinite(x.load_mw)).length;
     setStatus('relay', live ? 'ok' : 'error', `${live} operators live · snapshot ${P.ago(d.generated_utc)}${d.eia ? ' · EIA-930 included' : ''}`);
   } catch (e) { st.relay = { ...(st.relay || {}), error: String(e.message || e) }; setStatus('relay', 'error', st.relay.error); }
-  P.renderDemand($('#p-demand'), st); P.renderMix($('#p-mix'), st); P.renderIso($('#p-iso'), st);
+  P.renderDemand($('#p-demand'), st); P.renderMix($('#p-mix'), st); P.renderIso($('#p-iso'), st); refreshDcDemand();
 }
 
 // HIFLD lines: national ≥345 kV once, then the viewport at finer voltage when zoomed in.
@@ -1062,7 +1213,7 @@ setTimeout(dismissBoot, 5000);
 buildLayerRail();
 SRC.SOURCES.forEach((s) => { if (!s.onDemand && !st.status[s.id]) st.status[s.id] = { state: 'idle' }; });
 P.renderDemand($('#p-demand'), st); P.renderMix($('#p-mix'), st); P.renderIso($('#p-iso'), st); P.renderSpace($('#p-space'), st); P.renderHazard($('#p-hazard'), st, null); P.renderAuditorMini($('#p-auditor-mini'), null);
-P.renderFrequency($('#p-freq'), st, enf); renderOutagePanel(); renderAlertsPanel(); renderWaterPanel();
+P.renderFrequency($('#p-freq'), st, enf); renderOutagePanel(); renderAlertsPanel(); renderWaterPanel(); renderDcPanel();
 showTab(location.hash.slice(1) || 'map');
 bootMap();
 bootGps();
@@ -1079,6 +1230,10 @@ every(60, () => pollOutages());
 every(600, () => pollRivers());
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 loadEmpower();
+loadDcStatic();
+if (layerState.datacenters) loadDataCenters();
+setInterval(() => { if (!document.hidden && dc.via === 'RELAY') { const at = dc.at; DC.fetchDailySites().then((m) => { if (m.generated_utc !== at) { dc.via = 'RELAY'; dc.at = m.generated_utc; dc.osmBase = m.osm_base; dc.compact = null; dc.geo = null; buildDcSites(DC.fromLight(m)); } }).catch(() => {}); } }, 6 * 3600e3);
+setTimeout(loadWaterUse, 6000);
 if (alerts.plat.push) {
   AL.serviceInfo().then((k) => { alerts.key = k.publicKey; alerts.lastSweep = k.lastSweep; renderAlertsPanel(); }).catch(() => {});
   if (alerts.prefs.on && Notification.permission !== 'granted') checkPermission();

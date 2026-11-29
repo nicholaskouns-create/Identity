@@ -53,6 +53,12 @@ export const SOURCES = [
   { id: 'echo-sdw', label: 'Community water systems in your county and in the counties with the most customers out: population served, source water, EPA compliance status', provider: 'EPA ECHO Drinking Water System Search (SDWIS/Fed), read by Grid’s edge function', evidence: 'RELAY', cadence: 86400, onDemand: true, url: 'https://echo.epa.gov/', why: 'Who supplies drinking water where you are and where the power is out, and how each system stands with EPA. States report quarterly; the federal copy can trail by three to six months.' },
   { id: 'epa-sab', label: 'Your water system’s service area (with your location)', provider: 'EPA public water system service areas (national dataset), asked directly with a box about 2 km around you', evidence: 'LIVE', cadence: 0, onDemand: true, url: 'https://www.epa.gov/ground-water-and-drinking-water/public-water-system-service-areas', why: 'Which water system serves your position. Some boundaries come from the systems and states, some are modeled by EPA.' },
   { id: 'usdm', label: 'Drought in your county, latest weekly map (with your location)', provider: 'U.S. Drought Monitor (NDMC, USDA, NOAA) data services, read by Grid’s edge function', evidence: 'RELAY', cadence: 21600, onDemand: true, url: 'https://droughtmonitor.unl.edu/', why: 'Water supply under stress. A new map every Thursday.' },
+  { id: 'osm-dc', label: 'Data centers mapped in OpenStreetMap (telecom=data_center, building=data_center): campuses, buildings and markers', provider: 'OpenStreetMap contributors via the Overpass API, read once a day by Grid’s daily relay (GitHub Actions, branch grid-daily); read live from Overpass when no snapshot is reachable', evidence: 'RELAY', cadence: 86400, url: 'https://wiki.openstreetmap.org/wiki/Tag:telecom%3Ddata_center', why: 'Where the data centers are. OpenStreetMap is the source PNNL’s IM3 Open Source Data Center Atlas is built from; a site that nobody has mapped does not appear.' },
+  { id: 'nrel-county', label: 'Electricity used in each county, 2016–2023, and each county’s share of its balancing authority', provider: 'NREL HistoricalLoadData (Obika, Cole and Rivers 2025, OEDI 8562), commit 06d09b2', evidence: 'PUBLISHED', cadence: 0, url: 'https://github.com/NREL/HistoricalLoadData', why: 'The only national county-level electricity series. Each balancing area’s EIA-930 load is spread over its census tracts by population, then scaled to each state’s EIA-861 retail sales.' },
+  { id: 'county-now', label: 'Electricity used in each county this hour (model)', provider: 'Computed here: each balancing authority’s EIA-930 demand this hour × the county’s 2023 share of it (NREL)', evidence: 'MODEL', cadence: 300, url: 'https://github.com/nicholaskouns-create/Identity/blob/main/grid/live/datacenters.js', why: 'No U.S. publisher meters electricity by county in real time; balancing authorities publish hourly. Needs EIA-930 by authority, from the relay or your EIA key.' },
+  { id: 'usgs-wu', label: 'Water withdrawn in each county, 2015, by use: thermoelectric power, irrigation, public supply, industry, mining, aquaculture, livestock, domestic wells', provider: 'USGS, Estimated Use of Water in the United States County-Level Data for 2015 (v2.0, doi:10.5066/F7TB15V5), read from ScienceBase by Grid’s daily relay and checked against Circular 1441’s national total', evidence: 'PUBLISHED', cadence: 0, url: 'https://www.usgs.gov/data/estimated-use-water-united-states-county-level-data-2015', why: 'The last national county water-use compilation. USGS has since moved to modeled estimates by watershed, not county.' },
+  { id: 'epri-dc', label: 'Data-center electricity by state, 2023 (44 states)', provider: 'EPRI, Powering Intelligence (May 2024), Table A1', evidence: 'PUBLISHED', cadence: 0, url: 'https://restservice.epri.com/publicdownload/000000003002028905/0/Product', why: 'The finest published geography for data-center electricity. Grid shares each state’s figure among its counties by mapped footprint, as a model.' },
+  { id: 'lbnl-dc', label: 'U.S. data-center electricity and water, 2023', provider: 'LBNL, 2024 United States Data Center Energy Usage Report (LBNL-2001637)', evidence: 'PUBLISHED', cadence: 0, url: 'https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf', why: '176 TWh, 4.4% of U.S. electricity; 66 billion liters of water consumed on site and about 800 billion liters at the power plants that supply them.' },
   { id: 'alerts', label: 'Background alerts for the counties you choose: outages, restorations, severe weather warnings (on request)', provider: 'Grid’s alert service (Supabase grid-alerts) over standard Web Push; checks ODIN and the National Weather Service every 5 minutes', evidence: 'LIVE', cadence: 300, onDemand: true, url: 'https://github.com/nicholaskouns-create/Identity/tree/main/tools/grid/supabase/grid-alerts', why: 'A notification on your phone when the power goes out where you or your family live, even with Grid closed.' },
   { id: 'counties', label: 'U.S. county boundaries (1:10m)', provider: 'U.S. Census Bureau cartographic boundaries via us-atlas 3.0.1', evidence: 'PUBLISHED', cadence: 0, url: 'https://github.com/topojson/us-atlas', why: 'Where each county’s outages are drawn, and which county you are in.' },
   { id: 'enf', label: 'Your outlet’s frequency, from mains hum at this device’s microphone (on request)', provider: 'This device: Web Audio AudioWorklet; the sound never leaves it', evidence: 'LIVE', cadence: 0, onDemand: true, url: 'https://en.wikipedia.org/wiki/Electrical_network_frequency_analysis', why: 'The frequency of your own interconnection, which no public feed publishes outside Texas.' },
@@ -233,15 +239,29 @@ export const EIA_REGIONS = ['CAL', 'CAR', 'CENT', 'FLA', 'MIDA', 'MIDW', 'NE', '
 
 export async function fetchEia(key) {
   const start = new Date(Date.now() - 50 * 3600e3).toISOString().slice(0, 13);
-  const [balance, fuel, regions] = await Promise.all([
+  const since = new Date(Date.now() - 10 * 3600e3).toISOString().slice(0, 13);
+  const [balance, fuel, regions, bas] = await Promise.all([
     getJSON(eiaUrl('region-data', key, { base: { start }, facets: { respondent: ['US48'] } })),
     getJSON(eiaUrl('fuel-type-data', key, { base: { start }, facets: { respondent: ['US48'] } })),
     getJSON(eiaUrl('region-data', key, { base: { start }, facets: { respondent: EIA_REGIONS, type: ['D'] } })),
+    // every balancing authority's demand, for the county estimates; optional
+    getJSON(eiaUrl('region-data', key, { base: { start: since }, facets: { type: ['D'] } })).catch(() => null),
   ]);
-  return normaliseEia(balance, fuel, regions);
+  return normaliseEia(balance, fuel, regions, bas);
 }
 
-export function normaliseEia(balance, fuel, regions) {
+// EIA-930 region-data rows → { BA: [{ t, v }] }, the latest `keep` hours with a value (as tools/grid/relay.py).
+export function baDemandRows(d, keep = 3) {
+  const skip = new Set([...EIA_REGIONS, 'US48']), by = {};
+  for (const r of (d && d.response && d.response.data) || []) {
+    if (!r || !r.respondent || skip.has(r.respondent) || r.value === null || r.value === undefined || (r.type && r.type !== 'D')) continue;
+    const v = Number(r.value); if (!Number.isFinite(v)) continue;
+    (by[r.respondent] ||= {})[r.period] = v;
+  }
+  return Object.fromEntries(Object.keys(by).sort().map((b) => [b, Object.keys(by[b]).sort().slice(-keep).map((t) => ({ t, v: by[b][t] }))]));
+}
+
+export function normaliseEia(balance, fuel, regions, bas = null) {
   const rows = (d) => (d && d.response && d.response.data) || [];
   const series = {};
   for (const r of rows(balance)) { (series[r.type] ||= []).push({ t: r.period, v: Number(r.value) }); }
@@ -253,7 +273,7 @@ export function normaliseEia(balance, fuel, regions) {
   const reg = {};
   for (const r of rows(regions)) { (reg[r.respondent] ||= []).push({ t: r.period, v: Number(r.value) }); }
   for (const k of Object.keys(reg)) reg[k].sort((a, b) => (a.t < b.t ? -1 : 1));
-  return { series, fuelHour: latestFull, fuel: latestFull ? fuelByHour[latestFull] : null, regions: reg };
+  return { series, fuelHour: latestFull, fuel: latestFull ? fuelByHour[latestFull] : null, regions: reg, bas: bas ? baDemandRows(bas) : null };
 }
 
 // ---------------------------------------------------------------- relay

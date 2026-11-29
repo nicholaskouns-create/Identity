@@ -1,22 +1,23 @@
 // Grid service worker: the instrument shell, its pinned data and visited map
 // tiles work offline. Live publisher APIs are never answered from cache, so an
 // offline Grid shows sources as unavailable rather than presenting old values
-// as current. The relay snapshot carries its own generation time and may be cached.
+// as current. The relay snapshots (grid-live, every ten minutes; grid-daily, once a day) carry their own
+// generation time and may be cached.
 // It also shows Grid's background alerts (Web Push from the grid-alerts edge function)
 // and opens Grid at the county a notification is about.
-const VERSION = 'grid-2026-11-27-recovery-1';
+const VERSION = 'grid-2026-11-29-datacenters-1';
 const PREFS = 'grid-prefs';
 const ALERTS_URL = 'https://gpkjvihkyectnenvnbng.supabase.co/functions/v1/grid-alerts';
 // The City project's public anon key: it names the project and grants only public access.
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdwa2p2aWhreWVjdG5lbnZuYm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNzYwOTYsImV4cCI6MjEwMDc1MjA5Nn0.WLsj1N9akCxpNVAIPj43fO9InCTHRuNz1WTPDNyuOVM';
 const SHELL = [
   './', 'index.html', 'grid.css', 'app.js', 'manifest.webmanifest', 'door.js',
-  'live/radar.js', 'live/multimodal.js', 'radar/index.html', 'map/map.js', 'map/fly.js', 'live/sources.js', 'live/pulse.js', 'live/alerts.js', 'live/water.js', 'live/counties.js', 'live/enf.js', 'live/enf-worklet.js', 'ui/charts.js', 'ui/panels.js', 'ui/pages.js',
+  'live/radar.js', 'live/multimodal.js', 'radar/index.html', 'map/map.js', 'map/fly.js', 'live/sources.js', 'live/pulse.js', 'live/alerts.js', 'live/water.js', 'live/datacenters.js', 'live/counties.js', 'live/enf.js', 'live/enf-worklet.js', 'ui/charts.js', 'ui/panels.js', 'ui/pages.js',
   'engine/prng.js', 'engine/linalg.js', 'engine/monitor.js', 'engine/rational.js', 'engine/certificate.js', 'engine/e47.js', 'engine/worker.js', 'engine/pins.js',
   'lib/maplibre/maplibre-gl.mjs', 'lib/maplibre/maplibre-gl-worker.mjs', 'lib/maplibre/maplibre-gl.css',
   'data/topology-ieee14.json', 'data/topology-ieee118.json', 'data/certificate-ieee14.json', 'data/certificate-ieee118.json',
   'data/cm2-survey-ieee14.json', 'data/cm2-survey-ieee118.json', 'data/reference-acceptance.json',
-  'data/plants-us.json', 'data/us-states.json', 'data/us-counties-10m.json', 'data/ba-meta.json',
+  'data/plants-us.json', 'data/us-states.json', 'data/us-counties-10m.json', 'data/ba-meta.json', 'data/county-power.json', 'data/datacenter-reference.json',
   'fonts/newsreader-latin-400-normal.woff2', 'fonts/newsreader-latin-400-italic.woff2', 'fonts/newsreader-latin-500-normal.woff2', 'fonts/newsreader-latin-500-italic.woff2',
   'fonts/ibm-plex-sans-latin-400-normal.woff2', 'fonts/ibm-plex-sans-latin-500-normal.woff2', 'fonts/ibm-plex-sans-latin-600-normal.woff2',
   'fonts/ibm-plex-sans-greek-400-normal.woff2', 'fonts/ibm-plex-sans-greek-500-normal.woff2',
@@ -58,7 +59,7 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
-  if (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/grid-live/')) {
+  if (url.hostname === 'raw.githubusercontent.com' && (url.pathname.includes('/grid-live/') || url.pathname.includes('/grid-daily/'))) {
     e.respondWith(fetch(req).then(async (r) => { const c = await caches.open(VERSION); c.put(url.origin + url.pathname, r.clone()); return r; })
       .catch(async () => (await caches.open(VERSION)).match(url.origin + url.pathname)));
   }

@@ -1,0 +1,60 @@
+name: Grid daily relay
+
+# Once a day: every U.S. data center mapped in OpenStreetMap (one Overpass query for all of Grid's
+# readers) and USGS county water use for 2015, published to the orphan branch `grid-daily`, which
+# Grid reads from raw.githubusercontent.com. The branch is force-rewritten each run, so no history
+# accumulates. It also runs when this workflow or tools/grid/daily.py changes on main, so the first
+# snapshot exists as soon as the change is merged.
+
+on:
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/grid/daily.py'
+      - 'tools/grid/dc_sites.mjs'
+      - 'grid/live/datacenters.js'
+      - '.github/workflows/grid-daily.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grid-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/grid
+            grid/live
+          path: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: pip install --quiet requests openpyxl
+      - name: Fetch the previous snapshot (kept when a source fails)
+        run: git clone --quiet --depth 1 --branch grid-daily "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" prev 2>/dev/null || mkdir -p prev
+      - name: Daily relay
+        run: python src/tools/grid/daily.py --previous prev --out out
+      - name: Data-center sites, counted by the browser's own code
+        run: node src/tools/grid/dc_sites.mjs out/datacenters.json out/datacenter-sites.json
+      - name: Publish snapshot to grid-daily
+        run: |
+          cd out
+          git init --quiet
+          git checkout --quiet -b grid-daily
+          git add datacenters.json datacenter-sites.json water-use.json daily.json README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "grid: daily snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --quiet --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" grid-daily

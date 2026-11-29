@@ -27,6 +27,19 @@ function dropImage(color) {
   return g.getImageData(0, 0, 40, 48);
 }
 
+// A data center: a die-like diamond, drawn once when the map first asks for it.
+export const DC_COLOR = '#a78bfa';
+function chipImage() {
+  const s = 44, c = document.createElement('canvas'); c.width = s; c.height = s;
+  const g = c.getContext('2d'), m = s / 2;
+  const diamond = (r) => { g.beginPath(); g.moveTo(m, m - r); g.lineTo(m + r, m); g.lineTo(m, m + r); g.lineTo(m - r, m); g.closePath(); };
+  diamond(20); g.fillStyle = 'rgba(3, 7, 10, 0.92)'; g.fill();          // keeps the mark legible on bright imagery
+  diamond(16.5); g.fillStyle = DC_COLOR; g.fill();
+  diamond(9); g.fillStyle = '#efe9ff'; g.fill();                          // the die
+  diamond(9); g.lineWidth = 1.2; g.strokeStyle = 'rgba(43, 27, 92, 0.9)'; g.stroke();
+  return g.getImageData(0, 0, s, s);
+}
+
 // Registry fallbacks mirror E47-Kartekeya/interfaces/skyrmion/world-registry.js.
 export const TILE_SOURCES = {
   imagery: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -74,6 +87,9 @@ function baseStyle(imageryUrl, demUrl, demEncoding, nightUrl, dnbUrl) {
       patrol: { type: 'geojson', data: empty() },
       rivers: { type: 'geojson', data: empty(), attribution: 'River gauges: NOAA NWPS' },
       waterarea: { type: 'geojson', data: empty(), attribution: 'Water service areas: EPA' },
+      countyuse: { type: 'geojson', data: empty(), promoteId: 'fips', attribution: 'County electricity: NREL, EIA-930 · county water: USGS' },
+      dc: { type: 'geojson', data: empty(), attribution: 'Data centers © OpenStreetMap contributors' },
+      dcarea: { type: 'geojson', data: empty() },
     },
     sky: { 'sky-color': '#07131c', 'horizon-color': '#1d4b52', 'fog-color': '#060d11', 'fog-ground-blend': 0.55, 'horizon-fog-blend': 0.6, 'sky-horizon-blend': 0.7, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 7, 0.9, 11, 0] },
     layers: [
@@ -88,6 +104,12 @@ function baseStyle(imageryUrl, demUrl, demEncoding, nightUrl, dnbUrl) {
       { id: 'aurora', type: 'heatmap', source: 'aurora', maxzoom: 9, layout: { visibility: 'none' }, paint: {
         'heatmap-weight': ['/', ['get', 'p'], 100], 'heatmap-intensity': 1.2, 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 2, 14, 6, 40],
         'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.2, 'rgba(60,220,140,0.25)', 0.5, 'rgba(90,255,170,0.45)', 0.8, 'rgba(200,120,255,0.55)', 1, 'rgba(255,120,200,0.7)'], 'heatmap-opacity': 0.8 } },
+      // County electricity or water (chosen in the Data centers panel): colour from the value in feature-state `v`,
+      // on a log scale set by setCountyRamp; counties without a value stay clear. Drawn under the outages.
+      { id: 'countyuse-fill', type: 'fill', source: 'countyuse', layout: { visibility: 'none' }, paint: { 'fill-color': 'rgba(0,0,0,0)', 'fill-opacity': 0 } },
+      { id: 'countyuse-line', type: 'line', source: 'countyuse', layout: { visibility: 'none', 'line-join': 'round' }, paint: {
+        'line-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#f1e3b8', 'rgba(237, 242, 239, 0.16)'],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['boolean', ['feature-state', 'sel'], false], 2, 0.2], 9, ['case', ['boolean', ['feature-state', 'sel'], false], 2.6, 0.8]] } },
       // Customers out by county (ODIN): colour and opacity on a log scale, 10 to 100,000.
       { id: 'outage-fill', type: 'fill', source: 'outages', layout: { visibility: 'visible' }, paint: { 'fill-color': ['interpolate', ['linear'], ['ln', ['+', 1, ['get', 'm']]], 0, '#ffd166', 4.6, '#ff9f43', 6.9, '#ff5f7a', 9.2, '#e0306f', 11.5, '#b3124f'], 'fill-opacity': ['interpolate', ['linear'], ['ln', ['+', 1, ['get', 'm']]], 0, 0.26, 6.9, 0.5, 11.5, 0.72] } },
       { id: 'outage-line', type: 'line', source: 'outages', layout: { visibility: 'visible' }, paint: { 'line-color': '#ffc2cf', 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.4, 9, 1.4], 'line-opacity': 0.75 } },
@@ -112,6 +134,17 @@ function baseStyle(imageryUrl, demUrl, demEncoding, nightUrl, dnbUrl) {
       { id: 'plants-glow', type: 'circle', source: 'plants', minzoom: 3.5, paint: { 'circle-color': fuelMatch, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, ['*', 0.35, ['sqrt', ['get', 'mw']]], 10, ['*', 1.3, ['sqrt', ['get', 'mw']]]], 'circle-blur': 1, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 5, 0.45] } },
       { id: 'plants-core', type: 'circle', source: 'plants', minzoom: 3.5, paint: { 'circle-color': fuelMatch, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, ['max', 0.8, ['*', 0.09, ['sqrt', ['get', 'mw']]]], 10, ['max', 2, ['*', 0.35, ['sqrt', ['get', 'mw']]]]], 'circle-stroke-color': 'rgba(3,7,10,0.8)', 'circle-stroke-width': 0.5, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 0, 4.5, 0.95] } },
       { id: 'skyline', type: 'fill-extrusion', source: 'skyline', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': fuelMatch, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.82, 'fill-extrusion-vertical-gradient': true } },
+      // Data centers (OpenStreetMap): density glow across the country, then a die for each site sized by its
+      // footprint, then the mapped outlines of campuses and buildings when close.
+      { id: 'dcarea-fill', type: 'fill', source: 'dcarea', minzoom: 11, paint: { 'fill-color': ['match', ['get', 'kind'], 'campus', 'rgba(167, 139, 250, 0.10)', 'rgba(167, 139, 250, 0.30)'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 12.5, 1] } },
+      { id: 'dcarea-line', type: 'line', source: 'dcarea', minzoom: 11, filter: ['!=', ['get', 'kind'], 'campus'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#c4b5fd', 'line-width': 1.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 12.5, 0.9] } },
+      { id: 'dcarea-campus', type: 'line', source: 'dcarea', minzoom: 11, filter: ['==', ['get', 'kind'], 'campus'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#c4b5fd', 'line-width': 1.1, 'line-dasharray': [3, 2], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 12.5, 0.8] } },
+      { id: 'dc-heat', type: 'heatmap', source: 'dc', maxzoom: 7.5, paint: {
+        'heatmap-weight': ['interpolate', ['linear'], ['get', 'w'], 0, 0.15, 1, 1], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 2, 0.8, 7, 1.8],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 2, 7, 7, 24], 'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0.85, 7.5, 0],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.1, 'rgba(76, 50, 170, 0.25)', 0.35, 'rgba(124, 92, 235, 0.5)', 0.65, 'rgba(167, 139, 250, 0.72)', 1, 'rgba(226, 216, 255, 0.92)'] } },
+      { id: 'dc-glow', type: 'circle', source: 'dc', minzoom: 4.5, paint: { 'circle-color': DC_COLOR, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, ['+', 3, ['*', 6, ['get', 'w']]], 12, ['+', 10, ['*', 22, ['get', 'w']]]], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 0.4, 12, 0.28] } },
+      { id: 'dc-core', type: 'symbol', source: 'dc', minzoom: 4.5, layout: { 'icon-image': 'dc-chip', 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['+', 0.22, ['*', 0.2, ['get', 'w']]], 10, ['+', 0.4, ['*', 0.35, ['get', 'w']]], 15, ['+', 0.6, ['*', 0.4, ['get', 'w']]]], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'w'] }, paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6, 1] } },
       { id: 'fires-glow', type: 'circle', source: 'fires', paint: { 'circle-color': '#ff6b3d', 'circle-radius': ['interpolate', ['linear'], ['ln', ['+', 2, ['get', 'acres']]], 0, 4, 12, 26], 'circle-blur': 1, 'circle-opacity': 0.55 } },
       { id: 'fires-core', type: 'circle', source: 'fires', paint: { 'circle-color': '#ffd0a8', 'circle-radius': ['interpolate', ['linear'], ['ln', ['+', 2, ['get', 'acres']]], 0, 1.5, 12, 5], 'circle-stroke-color': '#ff6b3d', 'circle-stroke-width': 1 } },
       { id: 'quakes', type: 'circle', source: 'quakes', paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': ['interpolate', ['linear'], ['get', 'mag'], 2.5, '#c9b6ff', 4.5, '#ff9bd2', 6, '#ff5f7a'], 'circle-stroke-width': 1.6, 'circle-radius': ['interpolate', ['exponential', 1.6], ['get', 'mag'], 2.5, 3, 7, 30] } },
@@ -143,6 +176,7 @@ export class GridMap {
     this.map.on('styleimagemissing', (e) => {
       const k = String(e.id || '').replace(/^drop-/, '');
       if (e.id.startsWith('drop-') && !this.map.hasImage(e.id)) this.map.addImage(e.id, dropImage(FLOOD_COLORS[k] || FLOOD_COLORS.action), { pixelRatio: 2 });
+      if (e.id === 'dc-chip' && !this.map.hasImage(e.id)) this.map.addImage(e.id, chipImage(), { pixelRatio: 2 });
     });
     this.map.on('load', () => { this.ready = true; if (onReady) onReady(this); });
     this.gpsMarker = null;
@@ -205,6 +239,21 @@ export class GridMap {
   }
 
   set(id, data) { const s = this.map.getSource(id); if (s && s.setData) s.setData(data); }
+
+  // County choropleth: values as feature-state (geometry is sent once), colours on a log10 ramp.
+  // ramp: { stops: [[log10 value, colour], ...] } from rampStops(), or null to clear.
+  setCountyRamp(ramp, opacity = 0.62) {
+    const v = ['coalesce', ['feature-state', 'v'], -1];
+    if (!ramp) { this.paint('countyuse-fill', 'fill-opacity', 0); return; }
+    this.paint('countyuse-fill', 'fill-color', ['case', ['<=', v, 0], 'rgba(0,0,0,0)', ['interpolate', ['linear'], ['log10', ['max', 1e-9, v]], ...ramp.stops.flat()]]);
+    this.paint('countyuse-fill', 'fill-opacity', ['case', ['<=', v, 0], 0, opacity]);   // the selected county is marked by its outline
+  }
+  setCountyValues(values, selected = null) {
+    const m = this.map; if (!m.getSource('countyuse')) return;
+    m.removeFeatureState({ source: 'countyuse' });
+    for (const [fips, v] of values) m.setFeatureState({ source: 'countyuse', id: fips }, { v });
+    if (selected) m.setFeatureState({ source: 'countyuse', id: selected }, { sel: true });
+  }
   vis(layerIds, on) { for (const id of [].concat(layerIds)) if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }
   paint(id, prop, v) { if (this.map.getLayer(id)) this.map.setPaintProperty(id, prop, v); }
 

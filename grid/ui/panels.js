@@ -6,8 +6,10 @@ import { THRESHOLDS, PLAN, MAX_PLACES } from '../live/alerts.js';
 import { detect as detectDisturbance } from '../engine/disturbance.js';
 import { tally as massTally, scaleMass } from '../engine/massenergy.js';
 import * as W from '../live/water.js';
+import * as DC from '../live/datacenters.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const evg = (k) => `<span class="ev ev-${k}" title="${esc(EVIDENCE[k]?.label || k)}: ${esc(EVIDENCE[k]?.note || '')}">${EVIDENCE[k]?.glyph || '?'}</span>`;
 export const ev = (k, extra = '') => `<span class="ev ev-${k}" title="${esc(EVIDENCE[k]?.label || k)}: ${esc(EVIDENCE[k]?.note || '')}">${EVIDENCE[k]?.glyph || '?'} ${esc(EVIDENCE[k]?.label || k)}${extra ? ' · ' + esc(extra) : ''}</span>`;
 export function ago(t) {
   if (!t) return '—';
@@ -419,6 +421,122 @@ export function renderWater(el, D, local, x = {}) {
     <p class="note">EPA’s drinking-water records come from the states each quarter and can trail by three to six months; some states publish newer data on their own sites. Service areas are EPA’s national map, and some boundaries are modeled. River stages are NOAA’s, refreshed every 30 minutes. Grid is an independent public-data tool, not your water utility.</p>`;
 }
 
+// Data centers, and electricity and water county by county.
+// D: { ref, P, demand: Map BA→{mw,t,avg}, demandVia, list, tally, rules, apport, via, at, osmBase, err, busy, water, wErr,
+//      metric, ramp, sel: { fips, label, st, source }, drought: { fips → result }, states: { st → name } }
+const STATE_NAME = { AL: 'Alabama', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'the District of Columbia', FL: 'Florida', GA: 'Georgia', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', AK: 'Alaska', HI: 'Hawaii', PR: 'Puerto Rico' };
+export const stateName = (st) => STATE_NAME[st] || st || '';
+const pct = (x, d = 0) => (Number.isFinite(x) ? `${(x * 100).toFixed(x * 100 < 1 && x > 0 ? 2 : d)}%` : '—');
+const hourText = (t) => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—'; };
+const gal = (g) => (g >= 1e9 ? `${(g / 1e9).toFixed(1)} billion gallons` : g >= 1e6 ? `${(g / 1e6).toFixed(1)} million gallons` : `${Math.round(g).toLocaleString()} gallons`);
+
+export function dcCountyFigures(D, fips) {
+  const row = D.P?.byFips.get(fips) || null;
+  const now = row && D.demand ? DC.countyNow(row, D.demand) : null;
+  const w = D.water?.byFips.get(fips) || null;
+  const t = D.tally?.byFips.get(fips) || null;
+  const a = D.apport?.get(fips) || null;
+  return { row, now, w, t, a };
+}
+
+export function renderDataCenters(el, D) {
+  const ref = D.ref, L = ref?.lbnl;
+  const head = `<div class="sub"><span>Data centers · power &amp; water</span>${ev('PUBLISHED')}</div>`;
+  // 1. The nation, from LBNL.
+  const nation = L ? `<div class="row"><div class="big">${L.electricity_twh}<small>TWh</small></div>
+      <div class="kv"><span>Year</span><b>${L.year}</b><span>Share of U.S. use</span><b>${pct(L.share_of_us, 1)}</b><span>Average draw</span><b>${DC.power(L.electricity_twh * 1e6 / 8760)} ${evg('MODEL')}</b><span>2028</span><b>${L.projection_2028_twh[0]}–${L.projection_2028_twh[1]} TWh</b></div></div>
+    <p class="wline"><span class="g" aria-hidden="true">≈</span><span>Water: <b>${(L.direct_water_liters / 1e9).toFixed(0)} billion liters</b> (${gal(L.direct_water_liters / DC.L_PER_GAL)}) consumed on site for cooling in ${L.year}, and about <b>${(L.indirect_water_liters / 1e9).toFixed(0)} billion liters</b> (${gal(L.indirect_water_liters / DC.L_PER_GAL)}) at the power plants that supply them. <small>LBNL ${L.report} · pp. ${L.pages.electricity}, ${L.pages.direct_water}–${L.pages.indirect_water}</small></span></p>`
+    : '<p class="note">Reading the reference figures…</p>';
+  // 2. What OpenStreetMap holds.
+  let mapped;
+  if (D.list) {
+    const n = D.list.length, k = (kind) => D.list.filter((s) => s.kind === kind).length;
+    const m2 = D.list.reduce((s, x) => s + (x.kind === 'point' ? 0 : x.kind === 'campus' && x.bldg > 0 ? x.bldg : x.kind === 'building' ? x.area : 0), 0);
+    const top = D.apport ? [...D.apport.entries()].sort((a, b) => b[1].mwh - a[1].mwh).slice(0, 5) : [];
+    mapped = `<div class="row"><div class="big">${n.toLocaleString()}<small>sites</small></div>
+        <div class="kv"><span>Campuses</span><b>${k('campus').toLocaleString()}</b><span>Buildings</span><b>${k('building').toLocaleString()}</b><span>Markers only</span><b>${k('point').toLocaleString()}</b><span>Building area</span><b>${DC.area(m2, true)}</b></div></div>
+      ${top.length ? `<ol class="outlist dclist">${top.map(([f, a]) => { const t = D.tally.byFips.get(f); return `<li><button class="outrow dcrow" data-fips="${esc(f)}"><span class="n">${esc(t?.sites[0]?.county || f)}</span><b>${esc(DC.energy(a.mwh))}</b><small>${t ? `${t.n.toLocaleString()} mapped · ${esc(DC.area(t.m2, true))} · ` : ''}${pct(a.share)} of ${esc(a.st)} footprint</small></button></li>`; }).join('')}</ol>` : ''}
+      <div class="legend"><button class="link-btn" id="dc-fit">Show all on the map</button><span>${D.osmBase ? `OpenStreetMap as of ${esc(new Date(D.osmBase).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }))}` : ''}${D.stale ? ' · last good snapshot' : ''}</span></div>`;
+  } else mapped = `<p class="note">${D.err ? `OpenStreetMap data centers did not load: ${esc(D.err)}` : D.busy ? 'Reading the data centers mapped in OpenStreetMap…' : 'Data centers load with the map.'}</p>`;
+  // 3. The county map.
+  const M = D.metric ? DC.METRICS[D.metric] : null;
+  const seg = `<div class="seg dcseg" role="group" aria-label="Colour counties by">${[['now', 'Electricity now'], ['dc', 'Data centers'], ['water', 'Water'], ['off', 'Off']].map(([k, l]) => `<button data-metric="${k}" aria-pressed="${(D.metric || 'off') === k}">${l}</button>`).join('')}</div>`;
+  const ramp = M && D.ramp ? `<div class="ramp"><i style="background:linear-gradient(90deg,${M.ramp.join(',')})"></i><span>${esc(rampLabel(D.metric, D.ramp.lo))}</span><span>${esc(rampLabel(D.metric, D.ramp.hi))}</span></div>` : '';
+  const why = { now: `Each balancing authority’s EIA-930 demand this hour, shared among its counties by their 2023 load (NREL). ${D.demand && D.demand.size ? `${D.demand.size} authorities reporting${D.demandVia ? ' · ' + (D.demandVia === 'LIVE' ? 'your EIA key' : 'Grid relay') : ''}.` : 'Waiting for EIA-930 by authority (relay, or your EIA key in Sources).'}`,
+    dc: 'Each state’s 2023 data-center electricity (EPRI), shared among its counties by mapped data-center footprint. Counties with none mapped stay clear.',
+    water: D.water ? 'All water withdrawn in 2015: power plants, irrigation, public supply, industry, mining, aquaculture, livestock and domestic wells (USGS).' : `USGS county water use ${D.wErr ? `did not load: ${esc(D.wErr)}` : 'loads from Grid’s daily relay…'}` };
+  const mapBlock = `${seg}${ramp}${M ? `<p class="note">${ev(M.ev)} ${why[D.metric]}</p>` : '<p class="note">Colour every county by its electricity this hour, its data-center electricity, or the water it withdrew.</p>'}`;
+  // 4. One county, in full.
+  const card = countyCard(D);
+  el.innerHTML = `${head}${nation}
+    <div class="wsec"><span>Mapped in OpenStreetMap</span>${D.list ? ev(D.via || 'RELAY', D.at ? ago(D.at) : '') : ''}</div>${mapped}
+    <div class="wsec"><span>Colour counties by</span></div>${mapBlock}
+    <div class="wsec"><span>${D.sel ? (D.sel.source === 'gps' ? 'Your county' : 'County') : 'A county'}</span>${D.sel ? `<button class="link-btn" id="dc-county-map">Show on map</button>` : ''}</div>${card}
+    ${methodNotes(D)}`;
+  const c = el.querySelector('#dc-trend'), row = D.sel && D.P?.byFips.get(D.sel.fips);
+  if (c && row) sparkline(c, row.mwh, { h: 26, color: '#f1e3b8' });
+}
+function rampLabel(metric, v) {
+  if (metric === 'now') return DC.power(v);
+  if (metric === 'dc') return DC.energy(v * 1000) + '/yr';
+  return DC.mgd(v);
+}
+
+function countyCard(D) {
+  const s = D.sel;
+  if (!s) return `<p class="note">Tap a county while counties are coloured, search for one (press /), or allow location to see your own: its electricity this hour and by year, the water it withdraws, and its data centers.</p><button class="btn small" id="dc-locate">◎ Use my location</button>`;
+  const { row, now, w, t, a } = dcCountyFigures(D, s.fips);
+  const st = s.st, stName = stateName(st);
+  if (!row && !w && !t) return `<div class="dccard"><div class="wk"><span>${esc(s.label)}</span></div><p class="note">${/^(02|15|72|78|60|66|69)/.test(s.fips) ? 'NREL’s county electricity covers the contiguous United States only.' : s.fips.startsWith('09') ? 'NREL publishes Connecticut by its nine planning regions, which this county map does not use.' : 'No county figures for this place.'}</p></div>`;
+  const P = D.P, yrs = P?.years || [], mwh23 = row ? row.mwh.at(-1) : null;
+  const main = row ? P.zones[row.zone] : null, mainBa = row?.bas[0] ? P.ba[row.bas[0].ba] : null;
+  const nowTxt = now && Number.isFinite(now.mw) ? DC.power(now.mw) : '—';
+  const nowSub = now && Number.isFinite(now.mw) ? `${ev('MODEL')} ${now.ratio ? `${now.ratio >= 1 ? '+' : '−'}${Math.abs((now.ratio - 1) * 100).toFixed(0)}% vs 2023 avg` : ''}` : now?.missing?.length ? `waiting for ${esc(now.missing.join(', '))}` : D.demand && D.demand.size ? 'no reading' : 'needs EIA-930';
+  const cells = [
+    ['Electricity now', nowTxt, nowSub],
+    ['Electricity, 2023', mwh23 != null ? DC.energy(mwh23) : '—', row ? `${ev('PUBLISHED', 'NREL')} ${row.pop ? (mwh23 / row.pop).toFixed(1) + ' MWh/person' : ''}` : 'not in NREL'],
+    ['Water withdrawn, 2015', w ? DC.mgd(w.total) : '—', w ? `${ev('PUBLISHED', 'USGS')} ${w.pop_k ? Math.round((w.total * 1e6) / (w.pop_k * 1e3)).toLocaleString() + ' gal/person/day' : ''}` : D.water ? 'not in USGS' : D.wErr ? 'unavailable' : 'loading'],
+    ['Data centers mapped', t ? t.n.toLocaleString() : D.list ? '0' : '—', t ? `${ev(D.via || 'RELAY', 'OSM')} ${esc(DC.area(t.m2, true))}` : D.list ? 'none in OpenStreetMap' : 'loading'],
+  ];
+  const served = row ? `<div class="kv dcserve"><span>Served by</span><b>${esc(mainBa?.name || row.bas[0]?.ba || '')}${main && main.ba !== row.zone ? ` · ${esc(main.name)}` : ''}${row.bas.length > 1 ? ` <small>+${row.bas.length - 1} more, ${pct(1 - row.bas[0].frac)}</small>` : ''}</b>
+      ${now && Number.isFinite(now.mw) ? `<span>EIA-930 hour</span><b>${hourText(now.t)} · ${esc(now.parts.map((p) => `${p.ba} ${DC.power(p.baMw)}`).join(' + '))}</b>` : ''}
+      <span>${yrs[0]}–${yrs.at(-1)}</span><b>${row.mwh[0] ? `${row.mwh.at(-1) >= row.mwh[0] ? '+' : '−'}${Math.abs((row.mwh.at(-1) / row.mwh[0] - 1) * 100).toFixed(0)}%` : '—'}</b></div><canvas class="chart" id="dc-trend" aria-label="Annual electricity ${yrs[0]} to ${yrs.at(-1)}"></canvas>` : '';
+  // Data centers here: the state's EPRI figure, then this county's share of it by footprint.
+  const epri = D.ref ? new Map(D.ref.epri.rows.map((r) => [r[0], r])) : null, e = epri && epri.get(st);
+  const sites = t ? t.sites.slice(0, 3).map((x) => `<li><button class="outrow dcsite" data-lon="${x.lon}" data-lat="${x.lat}"><span class="n"><i class="fk" style="background:#a78bfa"></i>${esc(DC.siteLabel(x))}</span><b>${esc(x.kind === 'point' ? 'marker' : DC.area(x.kind === 'campus' && x.bldg > 0 ? x.bldg : x.area))}</b><small>${esc(DC.kindText[x.kind])}${x.parts ? ` · ${x.parts} mapped inside` : ''}${x.operator && x.name ? ' · ' + esc(x.operator) : ''}</small></button></li>`).join('') : '';
+  const state = e ? `<p class="wline"><span class="g dcg" aria-hidden="true">◆</span><span>${esc(stName)}’s data centers used <b>${DC.energy(e[1])}</b> in ${D.ref.epri.year}, <b>${e[2].toFixed(e[2] < 1 ? 2 : 1)}%</b> of the state’s electricity. <small>EPRI ${esc(D.ref.epri.date)} · ${esc(D.ref.epri.table)} ${ev('PUBLISHED')}</small></span></p>`
+    : `<p class="wline"><span class="g dcg" aria-hidden="true">◆</span><span>EPRI lists no significant data-center load in ${esc(stName || 'this state')} for ${D.ref?.epri.year || 2023}. <small>EPRI ${esc(D.ref?.epri.date || '')}</small></span></p>`;
+  const share = a ? `<p class="wline"><span class="g dcg" aria-hidden="true">△</span><span>Shared by mapped footprint, ${esc(s.label)} holds <b>${pct(a.share)}</b> of it: <b>${DC.energy(a.mwh)}</b> a year, <b>${DC.power(a.mwAvg)}</b> on average, and <b>${DC.mgd(a.waterGalPerDay / 1e6)}</b> of water consumed on site at LBNL’s national rate. <small>${ev('MODEL', 'EPRI × footprint × LBNL')}</small></span></p>` : '';
+  const uses = w ? waterBars(w) : '';
+  const dr = D.drought?.[s.fips];
+  const drought = dr ? `<p class="wline"><span class="g" aria-hidden="true">◐</span><span>${dr.inDrought >= 0.5 ? `<b>${dr.inDrought.toFixed(0)}%</b> of the county is in drought${dr.worst && dr.worst !== 'D0' ? `, up to ${esc(W.DROUGHT[dr.worst])}` : ''}` : 'No drought in the county'} this week. <small>U.S. Drought Monitor ${ev('RELAY')}</small></span></p>` : '';
+  return `<div class="dccard"><div class="wk"><span>${esc(s.label)}</span><span>${esc(stName)}</span></div>
+    <div class="dcgrid">${cells.map(([k, v, sub]) => `<div class="dcm"><small>${esc(k)}</small><b>${esc(v)}</b><span>${sub}</span></div>`).join('')}</div>
+    ${served}
+    <div class="dcsub">Data centers here</div>${state}${share}${sites ? `<ol class="outlist dclist">${sites}</ol>` : ''}
+    ${uses}${drought}</div>`;
+}
+
+function waterBars(w) {
+  const parts = DC.WATER_USES.map(([k, label, color]) => ({ k, label, color, v: Number(w[k]) || 0 })).filter((p) => p.v > 0);
+  const sum = parts.reduce((s, p) => s + p.v, 0); if (!(sum > 0)) return '';
+  parts.sort((a, b) => b.v - a.v);
+  return `<div class="dcsub">Water withdrawn by use, 2015</div>
+    <div class="mix dcmix">${parts.map((p) => `<i title="${esc(p.label)} ${esc(DC.mgd(p.v))}" style="flex:${p.v};background:${p.color}"></i>`).join('')}</div>
+    <div class="legend">${parts.slice(0, 6).map((p) => `<span><i style="background:${p.color}"></i>${esc(p.label)} ${esc(DC.mgd(p.v))}</span>`).join('')}</div>
+    ${Number.isFinite(w.saline) && w.saline > 0 ? `<p class="note">${pct(w.saline / w.total)} of it saline. USGS counts water withdrawn; much of it returns to rivers. LBNL counts water consumed. The two are not the same measure.</p>` : '<p class="note">USGS counts water withdrawn; much of it returns to rivers. LBNL’s data-center figures count water consumed. The two are not the same measure.</p>'}`;
+}
+
+function methodNotes(D) {
+  const r = D.rules, cal = D.P?.check?.california_cec_2023;
+  return `<details class="boil dcmethod"><summary>How these numbers are made</summary>
+    <p><b>Data centers.</b> Every feature in OpenStreetMap tagged <code>telecom=data_center</code> or <code>building=data_center</code>. A building inside a mapped campus, or a marker inside a mapped building, counts once, with the larger one. A site nobody has mapped is not here.</p>
+    <p><b>Electricity by county.</b> NREL spreads each balancing area’s EIA-930 load over its census tracts by population, then scales every state to its EIA-861 retail sales. Load follows people within an area, so data centers inside a large utility’s area are spread across it rather than placed in the county that hosts them.${cal ? ` Against California’s measured county consumption for 2023, the median county is off by ${pct(cal.median_abs_error)}.` : ''}</p>
+    <p><b>Electricity now.</b> A balancing authority’s demand this hour times the county’s 2023 share of it. EIA-930 is hourly and arrives one to two hours late.</p>
+    <p><b>Data-center share.</b> EPRI’s 2023 figure for the state, divided among its counties by mapped data-center footprint: building area where buildings are mapped${r ? `; a campus mapped without buildings at ${pct(r.coverage)} of its land, the median building coverage of the ${r.coverageFrom.toLocaleString()} campuses that do show buildings; a bare marker at ${DC.area(r.pointM2)}, the median mapped building` : ''}. Water consumed on site uses LBNL’s national figure: 66 billion liters for 176 TWh.</p>
+    <p><b>Water by county.</b> USGS’s 2015 compilation, the last made county by county. Grid’s relay publishes it only if its counties add up to USGS’s national 322 billion gallons a day.</p></details>`;
+}
+
 // Background alerts and the medical-equipment plan. A: { plat, prefs, home, busy, msg, err, lastSweep }
 export function renderAlerts(el, A, local) {
   const p = A.prefs, plat = A.plat, on = p.on, n = p.places.length, dis = A.busy ? ' disabled' : '';
@@ -466,6 +584,7 @@ export function renderNow(el, st, extra = {}) {
   chips.push(chip('out', '⚠', o ? `${compact(o.customers)} out` : '— out', extra.localOut ? 'your county is out' : o ? `${o.nCounties.toLocaleString()} counties` : 'outages', 'p-outages', extra.localOut ? 'f-bad' : o && o.customers >= 50000 ? 'f-warn' : ''));
   const rv = extra.rivers;
   chips.push(chip('water', '≈', rv ? String(rv.inFlood) : '—', 'rivers in flood', 'p-water', rv && rv.counts && rv.counts.major ? 'f-warn' : ''));
+  chips.push(chip('dc', '◆', Number.isFinite(extra.dcCount) ? extra.dcCount.toLocaleString() : '—', 'data centers', 'p-dc', 'f-dc'));
   chips.push(chip('alerts', '⚑', extra.alertsOn ? 'On' : 'Off', 'alerts', 'p-alerts', extra.alertsOn ? 'f-on' : ''));
   const nws = st.nws?.data?.all?.length;
   chips.push(chip('wx', '☁', Number.isFinite(nws) ? String(nws) : '—', 'severe weather', 'p-hazard', nws >= 25 ? 'f-warn' : ''));
