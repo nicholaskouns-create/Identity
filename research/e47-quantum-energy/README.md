@@ -4,3 +4,15 @@ Let Q=I-P_E, a=Tr(P_E(I-P)), b=Tr(QP), e=Tr(AP). Both a,b are nonnegative; e>=11
 Canonical Pages: https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-quantum-energy/
 Formal statement: theorem.md
 Lean/Coq scalar lemmas remain uncompiled.
+
+
+## Verified public interfaces
+
+- [Quantum Energy & Variational Selection — E47-Kartekeya Pages](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-quantum-energy/)
+- [Main-site presentation](https://nicholaskouns-create.github.io/e47-quantum-energy/)
+- [Independent Identity presentation](https://nicholaskouns-create.github.io/Identity/research/e47-quantum-energy/)
+- [Exact quantum-energy source](./e47_quantum_energy_proof.py)
+- [Variational and 8-qubit dilation source](./validate.py)
+- [Unicode theorem](./theorem.md)
+
+The GitHub files are executed/verified Python source plus *uncompiled* Lean and Coq scalar-lemma drafts. The eight-qubit quantum demonstration is classical statevector simulation, not quantum hardware.
