@@ -1,0 +1,10 @@
+{
+  "schema": "KKP-MANTON-RUBACK-QUANTUM-1",
+  "qftMatrixMaxError": 2.222006751886933e-15,
+  "strangStepMatrixMaxError": 8.899114524108741e-16,
+  "unitarityError": 2.1094237467877974e-15,
+  "qasmInitialState": "|0000>",
+  "pythonInitialState": "displaced Gaussian; not yet encoded into this OpenQASM program",
+  "qasmVersion": "3.0",
+  "note": "QASM uses same 4-qubit Strang step and phase energies; full QASM compile/hardware execution not performed"
+}
