@@ -11,7 +11,7 @@ This is an operational browser archive designed for GitHub Pages. Records are st
 
 ## Verify an exported archive offline
 
-After using **Export JSON archive** on the [Mnemosyne page](https://nicholaskouns-create.github.io/Identity/site/), you can check every stored SHA-256 receipt without signing in or uploading the archive. From a local checkout of this repository, run:
+After using **Export JSON archive** on the [Mnemosyne page](https://nicholaskouns-create.github.io/Identity/), you can check every stored SHA-256 receipt without signing in or uploading the archive. From a local checkout of this repository, run:
 
 ```sh
 python3 tools/verify_archive.py /path/to/mnemosyne-archive.json
@@ -58,7 +58,7 @@ The dataset is synthetic. The SHA-256 digest identifies bytes, not authorship or
 
 ## Deployment
 
-The published URL is `https://nicholaskouns-create.github.io/Identity/site/`. The workflow `.github/workflows/mnemosyne-site.yml` verifies the site on relevant pushes to `main`. Its deploy job uploads `site/` **only if** GitHub Pages is configured for an Actions build (`build_type=workflow`). If Pages uses a branch source, the workflow verifies without deploying; the configured branch controls publication. A successful verification job alone is not evidence that the live URL was updated.
+The published URL is `https://nicholaskouns-create.github.io/Identity/`. The workflow `.github/workflows/mnemosyne-site.yml` verifies the site on relevant pushes to `main`. Its deploy job uploads `site/` **only if** GitHub Pages is configured for an Actions build (`build_type=workflow`). If Pages uses a branch source, the workflow verifies without deploying; the configured branch controls publication. A successful verification job alone is not evidence that the live URL was updated.
 
 ## Migration boundary
 Private research tables are not copied into the browser archive by this page. Do not delete existing private data until an explicit export, count check, and restore have passed.

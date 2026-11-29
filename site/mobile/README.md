@@ -8,7 +8,7 @@ An additive, phone-first progressive web app using the existing Mathematical Cit
 - **Notion / Google Drive / Linear / Supabase:** source-native navigation links, no automatic synchronization or mutations.
 
 ## Use on iPhone
-After this PR is merged and the repository's Pages deployment updates, open `https://nicholaskouns-create.github.io/Identity/site/mobile/` in Safari; use Share → Add to Home Screen. Before the Pages deployment, this URL should **not** be assumed live.
+After this PR is merged and the repository's Pages deployment updates, open `https://nicholaskouns-create.github.io/Identity/mobile/` in Safari; use Share → Add to Home Screen. Before the Pages deployment, this URL should **not** be assumed live.
 
 ## Tests
 Run `node --test tests/mobile-math.test.mjs` from the repository root. The app has no build dependencies. To serve locally, run `python -m http.server 8000` from the repository root and open `http://localhost:8000/site/mobile/`.

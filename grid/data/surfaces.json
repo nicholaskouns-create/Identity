@@ -60,7 +60,7 @@
   {
    "repo": "identity",
    "path": "site/ablation.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/ablation.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/ablation.html",
    "title": "E47 QGNN Ablation Explorer | Identity",
    "door": "door",
    "lead": false
@@ -68,7 +68,7 @@
   {
    "repo": "identity",
    "path": "site/e47-spectral-advantages.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/e47-spectral-advantages.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/e47-spectral-advantages.html",
    "title": "E47 | Spectral Advantages Certificate",
    "door": "door",
    "lead": false
@@ -76,7 +76,7 @@
   {
    "repo": "identity",
    "path": "site/governance/e47-deterministic-ai-governance.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/governance/e47-deterministic-ai-governance.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/governance/e47-deterministic-ai-governance.html",
    "title": "E47 · Deterministic AI Governance & Capability Isolation",
    "door": "door",
    "lead": false
@@ -84,7 +84,7 @@
   {
    "repo": "identity",
    "path": "site/hamiltonian-memory.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/hamiltonian-memory.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/hamiltonian-memory.html",
    "title": "E47 | Hamiltonian Contraction and Quantum Memory",
    "door": "door",
    "lead": false
@@ -92,7 +92,7 @@
   {
    "repo": "identity",
    "path": "site/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/",
+   "url": "https://nicholaskouns-create.github.io/Identity/",
    "title": "Mnemosyne | GitHub-native Research Archive",
    "door": "door",
    "lead": false
@@ -100,7 +100,7 @@
   {
    "repo": "identity",
    "path": "site/mobile/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/mobile/",
+   "url": "https://nicholaskouns-create.github.io/Identity/mobile/",
    "title": "E47 Proof Observatory · Mathematical City",
    "door": "door",
    "lead": false
@@ -108,7 +108,7 @@
   {
    "repo": "identity",
    "path": "site/proof/e47-operator-bridge/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/e47-operator-bridge/",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/e47-operator-bridge/",
    "title": "E47 | Symbolic Operator Bridge & Sigillum Spectrum",
    "door": "door",
    "lead": false
@@ -116,7 +116,7 @@
   {
    "repo": "identity",
    "path": "site/proof/kernel-census/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/kernel-census/",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/kernel-census/",
    "title": "128 Casimir Spectral Kernels | Identity",
    "door": "door",
    "lead": false
@@ -124,7 +124,7 @@
   {
    "repo": "identity",
    "path": "site/proof/lean-coq/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/lean-coq/",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/lean-coq/",
    "title": "When Mathematics Becomes Machine-Checked Proof — Lean · Coq / Rocq · E47",
    "door": "door",
    "lead": false
@@ -132,7 +132,7 @@
   {
    "repo": "identity",
    "path": "site/proof/lean-coq/instruments.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/lean-coq/instruments.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/lean-coq/instruments.html",
    "title": "E47 Proof Instruments | Mathematical City",
    "door": "door",
    "lead": false
@@ -140,7 +140,7 @@
   {
    "repo": "identity",
    "path": "site/proof/lean-coq/validation.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/lean-coq/validation.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/lean-coq/validation.html",
    "title": "E47 Lean and Coq validation",
    "door": "door",
    "lead": false
@@ -148,7 +148,7 @@
   {
    "repo": "identity",
    "path": "site/proof/lean-coq/verity-poster.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/lean-coq/verity-poster.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/lean-coq/verity-poster.html",
    "title": "Verity Companion Poster | When Mathematics Becomes Machine-Checked Proof — Lean · Coq / Rocq · E47",
    "door": "door",
    "lead": false
@@ -156,7 +156,7 @@
   {
    "repo": "identity",
    "path": "site/proof/monorail/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/proof/monorail/",
+   "url": "https://nicholaskouns-create.github.io/Identity/proof/monorail/",
    "title": "Monorail receipt verification · E47",
    "door": "door",
    "lead": false
@@ -164,7 +164,7 @@
   {
    "repo": "identity",
    "path": "site/research/e47-transport-gradient/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/research/e47-transport-gradient/",
+   "url": "https://nicholaskouns-create.github.io/Identity/research/e47-transport-gradient/",
    "title": "E₄₇ · Invariant Transport–Gradient Dynamics",
    "door": "door",
    "lead": false
@@ -172,7 +172,7 @@
   {
    "repo": "identity",
    "path": "site/socorro-stochastic.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/socorro-stochastic.html",
+   "url": "https://nicholaskouns-create.github.io/Identity/socorro-stochastic.html",
    "title": "Socorro Glyph | Exact Stochastic Leakage Theorem",
    "door": "door",
    "lead": false
@@ -180,7 +180,7 @@
   {
    "repo": "identity",
    "path": "site/spectra/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/spectra/",
+   "url": "https://nicholaskouns-create.github.io/Identity/spectra/",
    "title": "SPECTRA | Identity Structure Lab",
    "door": "door",
    "lead": false
@@ -188,7 +188,7 @@
   {
    "repo": "identity",
    "path": "site/spectral-terraces/index.html",
-   "url": "https://nicholaskouns-create.github.io/Identity/site/spectral-terraces/",
+   "url": "https://nicholaskouns-create.github.io/Identity/spectral-terraces/",
    "title": "Spectral Terraces · E₄₇",
    "door": "door",
    "lead": false
