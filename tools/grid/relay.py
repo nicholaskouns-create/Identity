@@ -132,8 +132,8 @@ def fetch_eia(key):
     base = "https://api.eia.gov/v2/electricity/rto"
     start = (now_utc() - timedelta(hours=50)).strftime("%Y-%m-%dT%H")
 
-    def get(route, facets):
-        params = [("api_key", key), ("frequency", "hourly"), ("data[0]", "value"), ("start", start),
+    def get(route, facets, since=None):
+        params = [("api_key", key), ("frequency", "hourly"), ("data[0]", "value"), ("start", since or start),
                   ("sort[0][column]", "period"), ("sort[0][direction]", "desc"), ("length", "5000")]
         for k, vs in facets.items():
             params += [(f"facets[{k}][]", v) for v in vs]
@@ -164,7 +164,29 @@ def fetch_eia(key):
             regs.setdefault(r["respondent"], []).append({"t": r["period"], "v": float(r["value"])})
     for k in regs:
         regs[k].sort(key=lambda p: p["t"])
-    return {"series": series, "fuelHour": fh, "fuel": fuel_by.get(fh), "regions": regs}
+    # Demand of every balancing authority, for Grid's county estimates (grid/live/datacenters.js): the last
+    # few hours, since authorities report with different lags. A failure here leaves the rest of EIA intact.
+    bas, bas_error = None, None
+    try:
+        since = (now_utc() - timedelta(hours=10)).strftime("%Y-%m-%dT%H")
+        bas = ba_demand(rows(get("region-data", {"type": ["D"]}, since)), skip=set(regions) | {"US48"})
+    except Exception as e:  # noqa: BLE001
+        bas_error = err(e)
+    return {"series": series, "fuelHour": fh, "fuel": fuel_by.get(fh), "regions": regs, "bas": bas, "bas_error": bas_error}
+
+
+def ba_demand(data, skip=(), keep=3):
+    """EIA-930 region-data rows -> {BA: [{t, v}, ...]}: the latest `keep` hours with a value, oldest first."""
+    out = {}
+    for r in data:
+        b, v = r.get("respondent"), r.get("value")
+        if not b or b in skip or v is None or r.get("type", "D") != "D":
+            continue
+        try:
+            out.setdefault(b, {})[r["period"]] = float(v)
+        except (TypeError, ValueError, KeyError):
+            continue
+    return {b: [{"t": t, "v": hv[t]} for t in sorted(hv)[-keep:]] for b, hv in sorted(out.items())}
 
 
 def main():

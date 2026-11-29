@@ -21,8 +21,9 @@ Grid reads public publishers directly where they allow browser access, and throu
 | **At a glance** | A strip across the top of the map: national load, Texas grid frequency, customers without power (red when your own county is out), river gauges in flood, whether your alerts are on, severe-weather warnings, the geomagnetic Kp index and the auditor's state. Tapping any of them opens its panel; tapping the outage figure also frames every affected county on the map. |
 | **Alerts** | A notification on your phone or computer when the power goes out in a county you choose, when it comes back, and when the National Weather Service issues a severe or extreme warning there. It works with Grid closed. See [Alerts](#alerts). |
 | **Water** | The water system that serves your position and how it stands with EPA, drought in your county, rivers at flood stage across the country and near you, and the water systems in the counties where the power is out. See [Water](#water). |
-| **Search** | Press **/** or tap ⌕. It searches all 3,231 counties, every state, every utility now reporting outages and all 9,833 power plants on the device as you type, and cities and addresses through OpenStreetMap when you ask. Choosing a result flies there. |
-| **Map** | Night-light, satellite and terrain scenes on a globe. Layers: power outages by county (ODIN), rivers at flood stage (NOAA), your water system's service area (EPA), transmission lines (HIFLD), the local grid around you (OpenStreetMap), 9,833 generating plants and a 3D generation skyline, severe-weather warnings, wildfires and perimeters, earthquakes, the auroral oval, last night's VIIRS Day/Night Band, the day–night terminator. Side panels show Lower-48 demand, fuel mix, operator load, water, space weather, the hazard exposure at your position, and the auditor. |
+| **Data centers** | Every data center mapped in OpenStreetMap, and every county's electricity this hour and by year, the water it withdraws, and its share of its state's data-center electricity. See [Data centers](#data-centers-electricity-and-water-by-county). |
+| **Search** | Press **/** or tap ⌕. It searches all 3,231 counties, every state, every utility now reporting outages, all 9,833 power plants and every named data center on the device as you type, and cities and addresses through OpenStreetMap when you ask. Choosing a result flies there. |
+| **Map** | Night-light, satellite and terrain scenes on a globe. Layers: power outages by county (ODIN), rivers at flood stage (NOAA), your water system's service area (EPA), data centers (OpenStreetMap), counties coloured by electricity or water, transmission lines (HIFLD), the local grid around you (OpenStreetMap), 9,833 generating plants and a 3D generation skyline, severe-weather warnings, wildfires and perimeters, earthquakes, the auroral oval, last night's VIIRS Day/Night Band, the day–night terminator. Side panels show Lower-48 demand, fuel mix, operator load, water, space weather, the hazard exposure at your position, and the auditor. |
 | **Fly** | The map as a flight instrument, using the same imagery registry as the City flight simulators. Flight starts about 13,000 ft above the ground with **altitude hold** on, so the aircraft flies level on its own; ▲ / ▼ on screen (R / F on a keyboard) move the held altitude 2,000 ft. Pushing the stick (W/S) flies by hand, and letting go holds the altitude you are at. A/D roll, Q/E yaw, Z/X throttle, **P** flies the nearest transmission line, Esc exits. The HUD shows heading, ground speed, altitude, height above terrain, the held altitude and position. It also names the nearest plant and the nearest line, and flags any active weather warning over the aircraft. |
 | **Auditor** | Five replicas, five pipelines and the hash-chained decision ledger, live. You can inject each fault class (L0, CM2, H1, E1, CM6) and watch every pipeline decide. You can also run the acceptance protocol in a worker and compare it with the Python reference. |
 | **Formalism** | The window Λ, the gap g, the envelope ε₀ and the tolerance τ for each system, with every inertia count of the exact certificate recomputed over ℚ in the browser. Also the E47 reference instantiation computed live and checked against the City's E47 lock. |
@@ -115,6 +116,41 @@ The Eastern and Western Interconnections do not publish a live public frequency;
 
 **Through the edge function.** Rivers, county water systems and drought come through `grid-live` (`?src=rivers`, `?src=water&fips=`, `?src=drought&fips=`). Your water system's boundary comes straight from EPA's map service.
 
+## Data centers, electricity and water by county
+
+**Where the data centers are.** Every feature in OpenStreetMap tagged `telecom=data_center` or `building=data_center` in the United States. PNNL's IM3 Open Source Data Center Atlas is built from the same source.
+- **On the map.** A violet glow where they cluster; from regional zoom, a die for each site, sized by its footprint; close in, the mapped outline of each campus (dashed) and building.
+- **Counting.** A building inside a mapped campus, or a marker inside a mapped building, counts once, with the larger one. A site nobody has mapped does not appear, and OpenStreetMap does not record power or water.
+- **Where it comes from.** Grid's daily relay asks Overpass once a day for everyone (`.github/workflows/grid-daily.yml`, branch `grid-daily`). A phone reads only the sites (`datacenter-sites.json`, a few hundred kilobytes); the outlines load once the map is zoomed in close. When no snapshot is reachable, the browser asks Overpass itself, with the same query and the same code.
+- **The popup** gives the operator, what was mapped, the footprint, the address and start date where mapped, the county, and a link to the feature on OpenStreetMap.
+
+**The nation.** LBNL's *2024 United States Data Center Energy Usage Report* (LBNL-2001637): data centers used **176 TWh** in 2023, **4.4%** of U.S. electricity, about 20.1 GW on average, and **325–580 TWh** by 2028 (p. 7). They consumed **66 billion liters** of water on site (p. 57) and about **800 billion liters** at the power plants that supply them (p. 58).
+
+**Electricity by county, by year.** NREL's county load series, 2016–2023 (Obika, Cole and Rivers 2025, OEDI submission 8562), from the HistoricalLoadData repository at commit `06d09b2`, pinned with the SHA-256 of every input file in `data/county-power.json`.
+- **How NREL builds it.** Each EIA-930 balancing area's load is spread over the census tracts inside it by 2020 population, summed to counties, then scaled so each state matches its EIA-861 retail sales.
+- **What that means.** Load follows people within a balancing area. A small area dominated by data centers carries them into its county: Grant County PUD's area puts 6.74 TWh in Grant County, Washington, 66 MWh a person. Data centers inside a large utility's area are spread across all of it: Loudoun County, Virginia, reads 15.2 MWh a person, the same as every Virginia county wholly in Dominion's zone.
+- **Checked against measurement.** California's Energy Commission publishes measured consumption by county. For 2023 the median county differs from it by 14.9%, 40 of 58 counties are within 25%, and NREL's California total is 0.847 of the Commission's (`node tools/grid/test_grid_datacenters.mjs` reads the figures; `python3 tools/grid/build_county_power.py` recomputes them).
+- **Coverage.** 3,100 counties of the contiguous United States. NREL publishes Connecticut by its nine planning regions, which the county map does not use; their load stays in New England's total. Alaska and Hawaii are outside the dataset.
+
+**Electricity this hour.** No U.S. publisher meters electricity by county in real time. Balancing authorities publish hourly to EIA-930, so Grid computes each county as **the sum over its balancing authorities of the county's 2023 share of the authority's load × the authority's demand this hour**.
+- The counties of each authority add up to its demand, to within rounding (tested).
+- A reading counts when it is positive, below three times the authority's 2023 average, and no more than eight hours old. A county waits for every authority carrying 1% or more of its load.
+- The panel shows the authority, its zone, its demand and the hour, and how far the county stands from its 2023 average.
+- Demand by authority comes with the ISO relay every ten minutes, or straight from EIA with your own key.
+
+**Data-center electricity and water, county by county (model).** EPRI's *Powering Intelligence* (May 2024), Table A1, gives data-center electricity for 2023 in 44 states; its rows add up to EPRI's national 152,120,846 MWh to the MWh (tested). Grid shares each state's figure among its counties by mapped data-center footprint.
+- **Footprint.** Building area where buildings are mapped. A campus mapped without buildings counts its land at the median building coverage of the campuses that do show buildings; a bare marker counts as the median mapped building. Both medians are measured from the day's map and stated in the panel.
+- **Water.** On-site water at LBNL's national rate: 66 billion liters for 176 TWh, 0.375 liters a kWh.
+- **Reading it.** The share says where a state's data-center electricity sits if footprint tracks load. It does not replace a utility's meter. NREL's county figure and this one are made differently, and the panel shows them side by side, not as a ratio.
+
+**Water by county.** USGS, *Estimated Use of Water in the United States County-Level Data for 2015* (Dieter and Linsey 2018, version 2.0, doi:10.5066/F7TB15V5), the last national compilation made county by county.
+- Total withdrawals, fresh and saline, ground and surface water, and withdrawals for thermoelectric power, irrigation, public supply, industry, mining, aquaculture, livestock and domestic wells.
+- The daily relay reads it from ScienceBase and publishes it only if its counties add up to USGS's national **322 billion gallons a day** (Circular 1441) within 1.5%. The dataset is fixed, so a passing copy is carried forward.
+- USGS counts water **withdrawn**, much of which returns to rivers; LBNL counts water **consumed**. The panel says so wherever both appear.
+- Drought for the county you are reading about comes from the U.S. Drought Monitor through `grid-live`, as in the Water panel.
+
+**Colour counties by** electricity this hour, data-center electricity, or water withdrawn, each on a log scale spanning the counties present. Tap a county for its card: electricity now and in 2023 with its 2016–2023 trend, water by use, the data centers mapped there, its state's EPRI figure and its own share.
+
 ## Alerts
 
 Grid can tell you when the power goes out where you or your family live, with Grid closed.
@@ -177,6 +213,14 @@ Grid can tell you when the power goes out where you or your family live, with Gr
 | Drought in your county (with your location) | U.S. Drought Monitor (NDMC, USDA, NOAA), via `grid-live` | ◆ | weekly; 6 h cache |
 | Background alerts for your counties (on request) | `grid-alerts` over Web Push, reading ODIN and the NWS | ● | 5 min |
 | County boundaries (1:10m) | U.S. Census Bureau via us-atlas 3.0.1 | ■ | fixed |
+| Data centers mapped in OpenStreetMap | OpenStreetMap contributors via Overpass, daily, through the Grid daily relay (`grid-daily`); Overpass directly when no snapshot is reachable | ◆ | daily |
+| Electricity by county, 2016–2023, and each county's share of its balancing authority | NREL HistoricalLoadData (Obika, Cole and Rivers 2025), commit `06d09b2` | ■ | fixed |
+| Electricity by county this hour | Computed here: EIA-930 demand by balancing authority × NREL 2023 county shares | △ | 10 min |
+| EIA-930 demand by balancing authority | U.S. EIA API v2, through the Grid relay or your key | ◆ / ● | 10 min |
+| Water withdrawn by county and use, 2015 | USGS county-level data for 2015 (v2.0), ScienceBase, through the Grid daily relay, checked against Circular 1441 | ■ | fixed |
+| Data-center electricity by state, 2023 | EPRI, *Powering Intelligence* (May 2024), Table A1 | ■ | fixed |
+| Data-center electricity and water, United States, 2023 | LBNL, *2024 United States Data Center Energy Usage Report* | ■ | fixed |
+| Data-center electricity and water by county | Computed here: EPRI state figure × county share of mapped footprint × LBNL on-site water rate | △ | daily |
 | Place search (on request) | OpenStreetMap Nominatim | ● | on request |
 | Severe and extreme weather alerts | National Weather Service API | ● | 2 min |
 | Earthquakes M2.5+, past day | USGS Earthquake Hazards Program | ● | 2 min |
@@ -192,7 +236,7 @@ Grid can tell you when the power goes out where you or your family live, with Gr
 | 9,833 U.S. generating plants | WRI Global Power Plant Database v1.3.0 (EIA-860) | ■ | fixed |
 | IEEE 14-bus and 118-bus systems | MATPOWER case files via PYPOWER 5.1.21 | ■ | fixed |
 
-Privacy: your GPS position stays on your device. Parts of it leave in three forms only: the bounding box of an Overpass query for the local grid; a box about 2 km across sent to EPA's service-area map to find your water system; and your county's five-digit code, sent to `grid-live` for its water systems and drought. The EIA key is stored in your browser and sent only to `api.eia.gov`. With alerts on, Grid's server keeps your device's push address, your counties and your alert choices, and nothing else; see [Alerts](#alerts).
+Privacy: your GPS position stays on your device. Parts of it leave in three forms only: the bounding box of an Overpass query for the local grid; a box about 2 km across sent to EPA's service-area map to find your water system; and your county's five-digit code, sent to `grid-live` for its water systems and drought. A county you open (from the map, a list or search) sends its code to `grid-live` for its drought in the Data centers panel; it is the county you chose, not your position. The EIA key is stored in your browser and sent only to `api.eia.gov`. With alerts on, Grid's server keeps your device's push address, your counties and your alert choices, and nothing else; see [Alerts](#alerts).
 
 ## The relay
 
@@ -204,6 +248,17 @@ Several operators do not allow browser access. For them, `.github/workflows/grid
 4. It force-pushes `live.json` and `door.json` to the orphan branch **`grid-live`**. That branch has no history, so it never grows.
 
 Grid reads the snapshot from `raw.githubusercontent.com`. The doorway on every City page shows a one-line reading from `door.json`.
+
+The relay also publishes the latest EIA-930 demand of every balancing authority (`eia.bas`), for the county estimates.
+
+**The daily relay.** `.github/workflows/grid-daily.yml` runs once a day, and whenever its code changes on `main`:
+
+1. `tools/grid/daily.py` asks Overpass for every U.S. data center in OpenStreetMap and writes `datacenters.json`.
+2. `tools/grid/dc_sites.mjs` counts the sites with the browser's own code (`grid/live/datacenters.js`) and writes `datacenter-sites.json`.
+3. The first time, `daily.py` reads USGS's 2015 county water use from ScienceBase, checks it against 322 billion gallons a day, and writes `water-use.json`.
+4. It force-pushes them to the orphan branch **`grid-daily`**. A source that fails keeps the last good file, marked stale with its error.
+
+It needs no secret.
 
 **Turning it on in the GitHub website:**
 
@@ -348,6 +403,19 @@ node --test grid/engine/massenergy.test.mjs
 # water in the browser: service-area matching and ring orientation, the rounded EPA query, rivers near you, EPA standing
 node tools/grid/test_grid_water.mjs
 
+# county electricity and the data-center reference figures (NREL HistoricalLoadData checked out at 06d09b2)
+python3 tools/grid/build_county_power.py --nrel <HistoricalLoadData checkout>
+
+# data centers: the relay (Python) and the browser (JS) compact OpenStreetMap identically; counting, footprints,
+# county shares of each balancing authority, EPRI x footprint, the USGS file checks, the shipped figures
+node tools/grid/test_grid_datacenters.mjs
+
+# the same in the real app, headless, with synthetic publisher fixtures (serve the repository on :8765 first)
+node tools/grid/test_grid_datacenters_browser.mjs
+
+# one daily relay run by hand
+pip install requests openpyxl && python3 tools/grid/daily.py --out out && node tools/grid/dc_sites.mjs out/datacenters.json out/datacenter-sites.json
+
 # alert service: encryption against http_ece, VAPID against an independent verifier, then end to end
 npm install --prefix /tmp/wpt web-push@3.6.7 http_ece@1.2.0
 node tools/grid/test_grid_alerts.mjs /tmp/wpt/node_modules
@@ -375,17 +443,20 @@ grid/
   live/      sources.js (publishers, parsers, evidence classes), pulse.js (grid-live reads, interconnections),
              counties.js (county geometry and lookup), enf.js + enf-worklet.js (outlet frequency meter),
              alerts.js (background alerts, the medical-equipment plan), water.js (rivers, service areas, EPA standing)
+             datacenters.js (OpenStreetMap data centers, county electricity now, EPRI x footprint, USGS water use)
   engine/    linalg, rational, certificate, monitor, e47, prng, worker, pins
   ui/        charts, panels, pages
-  data/      topologies, certificates, CM2 surveys, plants, states, BA metadata, reference run, doorway survey
+  data/      topologies, certificates, CM2 surveys, plants, states, BA metadata, reference run, doorway survey,
+             county-power.json (NREL), datacenter-reference.json (LBNL, EPRI)
   lib/       MapLibre GL JS 6.19.0 (vendored)
   fonts/     Newsreader, IBM Plex Sans and Mono, DejaVu Sans Mono (formula glyphs), with licences
   sw.js, manifest.webmanifest, door.js, og-grid.png, cover-grid.jpg, icons/
 tools/grid/supabase/grid-live/index.ts   the edge function for ERCOT, ODIN, HHS emPOWER, NOAA rivers, EPA ECHO water systems and drought
 tools/grid/supabase/grid-alerts/         the alert service: index.ts (requests and the sweep), logic.ts (what is due), webpush.ts (RFC 8291 + VAPID)
 tools/grid/supabase/migrations/          its two tables and the five-minute schedule
-tools/grid/  build_grid_data.py, acceptance.py, prng.py, relay.py, render_share_card.py, share_card.html, install_door.py
-.github/workflows/grid-live.yml
+tools/grid/  build_grid_data.py, acceptance.py, prng.py, relay.py, render_share_card.py, share_card.html, install_door.py,
+             build_county_power.py, daily.py, dc_sites.mjs
+.github/workflows/grid-live.yml, grid-daily.yml, grid-datacenters-browser.yml
 ```
 
 ## Attribution
@@ -398,6 +469,7 @@ tools/grid/  build_grid_data.py, acceptance.py, prng.py, relay.py, render_share_
 - Local grid: © OpenStreetMap contributors (ODbL).
 - Plants: WRI Global Power Plant Database (CC BY 4.0), from EIA-860.
 - Outages: ODIN, the Outage Data Initiative Nationwide (DOE / ORNL). Frequency: ERCOT.
+- Data centers: © OpenStreetMap contributors (ODbL). County electricity: NREL (Obika, Cole and Rivers 2025). County water use: USGS (Dieter and Linsey 2018). Data-center electricity: LBNL (Shehabi and others 2024) and EPRI (2024).
 - Counties: U.S. Census Bureau cartographic boundaries via us-atlas (ISC licence, `data/us-atlas-LICENSE.txt`). Places: © OpenStreetMap contributors via Nominatim.
 - Public U.S. government data: NOAA SWPC, the National Weather Service, USGS, NIFC and EIA.
 - Operator data: each ISO/RTO's public endpoints, through `gridstatus`.

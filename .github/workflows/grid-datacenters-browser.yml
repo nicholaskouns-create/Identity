@@ -1,0 +1,49 @@
+name: Grid Data Centers Browser End-to-End
+on:
+  push:
+    paths:
+      - '.github/workflows/grid-datacenters-browser.yml'
+      - 'grid/app.js'
+      - 'grid/map/map.js'
+      - 'grid/ui/panels.js'
+      - 'grid/live/datacenters.js'
+      - 'grid/live/sources.js'
+      - 'grid/data/county-power.json'
+      - 'grid/data/datacenter-reference.json'
+      - 'tools/grid/test_grid_datacenters.mjs'
+      - 'tools/grid/test_grid_datacenters_browser.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit checks (relay and browser agree; county shares; reference figures)
+        run: node tools/grid/test_grid_datacenters.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Serve exact checked-out application
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/grid-http.log 2>&1 &
+          sleep 3
+          curl --fail --silent http://127.0.0.1:8765/grid/ >/dev/null
+      - name: Run headless browser integration with synthetic publisher fixtures
+        run: node tools/grid/test_grid_datacenters_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grid-datacenters-browser
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
