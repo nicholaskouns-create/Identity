@@ -1,10 +1,11 @@
 name: Grid daily relay
 
-# Once a day: every U.S. data center mapped in OpenStreetMap (one Overpass query for all of Grid's
-# readers) and USGS county water use for 2015, published to the orphan branch `grid-daily`, which
-# Grid reads from raw.githubusercontent.com. The branch is force-rewritten each run, so no history
-# accumulates. It also runs when this workflow or tools/grid/daily.py changes on main, so the first
-# snapshot exists as soon as the change is merged.
+# Once a day: every U.S. data center mapped in OpenStreetMap (nine Overpass queries, one per Census division,
+# for all of Grid's readers) and USGS county water use for 2015, published to the orphan branch `grid-daily`,
+# which Grid reads from raw.githubusercontent.com. The branch is force-rewritten each run, so no history
+# accumulates. It also runs when this workflow or the relay changes on main, so a fix is published as soon as
+# it is merged, and on a pull request that changes them, where it fetches everything and publishes nothing:
+# the run's summary shows what each server answered before the change reaches main.
 
 on:
   schedule:
@@ -17,18 +18,24 @@ on:
       - 'tools/grid/dc_sites.mjs'
       - 'grid/live/datacenters.js'
       - '.github/workflows/grid-daily.yml'
+  pull_request:
+    paths:
+      - 'tools/grid/daily.py'
+      - 'tools/grid/dc_sites.mjs'
+      - 'grid/live/datacenters.js'
+      - '.github/workflows/grid-daily.yml'
 
 permissions:
   contents: write
 
 concurrency:
-  group: grid-daily
+  group: grid-daily-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
   cancel-in-progress: false
 
 jobs:
   daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +57,11 @@ jobs:
         run: python src/tools/grid/daily.py --previous prev --out out
       - name: Data-center sites, counted by the browser's own code
         run: node src/tools/grid/dc_sites.mjs out/datacenters.json out/datacenter-sites.json
+      - name: Summary
+        if: always()
+        run: python src/tools/grid/daily.py --summary out/daily.json >> "$GITHUB_STEP_SUMMARY"
       - name: Publish snapshot to grid-daily
+        if: github.event_name != 'pull_request'
         run: |
           cd out
           git init --quiet

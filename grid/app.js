@@ -310,7 +310,7 @@ $('#p-water').addEventListener('click', (e) => {
 // The reference figures and NREL's county electricity ship with Grid. Data centers come from the daily relay's
 // OpenStreetMap snapshot (Overpass directly if it cannot be read); USGS county water from the same relay. Each
 // balancing authority's EIA-930 demand comes with the ISO relay every few minutes, or with your own EIA key.
-const dc = { ref: null, P: null, list: null, tally: null, rules: null, apport: null, geo: null, via: null, at: null, osmBase: null, stale: false,
+const dc = { ref: null, P: null, list: null, tally: null, rules: null, apport: null, geo: null, via: null, at: null, osmBase: null, stale: false, coverage: null,
   err: null, busy: false, triedOverpass: false, compact: null, water: null, wErr: null, demand: new Map(), demandVia: null,
   metric: null, ramp: null, sel: null, drought: {}, countyGeoSet: false };
 async function loadDcStatic() {
@@ -339,9 +339,11 @@ async function loadDataCenters() {
       meta = { generated_utc: c.generated_utc, osm_base: c.osm_base, features: c.elements.length };
     }
     dc.via = via; dc.at = meta.generated_utc; dc.osmBase = meta.osm_base || null; dc.stale = !!meta.stale; dc.err = null; dc.features = meta.features;
+    dc.coverage = DC.coverageNote(meta.regions);
     await ensureCounties(); buildDcSites(list);
     if (dc.compact) dcOutlines();
-    setStatus('osm-dc', 'ok', `${dc.list.length.toLocaleString()} data centers from ${Number(meta.features || 0).toLocaleString()} OpenStreetMap features · ${via === 'LIVE' ? 'Overpass, read now' : 'relay snapshot'}${dc.osmBase ? ' · OSM ' + String(dc.osmBase).slice(0, 10) : ''}${dc.stale ? ' · last good snapshot (' + (meta.error || 'Overpass did not answer') + ')' : ''}`);
+    const whole = dc.coverage ? ` · ${dc.coverage.text}` : dc.stale ? ` · last good snapshot (${meta.error || 'Overpass did not answer'})` : '';
+    setStatus('osm-dc', dc.coverage?.missing ? 'error' : 'ok', `${dc.list.length.toLocaleString()} data centers from ${Number(meta.features || 0).toLocaleString()} OpenStreetMap features · ${via === 'LIVE' ? 'Overpass, read now' : meta.regions ? `relay snapshot, ${meta.regions.length - (dc.coverage?.missing || 0)} of ${meta.regions.length} Census divisions` : 'relay snapshot'}${dc.osmBase ? ' · OSM ' + String(dc.osmBase).slice(0, 10) : ''}${whole}`);
   } catch (e) { dc.err = String(e.message || e); setStatus('osm-dc', 'error', dc.err); }
   finally { dc.busy = false; renderDcPanel(); scheduleNow(); }
 }
@@ -370,7 +372,7 @@ async function maybeDcOutlines() {
 }
 async function loadWaterUse() {
   setStatus('usgs-wu', 'loading');
-  try { dc.water = await DC.fetchWaterUse(); dc.wErr = null; setStatus('usgs-wu', 'ok', `${dc.water.byFips.size.toLocaleString()} counties · ${dc.water.check.computed_total_bgal_d.toFixed(1)} Bgal/d against USGS’s ${dc.water.check.reference_total_bgal_d} · via the daily relay`); }
+  try { dc.water = await DC.fetchWaterUse(); dc.wErr = null; setStatus('usgs-wu', 'ok', `${dc.water.byFips.size.toLocaleString()} counties · ${dc.water.check.computed_total_bgal_d.toFixed(1)} Bgal/d against USGS’s ${dc.water.check.reference_total_bgal_d} · via the daily relay${dc.water.source?.route ? ` (${dc.water.source.route}${dc.water.source.file ? ', ' + dc.water.source.file : ''})` : ''}`); }
   catch (e) { dc.wErr = String(e.message || e); setStatus('usgs-wu', 'error', dc.wErr); }
   if (dc.metric === 'water' || !dc.metric) applyCountyMetric();
   renderDcPanel();
