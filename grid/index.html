@@ -31,6 +31,10 @@
 <link rel="stylesheet" href="lib/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="grid.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Grid","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (browser)","url":"https://nicholaskouns-create.github.io/Identity/grid/","author":{"@type":"Person","name":"Nicholas Shane Kouns"},"isPartOf":{"@type":"WebSite","name":"The Mathematical City","url":"https://nicholaskouns-create.github.io/"},"description":"Live U.S. power-grid monitor with a certified spectral auditor."}</script>
+<style>
+.instrument-menu{position:relative;flex:none}.instrument-menu summary{cursor:pointer;list-style:none;color:var(--cyan);min-height:28px;display:flex;align-items:center}.instrument-menu summary::-webkit-details-marker{display:none}.instrument-menu nav{position:absolute;right:0;top:calc(100% + 8px);width: min(240px,85vw);max-height:60vh;overflow:auto;padding:6px;background:var(--raised);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 36px #0008;z-index:50}.instrument-menu nav a{display:block;padding:10px 12px;text-decoration:none;border-radius:6px}.instrument-menu nav a:hover,.instrument-menu nav a:focus-visible{background:var(--raised-2)}.app{grid-template-rows:var(--bar-h) minmax(0,1fr)}.app>main{min-height:0}
+@media(max-width:480px){.instrument-menu summary{letter-spacing:0;padding:5px 7px}.instrument-menu nav{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 45px)}}
+</style>
 </head>
 <body>
 <div class="boot" id="boot" aria-hidden="true"><figure><img src="cover-grid.jpg" width="1104" height="684" alt="" decoding="async" fetchpriority="high"><figcaption><span class="boot-dot"></span>Opening the grid · public sources, read live</figcaption></figure></div>
@@ -50,7 +54,7 @@
       <button role="tab" aria-selected="false" data-tab="formalism" id="tab-formalism">Formalism</button>
       <button role="tab" aria-selected="false" data-tab="sources" id="tab-sources">Sources</button>
     </nav>
-    <div class="status"><a href="lab/" style="color:#9de7d9;border:1px solid #3a6460;border-radius:7px;padding:5px 8px;text-decoration:none;white-space:nowrap">Laboratory ↗</a> <a href="atlas/" style="color:#9de7d9;border:1px solid #3a6460;border-radius:7px;padding:5px 8px;text-decoration:none;white-space:nowrap">Global Atlas ↗</a> <a href="../see/" title="SEE · An AI to Mirror You" style="color:#9de7d9;border:1px solid #3a6460;border-radius:7px;padding:5px 8px;font:700 11px ui-monospace,monospace;text-decoration:none;white-space:nowrap">SEE ↗</a>
+    <div class="status"><details class="instrument-menu"><summary class="pill">Instruments ▾</summary><nav aria-label="Shared GRID instruments"><a href="lab/#twin">Digital twin</a><a href="lab/#forecast">Forecast</a><a href="lab/#proof">Verification</a><a href="lab/#emergence">Emergence</a><a href="lab/#registry">Resource registry</a><a href="atlas/">Global atlas</a><a href="radar/">Weather radar</a><a href="README.md">Source documentation</a><a href="../see/">SEE</a></nav></details>
       <span class="clock mono" id="clock" aria-live="off">--:--:-- UTC</span>
       <button class="pill search-pill" id="search-btn" title="Search counties, states, cities, utilities and power plants (press /)" aria-label="Search">⌕ <span>Search</span></button>
       <button class="pill bell-pill" id="alerts-btn" data-on="false" title="Outage and severe-weather alerts for your counties, even with Grid closed" aria-label="Alerts: off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 16a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L18 12.6V9a6 6 0 0 0-6-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Alerts</span><i class="on-dot" aria-hidden="true"></i></button>
@@ -59,7 +63,7 @@
       <span class="pill audit-pill" id="audit-pill" data-state="idle" title="Certified spectral monitor"><span class="ap-k">AUDITOR · </span>starting</span>
     </div>
   </header>
-<nav aria-label="Shared GRID instruments" style="display:flex;flex-wrap:wrap;gap:8px 16px;padding:8px 16px;border-bottom:1px solid #2a3438;background:#12161b;font:12px system-ui,sans-serif;color:#9de7d9"><a style="color:inherit" href="./" aria-current="page">Live monitor</a><a style="color:inherit" href="lab/#twin">Digital twin</a><a style="color:inherit" href="lab/#forecast">Forecast</a><a style="color:inherit" href="lab/#proof">Verification</a><a style="color:inherit" href="lab/#emergence">Emergence</a><a style="color:inherit" href="lab/#registry">Resource registry</a><a style="color:inherit" href="README.md">Shared source documentation</a><a style="color:inherit" href="atlas/">Global atlas</a><a style="color:inherit" href="radar/">Weather radar</a></nav>
+
 
 
   <main id="main" tabindex="-1">
