@@ -1,0 +1,152 @@
+{
+  "schema": "KKP-AES-SPECTRUM-1",
+  "field": "GF(2)",
+  "carrierDimension": 65536,
+  "variableOrdering": [
+    "x0",
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7",
+    "y0",
+    "y1",
+    "y2",
+    "y3",
+    "y4",
+    "y5",
+    "y6",
+    "y7"
+  ],
+  "quadraticRelations": 39,
+  "monomials": 137,
+  "evaluationRank": 98,
+  "kernelDimension": 256,
+  "spectralGap": 7,
+  "lambdaMax": 34,
+  "stationaryEpsilon": "2/41",
+  "stationaryConvergenceRatio": "27/41",
+  "exactProjectionDegree": 28,
+  "multiplicities": [
+    {
+      "eigenvalue": 0,
+      "multiplicity": 256
+    },
+    {
+      "eigenvalue": 7,
+      "multiplicity": 3
+    },
+    {
+      "eigenvalue": 8,
+      "multiplicity": 22
+    },
+    {
+      "eigenvalue": 9,
+      "multiplicity": 47
+    },
+    {
+      "eigenvalue": 10,
+      "multiplicity": 135
+    },
+    {
+      "eigenvalue": 11,
+      "multiplicity": 306
+    },
+    {
+      "eigenvalue": 12,
+      "multiplicity": 588
+    },
+    {
+      "eigenvalue": 13,
+      "multiplicity": 1064
+    },
+    {
+      "eigenvalue": 14,
+      "multiplicity": 1893
+    },
+    {
+      "eigenvalue": 15,
+      "multiplicity": 3044
+    },
+    {
+      "eigenvalue": 16,
+      "multiplicity": 4613
+    },
+    {
+      "eigenvalue": 17,
+      "multiplicity": 5974
+    },
+    {
+      "eigenvalue": 18,
+      "multiplicity": 7270
+    },
+    {
+      "eigenvalue": 19,
+      "multiplicity": 8178
+    },
+    {
+      "eigenvalue": 20,
+      "multiplicity": 8096
+    },
+    {
+      "eigenvalue": 21,
+      "multiplicity": 7422
+    },
+    {
+      "eigenvalue": 22,
+      "multiplicity": 5940
+    },
+    {
+      "eigenvalue": 23,
+      "multiplicity": 4312
+    },
+    {
+      "eigenvalue": 24,
+      "multiplicity": 2926
+    },
+    {
+      "eigenvalue": 25,
+      "multiplicity": 1760
+    },
+    {
+      "eigenvalue": 26,
+      "multiplicity": 940
+    },
+    {
+      "eigenvalue": 27,
+      "multiplicity": 438
+    },
+    {
+      "eigenvalue": 28,
+      "multiplicity": 192
+    },
+    {
+      "eigenvalue": 29,
+      "multiplicity": 84
+    },
+    {
+      "eigenvalue": 30,
+      "multiplicity": 21
+    },
+    {
+      "eigenvalue": 31,
+      "multiplicity": 7
+    },
+    {
+      "eigenvalue": 32,
+      "multiplicity": 3
+    },
+    {
+      "eigenvalue": 33,
+      "multiplicity": 1
+    },
+    {
+      "eigenvalue": 34,
+      "multiplicity": 1
+    }
+  ],
+  "polynomial": "P = product_{k=7}^{34}(I-H/k)",
+  "source": "Reconstructed exact RREF basis and exhaustive 65536-state enumeration; basis-sensitive nonzero spectrum"
+}
