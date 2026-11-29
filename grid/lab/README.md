@@ -1,0 +1,25 @@
+# GRID laboratory
+
+Additive instrument on the [live Grid monitor](https://nicholaskouns-create.github.io/Identity/grid/).
+
+Open it at **https://nicholaskouns-create.github.io/Identity/grid/lab/**.
+
+It does not replace the map, the outage feed or the certified spectral monitor. It adds the next layer: a numerical twin, a forecast, a dispatch, a comparison of two solvers, and a joint kernel whose dimension is computed.
+
+## What actually runs
+
+| Section | What the browser does | What it does not do |
+|---|---|---|
+| Twin | DC power flow on the pinned IEEE 14-bus file. Two assemblies: incidence matrix with Gaussian elimination, and a stamped reduced matrix with conjugate gradient. | AC power flow. pandapower, PyPSA and MATPOWER are not executed. Resistance is not in the pinned file. |
+| Forecast | Open-Meteo hourly temperature, 10 m wind and shortwave radiation. Stated wind and solar capacity factors and a stated temperature-shaped load. | NOAA HRRR, the National Water Model and HEFS. Those stay in the registry. |
+| Optimize | Illustrative quadratic economic dispatch and a median storage heuristic. | A utility bid stack or an optimal power flow. |
+| Temporal | The same IEEE 14 network with injections scaled to each hour’s model demand. | A historical SCADA archive. |
+| Proof | Angle gap, flow gap, power-balance residual, and a SHA-256 receipt of the canonical JSON. | The five-replica certificate on the main monitor. That one is unchanged. |
+| Emergence | Five path Laplacians plus couplings `BᵀB`. Kernel dimension from the eigenvalues, checked against the coupling graph. E₄₇ is shown only as the reference construction. | A claim that the dimension is 47. |
+| Efficiency | LBNL-2001637 (2023): 176 TWh, 66 billion litres on-site, 800 billion litres associated with generation. Savings are proportional. | A site-specific cooling or generation-mix model. |
+
+Tests: `node --test grid/lab/core.test.mjs` from the Identity repository root.
+
+## Evidence
+
+The same marks as the monitor. ● live means Open-Meteo answered. ○ stand-in means it did not, and the page says so. △ model means the formula is the one printed on the page. ■ published means LBNL-2001637 or the pinned IEEE topology.
