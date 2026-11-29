@@ -108,3 +108,10 @@ Root site: [nicholaskouns-create.github.io](https://nicholaskouns-create.github.
 
 Catalogues: [Public App Index](https://gem-sunny-beacon-mountain.grok.me/) · [Instruments](https://nicholaskouns-create.github.io/instruments/) · [E47 Identity bulletin](https://nicholaskouns-create.github.io/e47-identity/).
 <!-- E47-RELATED-REPOS:END -->
+
+
+<!-- E47-QEC-LINK-20261129 -->
+### E₄₇ quantum error correction · linked research
+
+[Canonical QEC proof and Python validator](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-qec/) · [Repository evidence](https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/research/e47-qec) · [Identity mirror](https://nicholaskouns-create.github.io/Identity/research/e47-qec/). Exact 47-dimensional spectral sector, an explicitly correctable isometric error family, and deterministic CPTP recovery for that specified channel. Numerical simulation, not hardware evidence; this reference is additive and independent.
+<!-- /E47-QEC-LINK-20261129 -->
