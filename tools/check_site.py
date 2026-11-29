@@ -19,7 +19,7 @@ published="\n".join((SITE/name).read_text(encoding="utf-8") for name in sorted(a
 assert '<script type="module" src="./mnemosyne.js"></script>' in html
 assert '<script type="module" src="./sync.js"></script>' in html
 assert '<script type="module" src="./forge-ui.js"></script>' in html
-assert "https://nicholaskouns-create.github.io/Identity/site/og.png" in html
+assert "https://nicholaskouns-create.github.io/Identity/og.png" in html
 assert "from './forge-engine.js'" in (SITE/"forge-ui.js").read_text(encoding="utf-8")
 assert "from './forge-receipt.js'" in (SITE/"forge-ui.js").read_text(encoding="utf-8"), "Forge receipt verifier must be used by the UI"
 assert "from './ablation-provenance.mjs'" in (SITE/"ablation.js").read_text(encoding="utf-8"), "Ablation fingerprint helper must be used by the UI"

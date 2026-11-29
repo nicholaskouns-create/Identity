@@ -8,7 +8,7 @@ A local-first, responsive HTML/JavaScript instrument for the specified chain:
 
 Open `index.html` in a modern browser; SHA-256 operations require a secure context (HTTPS or localhost). No external libraries, API requests, servers, account permissions or data uploads are required.
 
-**Live pages:** [Identity Hodge instrument](https://nicholaskouns-create.github.io/Identity/site/hodge/) · [E47-Kartekeya instrument](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/hodge/)
+**Live pages:** [Identity Hodge instrument](https://nicholaskouns-create.github.io/Identity/hodge/) · [E47-Kartekeya instrument](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/hodge/)
 
 Choose a geometry, set epsilon and time, watch the VR complex, compute its B₁, B₂, Δ₁ spectrum and harmonic projector, adjust contraction iterations, and commit/reveal a time-horizon Betti forecast. The instrument exports its locally computed state and receipt as JSON.
 
