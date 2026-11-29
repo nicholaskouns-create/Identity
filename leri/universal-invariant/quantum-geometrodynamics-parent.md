@@ -429,6 +429,10 @@ The additional x₀=0 slice has 128 points, affine hull dimension 15, mean Hammi
 
 The corresponding Boolean quotient with added field equations zᵢ²−zᵢ is zero-dimensional; the algebraic-closure dimension of the original unconstrained polynomial ideal has not been established.
 
+### Native and quantum AES companion in the existing City
+
+[Original published AES spectrum, browser 39-constraint simulator, 16-qubit statevector, C99 Makefile/CMake](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/) · [GitHub implementation](https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/website/interfaces/aes-spectral). The AES E₂₅₆ Hamiltonian and SU(2) E₄₇ Casimir operators are separately defined and share the finite spectral contraction construction, not an asserted physical encoding between their carriers.
+
 ## XIV. Evidence status and unresolved deductions
 
 | Statement | Status |
