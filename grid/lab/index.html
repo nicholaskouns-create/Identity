@@ -1257,6 +1257,7 @@ function render() {
   if (!renderers[state.view]) state.view = "twin";
   renderModes();
   main.innerHTML = renderers[state.view]();
+  if (["twin","proof"].includes(state.view)) { main.insertAdjacentHTML("beforeend", "<div class=\"panel\" style=\"margin-top:12px\" id=\"local-receipt\"><h2>Signed computational evidence</h2><div class=\"row\"><button class=\"btn primary\" type=\"button\" data-sign>Sign current twin receipt</button><label class=\"field\">Import signed JSON <input type=\"file\" accept=\".json,application/json\"></label></div><p class=\"note\" data-status role=\"status\">Local browser key · integrity, not signer identity.</p></div>"); window.KKPReceipt?.mount(document.getElementById("local-receipt"),"grid-lab",()=>receiptBody(twinCase())); }
   const path = location.pathname;
   if (path.endsWith("index.html") || path.includes("/grid-lab") || path.includes("/grid/lab")) {
     history.replaceState(null, "", `#${state.view}`);
@@ -1507,6 +1508,7 @@ export function boot() {
 
 if (document.querySelector("#modes")) boot();
 </script>
+<script src="../receipt-signer.js"></script>
 <script type="module">
 const core = document.getElementById("kkp-grid-core").textContent.replace(/^\n/, "");
 const ui = document.getElementById("kkp-grid-ui").textContent.replace(/^\n/, "");
