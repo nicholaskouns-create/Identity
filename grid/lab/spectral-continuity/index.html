@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b0d">
+<title>GRID × E₄₇ | Spectral Continuity, Proof & Quantum Dilation</title>
+<meta name="description" content="Reproducible IEEE 14-bus Laplacian dual-solver proof, optimal spectral contraction, and five-qubit unitary dilation with executed Python results.">
+<link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/grid/lab/spectral-continuity/">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap');
+:root{--bg:#090b0d;--pane:#12161b;--edge:#2a3438;--text:#e7ecea;--muted:#9aaba6;--teal:#9de7d9;--brass:#d4b483}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--text);scroll-behavior:smooth}body{font:16px/1.6 'IBM Plex Sans',sans-serif;margin:0}a{color:var(--teal)}.wrap{max-width:1030px;margin:auto;padding:34px 24px 80px}.eyebrow,.label,.micro,th{font-family:'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--teal)}h1,h2,h3{font-family:'Newsreader',Georgia,serif;font-weight:400;line-height:1.15}h1{font-size:clamp(42px,7vw,79px);margin:15px 0 10px}h2{font-size:clamp(29px,4vw,43px);margin:0 0 12px}h3{font-size:25px}.intro{font-size:18px;color:var(--muted);max-width:720px}.links{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 36px}.links a{border:1px solid var(--edge);padding:9px 14px;text-decoration:none;border-radius:7px}.links a:hover{border-color:var(--teal)}section{border-top:1px solid var(--edge);padding:32px 0}.panel{background:var(--pane);border:1px solid var(--edge);padding:20px 22px;border-radius:12px;margin:18px 0}.equation{font-family:'IBM Plex Mono',monospace;font-size:clamp(13px,2.4vw,17px);line-height:2;overflow-x:auto;color:var(--teal);white-space:pre-wrap;overflow-wrap:anywhere}.gold{color:var(--brass)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.metric{background:var(--pane);border:1px solid var(--edge);border-radius:10px;padding:16px}.metric strong{display:block;font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.1;overflow-wrap:anywhere}.metric small{color:var(--muted)}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid var(--edge);padding:12px 8px}td:last-child{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px}.small{color:var(--muted);font-size:14px}.stage{display:grid;grid-template-columns:55px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--edge)}.stage b{font-family:'Newsreader',Georgia,serif;font-size:29px;color:var(--brass);font-weight:400}.code{font-family:'IBM Plex Mono',monospace;font-size:12px;overflow-wrap:anywhere}footer{border-top:1px solid var(--edge);padding-top:22px;color:var(--muted)}@media(max-width:600px){.wrap{padding:23px 15px 45px}.panel{padding:15px}td{font-size:12px}td:last-child{font-size:11px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="eyebrow">◇ Mathematical City / GRID / Proof instrument</div>
+<h1>GRID × E₄₇<br><span class="gold">Spectral Continuity</span></h1>
+<p class="intro">Dual numerical assembly, Laplacian conservation, optimal kernel contraction and a constructive quantum unitary dilation. An independently executable Python reconstruction of the IEEE 14-bus DC network.</p>
+<div class="links"><a href="../#proof">GRID Lab · Proof</a><a href="../#emergence">GRID Lab · Emergence</a><a href="../../">Live GRID monitor</a><a href="grid_quantum_validation.py" download>Download Python validator ↓</a><a href="https://github.com/nicholaskouns-create/Identity/blob/main/grid/lab/spectral-continuity/grid_quantum_validation.py">GitHub source</a></div>
+<section><div class="eyebrow">I · Operator construction</div><h2>Two assemblies, one Laplacian</h2>
+<div class="panel equation">G = (V, E, W),   |V| = 14,   |E| = 20
+A ∈ ℝ²⁰ˣ¹⁴,   W = diag(w₁, …, w₂₀),   wₑ = 1/(xₑτₑ) &gt; 0
+
+Bₐ = AᵀWA
+Bᵦ = Σₑ wₑ(eᵢ − eⱼ)(eᵢ − eⱼ)ᵀ
+∴ Bₐ = Bᵦ = B
+
+∀z, zᵀBz = Σₑ wₑ(zᵢ − zⱼ)² ≥ 0
+B = Bᵀ ⪰ 0,  B𝟙 = 0
+Connected(G) ⇒ ker B = span{𝟙}, rank B = 13
+Π₀ = 𝟙𝟙ᵀ/14,   Π₀² = Π₀,   BΠ₀ = 0</div>
+<p>Removing the slack-bus row and column produces a positive-definite reduced matrix Bᵣ. Direct Gaussian elimination and conjugate gradient solve the same reduced equation Bᵣθᵣ = Pᵣ, hence the same unique reference-fixed solution, with equal branch flows F = WAθ.</p>
+</section>
+<section><div class="eyebrow">II · Spectral contraction</div><h2>Exact convergence law</h2>
+<div class="panel equation">0 = λ₁ &lt; γ = λ₂ ≤ … ≤ Λ = λ₁₄
+ε⋆ = 2/(Λ + γ)
+T = I − ε⋆B
+ρ⋆ = (Λ − γ)/(Λ + γ) = (κ − 1)/(κ + 1)
+TΠ₀ = Π₀
+‖Tⁿ − Π₀‖₂ = ρ⋆ⁿ
+limₙ→∞ Tⁿ = Π₀</div>
+<div class="grid"><div class="metric"><div class="label">Spectral gap γ</div><strong>2.227604674</strong></div><div class="metric"><div class="label">Upper eigenvalue Λ</div><strong>65.044727034</strong></div><div class="metric"><div class="label">Optimal step ε⋆</div><strong>0.029729905</strong></div><div class="metric"><div class="label">Contraction ρ⋆</div><strong>0.933773526</strong></div></div>
+<div class="panel"><h3>Executed power convergence</h3><table><thead><tr><th>Iteration n</th><th>‖Tⁿ − Π₀‖₂</th></tr></thead><tbody><tr><td>1</td><td>0.9337735256869341</td></tr><tr><td>10</td><td>0.5039826278428993</td></tr><tr><td>50</td><td>0.03251455641091279</td></tr><tr><td>100</td><td>0.001057196378598433</td></tr><tr><td>200</td><td>1.1176641829210926 × 10⁻⁶</td></tr></tbody></table></div>
+</section>
+<section><div class="eyebrow">III · Quantum realization</div><h2>A five-qubit dilation</h2>
+<p>Embed the 14-dimensional carrier into 16 dimensions (four qubits), setting the two unused padded basis directions to zero in the contraction. Add one ancillary qubit for a 32-dimensional unitary.</p>
+<div class="panel equation">S = T ⊕ 0₂
+D = √(I₁₆ − S²)
+SD = DS
+U = [ S   D ]
+    [ D  −S ]
+U†U = I₃₂
+(⟨0| ⊗ I)U(|0⟩ ⊗ |ψ⟩) = S|ψ⟩
+pₙ = ‖Sⁿψ‖² → ‖Π₀ψ‖²</div>
+<p class="small">This is a classical state-vector simulation of postselected quantum evolution. It does not report execution on physical quantum hardware or a physical power-grid quantum device.</p>
+</section>
+<section><div class="eyebrow">IV · Python verification</div><h2>Measured computational evidence</h2>
+<div class="grid"><div class="metric"><div class="label">Assembly gap</div><strong>0</strong><small>matrix units</small></div><div class="metric"><div class="label">Phase gap</div><strong>5.55 × 10⁻¹⁶</strong><small>radians</small></div><div class="metric"><div class="label">Flow gap</div><strong>5.26 × 10⁻¹³</strong><small>MW</small></div><div class="metric"><div class="label">Unitarity residual</div><strong>5.47 × 10⁻¹⁵</strong><small>operator norm</small></div></div>
+<div class="panel"><table><tbody><tr><td>Conservation / solver residual</td><td>1.33226762955 × 10⁻¹³ MW</td></tr><tr><td>Conjugate-gradient iterations</td><td>14</td></tr><tr><td>Quantum/classical trajectory difference</td><td>7.63278329430 × 10⁻¹⁶</td></tr><tr><td>200-step success probability</td><td>0.19082032282391242</td></tr><tr><td>Limit kernel occupancy</td><td>0.19082032282367734</td></tr><tr><td>ECDSA P-256 signed-message verification</td><td>PASS</td></tr><tr><td>Tampered-message rejection</td><td>PASS</td></tr></tbody></table>
+<p class="micro">Locally executed SHA-256 of canonical numeric JSON</p><p class="code">72d428deab9071062b58f8319cf38999bd2ec74449dc92698b1957946d1133dd</p>
+<p class="small">The example validator generates an ephemeral signature key each run, verifies the message and rejects a mutated message; it does not export a persistent independently timestamped signature envelope. The digest may vary with runtime serialization or numerical library versions. This is not an RFC3161/E4 forecast receipt.</p></div>
+</section>
+<section><div class="eyebrow">V · KKP-R continuity</div><h2>Separate carriers, common spectral theorem</h2>
+<div class="panel equation">𝒜 ∈ {B_GRID, K_E₄₇²},   𝒜 ⪰ 0
+Π𝒜 = proj ker(𝒜)
+Γ𝒜 = I − [2/(γ𝒜 + Λ𝒜)]𝒜
+limₙ→∞ Γ𝒜ⁿ = Π𝒜
+‖Γ𝒜ⁿ − Π𝒜‖₂ = [(Λ𝒜 − γ𝒜)/(Λ𝒜 + γ𝒜)]ⁿ
+U𝒜†U𝒜 = I
+∎</div>
+<div class="stage"><b>Σ</b><span>Aggregate topology, weights and injection vector</span></div><div class="stage"><b>Γ</b><span>Assemble and normalize the Laplacian operator</span></div><div class="stage"><b>Λ</b><span>Contract onto the zero-eigenvalue protected subspace</span></div><div class="stage"><b>Ψ</b><span>Compute direct, iterative and quantum-dilated evolutions</span></div><div class="stage"><b>Ωₑ</b><span>Evaluate residuals, matrix rank, conservation and unitarity</span></div><div class="stage"><b>α</b><span>Archive reproducible evidence; reinitialize independently</span></div>
+<p class="small">GRID uses a 14-dimensional carrier with a one-dimensional kernel. E₄₇ uses a 125-dimensional carrier with a 47-dimensional protected kernel. The Python program here directly simulates the GRID carrier only. The shared projector theorem is analytic, not evidence of an experimentally observed E₄₇ advantage.</p>
+</section>
+<section><div class="eyebrow">VI · Reproduce</div><h2>Inspect the complete source</h2>
+<p>From a clone of the Identity repository with Python 3, NumPy, SciPy and cryptography installed, execute:</p>
+<div class="panel equation">python -m pip install numpy scipy cryptography
+python grid/lab/spectral-continuity/grid_quantum_validation.py</div>
+<p>All assertions must pass. The code prints the full numeric output and its JSON SHA-256 hash.</p>
+<div class="links"><a href="grid_quantum_validation.py" download>Download executable source</a><a href="https://github.com/nicholaskouns-create/Identity/tree/main/grid/lab/spectral-continuity/">Inspect repository folder</a><a href="../#proof">Return to GRID Proof</a></div>
+</section><footer>KKP-R · GRID Laboratory · Mathematical City. Published as an additive research page; original twin, forecast, monitors, and receipt implementation remain independent.</footer>
+</main></body></html>
