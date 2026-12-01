@@ -130,8 +130,8 @@
     <div class="palette-foot mono"><span>↑↓ choose · ↵ open · Esc close</span><span>Places: © OpenStreetMap Nominatim</span></div>
   </div>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<details id="signed-evidence" style="position:fixed;right:12px;bottom:12px;z-index:1000;max-width:min(340px,90vw);padding:10px;background:#101b20;color:#cce8e4;border:1px solid #45605f;border-radius:8px"><summary>Verify signed evidence</summary><p>Import a KKP signed JSON receipt.</p><input type="file" accept=".json,application/json" aria-label="Import signed receipt"><p data-status role="status" style="overflow-wrap:anywhere">Integrity check only.</p></details><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><div class="noscript">Grid is a live instrument and needs JavaScript. The data sources it reads are listed in <a href="README.md">README.md</a>.</div></noscript>
 <script type="module" src="app.js?v=20261129-datacenters2"></script>
-</body>
+<script src="receipt-signer.js"></script><script>window.KKPReceipt?.mount(document.getElementById("signed-evidence"),"grid-verifier");</script></body>
 </html>
