@@ -22,6 +22,14 @@ It does not replace the map, the outage feed or the certified spectral monitor. 
 
 Tests: `node --test grid/lab/core.test.mjs` from the Identity repository root.
 
+## GRID × E₄₇ spectral continuity · independently runnable proof
+
+[Read the proof and quantum dilation companion](https://nicholaskouns-create.github.io/Identity/grid/lab/spectral-continuity/) · [Python validator source](spectral-continuity/grid_quantum_validation.py).
+
+The Python reconstruction computes the IEEE 14-bus weighted Laplacian from 20 branches by independent incidence and stamp assemblies, verifies the unique reduced DC solution with Gauss/direct and conjugate-gradient solvers, checks conservation, measures λ₂ and λₘₐₓ, and validates the exact optimal contraction ‖(I − ε⋆B)ⁿ − Π₀‖₂ = ρ⋆ⁿ. The 14-dimensional carrier embeds into four qubits, with one ancillary qubit providing a 32×32 unitary dilation; NumPy/SciPy numerically verify unitarity and postselected evolution. The executed sample uses a deterministic seeded state and an ephemeral ECDSA P-256 signature/tamper check. This is a classical simulation, not a hardware quantum experiment, RFC3161 timestamp, or independently witnessed E4 forecast. GRID and E₄₇ instantiate the same spectral theorem on different carriers; the script executes GRID only.
+
+Run from repository root: `python -m pip install numpy scipy cryptography && python grid/lab/spectral-continuity/grid_quantum_validation.py`.
+
 ## Detached signed receipt export (KKP-GRID-LAB-RECEIPT-1)
 
 The Proof view now has a **Download signed receipt + RO-Crate** button. It signs the exact downloaded UTF-8 receipt payload with browser WebCrypto ECDSA P-256, verifies the result immediately, and downloads the receipt JSON, a detached signature envelope (public JWK, IEEE-P1363 signature, SHA-256), and RO-Crate 1.1 JSON-LD metadata. The private key is ephemeral and is not exported. This provides independent content-integrity checking relative to the embedded public key, not authenticated identity or post-quantum security. Browser multi-download permissions may need to be enabled. HTTPS is required for WebCrypto.
