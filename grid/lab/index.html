@@ -1136,6 +1136,7 @@ function renderProof() {
         <button class="btn" id="download" type="button">Download receipt</button>
         <button class="btn" id="signed-download" type="button">Download signed receipt + RO-Crate</button>
       </div>
+      <p class="note"><a href="spectral-continuity/">GRID × E₄₇ spectral continuity · Python-validated proof and five-qubit quantum dilation</a> · <a href="spectral-continuity/grid_quantum_validation.py" download>Download Python validator</a>. Separate benchmark reconstruction; no physical quantum hardware or prospective E4 timestamp claimed.</p>
       <p class="note">Related mathematical instrument: <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/">AES × KKP-R exact spectrum</a>. The detached signature is ECDSA P-256 (not post-quantum); the included public key verifies integrity, not independently authenticated signer identity.</p>
       <p class="hash" id="hash-out">${state.receipt ? esc(state.receipt) : "No hash yet."}</p>
     </div>`;
