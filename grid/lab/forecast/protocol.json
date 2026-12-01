@@ -1,0 +1,14 @@
+{
+  "schema": "GRID-E4-protocol-v1",
+  "status": "proposed; no eligible commitments yet",
+  "source": "https://www.caiso.com/outlook/current/demand.csv",
+  "model": "temporal-linear-v1 (non-spectral candidate): fit affine trend by least squares to last 12 consecutive 5-minute actual demand samples; extrapolate to target; no tuning",
+  "baseline": "last available actual MW",
+  "target": "one distinct UTC 5-minute observation interval, starting at first UTC hour at least 30 minutes after commitment; target actual at interval end",
+  "tolerance": "absolute error <= 250 MW",
+  "eligibility": "freeze raw source snapshot, UTC timestamps and model version before target start; require verified RFC3161 token over SHA256 of canonical commitment, or independently verifiable public witness; Git author time insufficient; no future samples; reject ambiguous local DST times, stale inputs >15 minutes, duplicate targets; score after interval closes only; retain missing attempts",
+  "scoring": "paired MAE, RMSE, sign(pred-last) vs sign(actual-last), tolerance hit rate; zero sign explicit; report paired baseline differences and counts; daily block bootstrap when sufficient days; dependence and missingness disclosed",
+  "target_count": 2000,
+  "existing_ui": "Open-Meteo weather-driven illustrative model; not CAISO demand predictor; no E47 advantage claimed",
+  "attempts": "append-only distinct records, no UI edits"
+}
