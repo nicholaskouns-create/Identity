@@ -44,7 +44,7 @@ theorem annihilated_on_spectrum :
 
 /-- The two kernel eigenvalues are exactly those where the numerator equals the denominator. -/
 theorem kernel_exactly :
-    spectrum.filter (fun x => numerator x = denominator) = kernel := by
+    spectrum.filter (fun x => decide (numerator x = denominator)) = kernel := by
   decide
 
 end ProjectorPolynomialLift

@@ -4,15 +4,15 @@ Machine-checked Lean and Coq certificates for the E47 kernel.
 
 ## Recovery methods (2026-12-02)
 
-Three Mathlib-free Lean certificates completing the dual recovery paths:
+Three Mathlib-free Lean source certificates for the recovery paths (compiler status must be checked in Actions):
 
 | File | Statement |
 |------|-----------|
-| [`HeronNewtonResidual.lean`](HeronNewtonResidual.lean) | Residual bound \(a_n/(1-a_n)\) with \(a_n=(15/16)^{2^n}\); residual < 10^{-13} at n=9 |
-| [`ReciprocalProduct.lean`](ReciprocalProduct.lean) | \(T_\infty T_5 = I\) and power formula \(T(a)^n = P + a^n Q\) over the rational idempotent algebra |
+| [`HeronNewtonResidual.lean`](HeronNewtonResidual.lean) | Cross-multiplied integer certificate for the residual < 10^{-13} at n=9 |
+| [`ReciprocalProduct.lean`](ReciprocalProduct.lean) | \(T_\infty T_5 = I\) and power formula \(T(a)^n = P + a^n Q\) in the complementary pair model |
 | [`ProjectorPolynomialLift.lean`](ProjectorPolynomialLift.lean) | Lagrange indicator yields idempotence and annihilation as outputs on the Casimir spectrum |
 
-Status of each: verified lemma (machine-checked), pending human approval; not promoted to theorem (NOESIS).
+Updated source status: reciprocal pair model and cross-multiplied Newton residual; compilation of this revision is not asserted until CI returns.
 
 ## Existing certificates
 
@@ -39,3 +39,6 @@ The scalar polynomial \(q(x)=\prod_i(1-x/\lambda_i)\), with \(\lambda=186624, 32
 - [Instruments](https://nicholaskouns-create.github.io/instruments/)
 - [E47 Identity page](https://nicholaskouns-create.github.io/e47-identity/)
 - [E47-Kartekeya hub](https://github.com/nicholaskouns-create/E47-Kartekeya)
+
+## Unified operator recovery
+[First-principles proof and executed data](https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/research/reciprocal-contraction/unified) · [Pages proof plate](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/reciprocal-contraction/unified/).
