@@ -3,3 +3,4 @@
 {"id":"history-3","utc":null,"status":"blocked","reason":"Repository inspected; CAISO DNS failed; timestamp not verified; scorecard not located.","eligible_added":0,"e4_receipts_added":0}
 {"id":"history-4","utc":"2026-12-01T22:49:00Z","timestamp_precision":"minute","status":"blocked","reason":"Repository access not established; no commitment or observation.","eligible_added":0,"e4_receipts_added":0}
 {"id":"20261202T001010Z","utc":"2026-12-02T00:10:10Z","status":"blocked","reason":"CAISO and DigiCert DNS resolution failed in execution environment; GitHub connector recovered; protocol found; no commitment or observation.","eligible_added":0,"e4_receipts_added":0}
+{"id":"20261202T005739Z","utc":"2026-12-02T00:57:39Z","status":"blocked","reason":"CAISO curl exit 6 DNS resolution failure; DigiCert hostname lookup returned no address; no commitment or observation.","eligible_added":0,"e4_receipts_added":0}
