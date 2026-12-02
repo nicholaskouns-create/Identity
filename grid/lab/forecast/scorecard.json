@@ -1,0 +1,20 @@
+{
+  "schema": "GRID-E4-scorecard-v1",
+  "as_of_utc": "2026-12-02T00:10:10Z",
+  "recoverable_runs": 5,
+  "blocked": 5,
+  "verified_scored_cases": 0,
+  "pending": 0,
+  "verified_e4_receipts": 0,
+  "target": 2000,
+  "metrics": {
+    "mae": null,
+    "rmse": null,
+    "directional_accuracy": null,
+    "tolerance_hit_rate": null,
+    "baseline": null
+  },
+  "coverage": "Five conversation-reported attempts; historical timestamps unknown for first three; additional inaccessible history not excluded. No forecast artifacts found in forecast directory before ledger creation.",
+  "ledger": "runs.jsonl",
+  "protocol": "protocol.json"
+}
