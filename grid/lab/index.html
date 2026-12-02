@@ -185,6 +185,46 @@ footer.colophon { margin-top: 22px; color: var(--muted); font-size: 13px; }
     <li>Observe</li><li>Reconstruct</li><li>Anticipate</li><li>Simulate</li><li>Verify</li><li>Discover</li>
   </ol>
 </header>
+<section id="grid-e4-clock" aria-label="Prospective campaign clock" style="padding:12px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)">
+  <span class="kicker">E4 · prospective campaign</span>
+  <div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin:6px 0">
+    <span>UTC <strong id="e4-now">—</strong></span>
+    <span>Nominal runner slot <strong id="e4-slot">—</strong></span>
+    <span>Nominal target <strong id="e4-target">—</strong></span>
+    <span>Scored <strong id="e4-count">—</strong></span>
+    <span>Verified receipts <strong id="e4-receipts">—</strong></span>
+  </div>
+  <div id="e4-status" role="status">Loading persisted scorecard…</div>
+  <div>Device clock and nominal schedule only; actual commitments require independent timestamp verification.</div>
+  <a href="forecast/scorecard.json">Scorecard</a> · <a href="forecast/runs.jsonl">Run ledger</a> · <a href="https://github.com/nicholaskouns-create/Identity/actions/workflows/grid-e4-campaign.yml">Hosted execution</a>
+</section>
+<script>
+(() => {
+  const el=id=>document.getElementById(id);
+  const fmt=d=>d.toISOString().replace('T',' ').slice(0,19)+' UTC';
+  function tick(){
+    const n=new Date(), slot=new Date(n);
+    slot.setUTCMinutes(17,0,0);
+    if(slot<=n)slot.setUTCHours(slot.getUTCHours()+1);
+    const target=new Date(slot);target.setUTCMinutes(0,0,0);target.setUTCHours(target.getUTCHours()+1);
+    const seconds=Math.ceil((slot-n)/1000);
+    el('e4-now').textContent=fmt(n);
+    el('e4-slot').textContent=fmt(slot)+' · '+Math.floor(seconds/60)+'m '+seconds%60+'s';
+    el('e4-target').textContent=fmt(target)+' (not a commitment)';
+  }
+  async function refresh(){
+    try{
+      const response=await fetch('forecast/scorecard.json?refresh='+Date.now(),{cache:'no-store'});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const s=await response.json();
+      el('e4-count').textContent=(s.verified_scored_cases??'unknown')+' / '+(s.target??2000);
+      el('e4-receipts').textContent=s.verified_e4_receipts??'unknown';
+      el('e4-status').textContent='Persisted as of '+(s.as_of_utc??'unknown')+' · runs '+(s.recoverable_runs??'unknown')+' · blocked '+(s.blocked??'unknown')+' · pending '+(s.pending??'unknown');
+    }catch(e){el('e4-status').textContent='Scorecard unavailable; displayed counts may be stale. '+e.message;}
+  }
+  tick();refresh();setInterval(tick,1000);setInterval(refresh,60000);
+})();
+</script>
 <div class="shell">
   <nav class="modes" id="modes" aria-label="Laboratory sections"></nav>
   <main id="main" tabindex="-1">
