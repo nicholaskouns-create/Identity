@@ -32,6 +32,7 @@ def demand(day):
 def cmd(*args): return subprocess.check_output(args,stderr=subprocess.STDOUT)
 def verify(d):
     cmd('openssl','ts','-verify','-data',str(d/'commitment.json'),'-in',str(d/'timestamp.tsr'),'-CAfile','/etc/ssl/certs/ca-certificates.crt')
+    cmd('openssl','ts','-verify','-queryfile',str(d/'request.tsq'),'-in',str(d/'timestamp.tsr'),'-CAfile','/etc/ssl/certs/ca-certificates.crt')
     out=cmd('openssl','ts','-reply','-in',str(d/'timestamp.tsr'),'-text').decode()
     line=next(x for x in out.splitlines() if x.startswith('Time stamp:'))
     return datetime.strptime(line.split(':',1)[1].strip(),'%b %d %H:%M:%S %Y GMT').replace(tzinfo=UTC)
@@ -58,13 +59,25 @@ run['spectral_trial']=spectral_trial()
 ledger=P/'runs.jsonl'
 history=[json.loads(x) for x in ledger.read_text().splitlines() if x.strip()]
 try:
+    # Reconcile existing tokens only; never request a retrospective timestamp.
+    for d in sorted(R.iterdir()):
+        if not d.is_dir() or (d/'verified.json').exists() or not (d/'timestamp.tsr').exists(): continue
+        try:
+            c=json.loads((d/'commitment.json').read_text()); stamp=verify(d)
+            if not parse(c['issued']).replace(microsecond=0)<=stamp<=parse(c['start'])-timedelta(minutes=30): raise ValueError('timestamp outside commitment window')
+            if hashlib.sha256((d/'input.csv').read_bytes()).hexdigest()!=c['input_sha256']: raise ValueError('input hash mismatch')
+            samples=[(parse(k),v) for k,v in c['samples']]
+            if len(samples)!=12 or any(b[0]-a[0]!=timedelta(minutes=5) for a,b in zip(samples,samples[1:])) or samples[-1][0]>stamp or stamp-samples[-1][0]>timedelta(minutes=15): raise ValueError('invalid input chronology')
+            save(d/'verified.json',{'timestamp':iso(stamp),'reconciled':True})
+            run['e4_receipts_added']+=1
+        except Exception as e: run.setdefault('reconciliation_errors',[]).append({'target':d.name,'reason':str(e)})
     for d in sorted(R.iterdir()):
         if not d.is_dir() or not (d/'verified.json').exists() or (d/'score.json').exists():continue
         c=json.loads((d/'commitment.json').read_text()); end=parse(c['end'])
         if now()<end:continue
         try:
             stamp=verify(d)
-            if not parse(c['issued'])<=stamp<=parse(c['start'])-timedelta(minutes=30):raise ValueError('timestamp outside commitment window')
+            if not parse(c['issued']).replace(microsecond=0)<=stamp<=parse(c['start'])-timedelta(minutes=30):raise ValueError('timestamp outside commitment window')
             url,raw,rows=demand(end.astimezone(ZoneInfo('America/Los_Angeles')).date())
             if end not in rows:
                 if now()>end+timedelta(hours=48):save(d/'missing.json',{'reason':'actual unavailable after 48h'})
@@ -95,7 +108,7 @@ try:
             with urllib.request.urlopen(req,timeout=30) as f:(d/'timestamp.tsr').write_bytes(f.read())
         except Exception as e: raise RuntimeError(f'RFC3161 {req.full_url}: {e}') from e
         stamp=verify(d)
-        if not parse(c['issued'])<=stamp<=start-timedelta(minutes=30) or now()>=start:raise ValueError('late or invalid timestamp')
+        if not parse(c['issued']).replace(microsecond=0)<=stamp<=start-timedelta(minutes=30) or now()>=start:raise ValueError('late or invalid timestamp')
         save(d/'verified.json',{'timestamp':iso(stamp)})
         run['e4_receipts_added']=1;run['status']='pending'
     else:run['status']='target_or_capacity_reached'
