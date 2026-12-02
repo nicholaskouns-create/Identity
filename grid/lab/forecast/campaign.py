@@ -38,7 +38,21 @@ def metrics(rows,key):
     e=[x[key]-x['actual'] for x in rows]
     sign=lambda x:(x>0)-(x<0)
     return dict(mae=mean(map(abs,e)),rmse=math.sqrt(mean(x*x for x in e)),directional_accuracy=mean(sign(x[key]-x['baseline'])==sign(x['actual']-x['baseline']) for x in rows),tolerance_hit_rate=mean(abs(x)<=250 for x in e))
+def spectral_trial():
+    # Exact Casimir-sector representation, multiplicity-weighted unit input.
+    sectors=[(0,1),(2,9),(6,25),(12,28),(20,27),(30,22),(42,13)]
+    a=[((c-6)*(c-30))**2 for c,m in sectors]
+    x=[math.sqrt(m/125) for c,m in sectors]
+    eps=2/(min(v for v in a if v)+max(a))
+    trace=[]
+    for n in range(1,1001):
+        x=[v*(1-eps*k) for v,k in zip(x,a)]
+        if n in (1,10,100,220,500,1000):
+            trace.append({'iteration':n,'complement_norm':math.hypot(*(v for v,k in zip(x,a) if k)),'kernel_norm':math.hypot(*(v for v,k in zip(x,a) if not k))})
+    return {'model':'E47-Casimir-sector-contraction-v1','iterations':1000,'epsilon':eps,'rho':15/17,'trace':trace,'scope':'synthetic sector-space numerical trial, not a demand forecast'}
+
 run={'id':'actions-'+os.environ.get('GITHUB_RUN_ID',iso(now()))+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','1'),'utc':iso(now()),'status':'blocked','eligible_added':0,'e4_receipts_added':0}
+run['spectral_trial']=spectral_trial()
 ledger=P/'runs.jsonl'
 history=[json.loads(x) for x in ledger.read_text().splitlines() if x.strip()]
 try:
@@ -88,4 +102,4 @@ finally:
         history.append(run)
     scores={x['target']:x for p in R.glob('*/score.json') for x in [json.loads(p.read_text())]}
     rows=list(scores.values())
-    save(P/'scorecard.json',dict(schema='GRID-E4-scorecard-v1',as_of_utc=iso(now()),recoverable_runs=len(history),blocked=sum(x['status']=='blocked' for x in history),verified_scored_cases=len(rows),pending=sum(not (p.parent/'score.json').exists() and not (p.parent/'missing.json').exists() for p in R.glob('*/verified.json')),verified_e4_receipts=len(list(R.glob('*/verified.json'))),missing=len(list(R.glob('*/missing.json'))),target=2000,metrics={'candidate':metrics(rows,'candidate'),'baseline':metrics(rows,'baseline'),'paired_mae_difference':mean(abs(x['candidate']-x['actual'])-abs(x['baseline']-x['actual']) for x in rows) if rows else None},coverage='Historical timestamps partly unknown; inaccessible history not excluded. Serial dependence; uncertainty not yet estimated.',ledger='runs.jsonl',protocol='protocol.json'))
+    save(P/'scorecard.json',dict(schema='GRID-E4-scorecard-v1',as_of_utc=iso(now()),recoverable_runs=len(history),blocked=sum(x['status']=='blocked' for x in history),verified_scored_cases=len(rows),pending=sum(not (p.parent/'score.json').exists() and not (p.parent/'missing.json').exists() for p in R.glob('*/verified.json')),verified_e4_receipts=len(list(R.glob('*/verified.json'))),missing=len(list(R.glob('*/missing.json'))),target=2000,intermediate_target=1000,intermediate_reached=len(rows)>=1000,spectral_iterations_per_run=1000,metrics={'candidate':metrics(rows,'candidate'),'baseline':metrics(rows,'baseline'),'paired_mae_difference':mean(abs(x['candidate']-x['actual'])-abs(x['baseline']-x['actual']) for x in rows) if rows else None},coverage='Historical timestamps partly unknown; inaccessible history not excluded. Serial dependence; uncertainty not yet estimated.',ledger='runs.jsonl',protocol='protocol.json'))
