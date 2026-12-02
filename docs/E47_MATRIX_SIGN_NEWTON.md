@@ -57,3 +57,15 @@ Nine Newton updates vs. 240 Richardson updates is an iteration count, not a spee
 ## Related Lean source
 
 Candidate finite/scalar companions: [HeronNewtonResidual.lean](https://github.com/nicholaskouns-create/Identity/blob/c6677f7/formal/e47/HeronNewtonResidual.lean) · [ReciprocalProduct.lean](https://github.com/nicholaskouns-create/Identity/blob/c6677f7/formal/e47/ReciprocalProduct.lean) · [ProjectorPolynomialLift.lean](https://github.com/nicholaskouns-create/Identity/blob/c6677f7/formal/e47/ProjectorPolynomialLift.lean). Source presence is not a compiler receipt. This addendum certifies the stated spectral comparison by mathematical derivation and exact rational Python replay; it does not certify an operator-level Lean lift or a Coq mirror.
+
+### Standalone Lean 4.19.0 replay (2026-12-02)
+
+Each file from source commit `c6677f7` was run individually with `lean <file>.lean` under Lean 4.19.0 (`6caaee842e94`), without Mathlib. The process exit status is decisive; `#print axioms` output printed after compiler errors is not a successful verification receipt.
+
+| Source | Exit | Verified scope or first blockers |
+|---|---:|---|
+| `ProjectorPolynomialLift.lean` | 0 | All four named finite-spectrum statements compiled; each reported no axioms. This does not lift them to an arbitrary operator. |
+| `HeronNewtonResidual.lean` | 1 | Missing standalone rational notation/instances and tactics including `norm_num`; the residual declaration was not verified by this replay. |
+| `ReciprocalProduct.lean` | 1 | Ring structure and tactics unavailable as written, and `limits_agree` uses an undefined `n`; no successful Lean proof of the reciprocal product or convergence was obtained from this file. |
+
+The exact-rational Python replay and analytic derivation above are separate evidence. No Coq mirror or operator-level Lean lift is claimed here.
