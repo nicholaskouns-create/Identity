@@ -1,20 +1,22 @@
 {
-  "schema": "GRID-E4-scorecard-v1",
-  "as_of_utc": "2026-12-02T00:57:39Z",
-  "recoverable_runs": 6,
-  "blocked": 6,
-  "verified_scored_cases": 0,
-  "pending": 0,
-  "verified_e4_receipts": 0,
-  "target": 2000,
-  "metrics": {
-    "mae": null,
-    "rmse": null,
-    "directional_accuracy": null,
-    "tolerance_hit_rate": null,
-    "baseline": null
-  },
-  "coverage": "Six recoverable attempts; first three timestamps unknown; additional inaccessible history not excluded. No eligible commitments recorded.",
+  "as_of_utc": "2026-12-02T06:09:59.666091+00:00",
+  "blocked": 7,
+  "coverage": "Historical timestamps partly unknown; inaccessible history not excluded. Serial dependence; uncertainty not yet estimated.",
+  "intermediate_reached": false,
+  "intermediate_target": 1000,
   "ledger": "runs.jsonl",
-  "protocol": "protocol.json"
+  "metrics": {
+    "baseline": null,
+    "candidate": null,
+    "paired_mae_difference": null
+  },
+  "missing": 0,
+  "pending": 0,
+  "protocol": "protocol.json",
+  "recoverable_runs": 7,
+  "schema": "GRID-E4-scorecard-v1",
+  "spectral_iterations_per_run": 1000,
+  "target": 2000,
+  "verified_e4_receipts": 0,
+  "verified_scored_cases": 0
 }
