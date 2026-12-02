@@ -1,0 +1,29 @@
+name: GRID E4 prospective campaign
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: grid-e4-campaign
+  cancel-in-progress: false
+jobs:
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run prospective campaign
+        run: python3 grid/lab/forecast/campaign.py
+      - name: Persist receipts and ledger
+        if: always()
+        run: |
+          git config user.name 'grid-campaign[bot]'
+          git config user.email 'grid-campaign@users.noreply.github.com'
+          git add grid/lab/forecast
+          if ! git diff --cached --quiet; then
+            git commit -m "GRID E4 campaign run ${GITHUB_RUN_ID}"
+            git pull --rebase
+            git push
+          fi
