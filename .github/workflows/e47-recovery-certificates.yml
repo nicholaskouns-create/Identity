@@ -1,0 +1,34 @@
+name: E47 reciprocal Newton recovery certificates
+on:
+  push:
+    paths:
+      - 'formal/e47/ReciprocalProduct.lean'
+      - 'formal/e47/HeronNewtonResidual.lean'
+      - 'formal/e47/ProjectorPolynomialLift.lean'
+      - '.github/workflows/e47-recovery-certificates.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.35
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile recovery certificates and print axiom reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in ReciprocalProduct HeronNewtonResidual ProjectorPolynomialLift; do
+            lean "formal/e47/$file.lean" 2>&1 | tee "$file.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-lean-logs
+          path: '*.log'
