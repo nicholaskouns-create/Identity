@@ -130,6 +130,8 @@ xₙ₊₁−√s=(xₙ−√s)²/(2xₙ); limₙ→∞xₙ=√s.
 α Reinitialization ← Ωₑ Certainty ← Ψ Nonlinear evolution
 ```
 
+**Separate matrix-sign Newton addendum.** [The convergence certificate](E47_MATRIX_SIGN_NEWTON.md) derives the 9-step threshold and checks it in exact-rational Python. This is distinct from the scalar Heron theorem above. The companion Lean sources and their verification status are separate.
+
 ## IX. Variational, entropy and conditional physics results
 
 Landauer dimension reduction: ΔS=log₂(125/47); corresponding reversible bookkeeping is distinct from a physical erasure implementation.
