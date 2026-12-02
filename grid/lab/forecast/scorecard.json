@@ -1,8 +1,8 @@
 {
   "schema": "GRID-E4-scorecard-v1",
-  "as_of_utc": "2026-12-02T00:10:10Z",
-  "recoverable_runs": 5,
-  "blocked": 5,
+  "as_of_utc": "2026-12-02T00:57:39Z",
+  "recoverable_runs": 6,
+  "blocked": 6,
   "verified_scored_cases": 0,
   "pending": 0,
   "verified_e4_receipts": 0,
@@ -14,7 +14,7 @@
     "tolerance_hit_rate": null,
     "baseline": null
   },
-  "coverage": "Five conversation-reported attempts; historical timestamps unknown for first three; additional inaccessible history not excluded. No forecast artifacts found in forecast directory before ledger creation.",
+  "coverage": "Six recoverable attempts; first three timestamps unknown; additional inaccessible history not excluded. No eligible commitments recorded.",
   "ledger": "runs.jsonl",
   "protocol": "protocol.json"
 }
