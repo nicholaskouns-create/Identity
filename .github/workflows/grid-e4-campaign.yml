@@ -1,5 +1,10 @@
 name: GRID E4 prospective campaign
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/grid-e4-campaign.yml'
+      - 'grid/lab/forecast/campaign.py'
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
@@ -14,6 +19,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Run prospective campaign
         run: python3 grid/lab/forecast/campaign.py
       - name: Persist receipts and ledger
