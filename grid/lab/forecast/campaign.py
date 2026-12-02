@@ -11,7 +11,9 @@ iso=lambda t:t.isoformat()
 parse=datetime.fromisoformat
 def save(p,x): p.write_text(json.dumps(x,sort_keys=True,indent=2)+'\n')
 def fetch(url):
-    with urllib.request.urlopen(url,timeout=30) as f: return f.read()
+    try:
+        with urllib.request.urlopen(url,timeout=30) as f: return f.read()
+    except Exception as e: raise RuntimeError(f'fetch {url}: {e}') from e
 def demand(day):
     local=now().astimezone(ZoneInfo('America/Los_Angeles')).date()
     url='https://www.caiso.com/outlook/'+('current' if day==local else 'history/'+day.strftime('%Y%m%d'))+'/demand.csv'
@@ -62,7 +64,7 @@ try:
         if now()<end:continue
         try:
             stamp=verify(d)
-            if not parse(c['issued'])<=stamp<parse(c['start']):raise ValueError('timestamp outside commitment window')
+            if not parse(c['issued'])<=stamp<=parse(c['start'])-timedelta(minutes=30):raise ValueError('timestamp outside commitment window')
             url,raw,rows=demand(end.astimezone(ZoneInfo('America/Los_Angeles')).date())
             if end not in rows:
                 if now()>end+timedelta(hours=48):save(d/'missing.json',{'reason':'actual unavailable after 48h'})
@@ -88,10 +90,12 @@ try:
         c=dict(model='temporal-linear-v1',issued=iso(now()),start=iso(start),end=iso(end),source=url,input_sha256=hashlib.sha256(raw).hexdigest(),samples=[[iso(k),v] for k,v in samples],candidate=mean(ys)+slope*(5.5+(end-samples[-1][0]).total_seconds()/300),baseline=ys[-1])
         save(d/'commitment.json',c)
         cmd('openssl','ts','-query','-data',str(d/'commitment.json'),'-sha256','-cert','-out',str(d/'request.tsq'))
-        req=urllib.request.Request('https://timestamp.digicert.com',data=(d/'request.tsq').read_bytes(),headers={'Content-Type':'application/timestamp-query'})
-        with urllib.request.urlopen(req,timeout=30) as f:(d/'timestamp.tsr').write_bytes(f.read())
+        req=urllib.request.Request('http://timestamp.digicert.com',data=(d/'request.tsq').read_bytes(),headers={'Content-Type':'application/timestamp-query'})
+        try:
+            with urllib.request.urlopen(req,timeout=30) as f:(d/'timestamp.tsr').write_bytes(f.read())
+        except Exception as e: raise RuntimeError(f'RFC3161 {req.full_url}: {e}') from e
         stamp=verify(d)
-        if not parse(c['issued'])<=stamp<start or now()>=start:raise ValueError('late or invalid timestamp')
+        if not parse(c['issued'])<=stamp<=start-timedelta(minutes=30) or now()>=start:raise ValueError('late or invalid timestamp')
         save(d/'verified.json',{'timestamp':iso(stamp)})
         run['e4_receipts_added']=1;run['status']='pending'
     else:run['status']='target_or_capacity_reached'
