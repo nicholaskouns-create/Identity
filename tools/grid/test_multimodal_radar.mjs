@@ -66,3 +66,13 @@ test('All ten advanced Earth feeds are lazy and independently registered',async(
  assert.ok(source('grid/live/sensors.js').includes("import('./earth-feeds.js')"));
  assert.ok(earth.EARTH_FEEDS.every(f=>f.kind&&f.color));
 });
+
+test('Ground cameras are deferred and use publisher public station metadata',async()=>{
+ const c=await import('../../grid/live/ground-cameras.js');
+ assert.equal(c.PORTALS.length,23);assert.equal(c.GEO_CAMERAS.length,11);
+ assert.equal(new Set(c.PORTALS.map(p=>p.id)).size,23);
+ assert.ok(c.PORTALS.every(p=>p.url.startsWith('https://')));
+ const d=c.parseFinland({features:[{geometry:{coordinates:[23,60,0]},properties:{id:'C01503',collectionStatus:'GATHERING',presets:[{id:'C0150301',inCollection:true},{id:'C0150302',inCollection:false}]}}]});
+ assert.equal(d.length,1);assert.equal(d[0].presets.length,1);assert.equal(d[0].presets[0].url,'https://weathercam.digitraffic.fi/C0150301.jpg');
+ assert.ok(source('grid/live/sensors.js').includes("import('./ground-cameras.js')"));
+});
