@@ -25,9 +25,9 @@ jobs:
           mkdir -p grid/data/cameras
           curl --compressed --fail --retry 2 --max-time 45 -H 'Digitraffic-User: GridRadar' https://tie.digitraffic.fi/api/weathercam/v1/stations -o grid/data/cameras/finland.json
           node --input-type=module -e 'import fs from "node:fs"; import {parseFinland,PORTALS,GEO_CAMERAS} from "./grid/live/ground-cameras.js"; const d=parseFinland(JSON.parse(fs.readFileSync("grid/data/cameras/finland.json"))); if(!d.length)throw Error("No public stations parsed"); console.log(JSON.stringify({portals:PORTALS.length,stations:d.length,presets:d.reduce((n,s)=>n+s.presets.length,0),geonet:GEO_CAMERAS.length}));'
-      - name: Test three publisher-documented image endpoints without archiving imagery
+      - name: Test eleven publisher-documented image endpoints without archiving imagery
         run: |
-          for id in TEMO WINR WIWR; do
+          for id in raoulisland ngauruhoe ruapehunorth ruapehusouth ruapehueast taranaki tongariro tongarirotemaaricrater ngauruhoetongariro tekaha whakatane; do
             curl -L --max-time 20 -s -o /dev/null -w "$id %{http_code} %{content_type} %{size_download} bytes\n" "https://images.geonet.org.nz/volcano/cameras/latest/$id.jpg" || true
           done
       - name: Publish metadata only
