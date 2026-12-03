@@ -4,9 +4,9 @@ const GIBS='https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi';
 const STAC='https://earth-search.aws.element84.com/v1/search';
 const CMR='https://cmr.earthdata.nasa.gov/search/granules.json';
 export const EARTH_FEEDS=[
- {id:'sar',label:'Sentinel-1 SAR',collection:'sentinel-1-grd',days:60,kind:'Scene footprints and source assets',color:'#a6a6ff'},
- {id:'dem',label:'Copernicus DEM 30 m',collection:'cop-dem-glo-30',kind:'Elevation tile footprints and DEM assets',color:'#a0c88d'},
- {id:'landsat',label:'Landsat Collection 2',collection:'landsat-c2-l2',days:90,kind:'Multispectral scene footprints and source assets',color:'#f3cb73'},
+ {id:'sar',label:'Sentinel-1 SAR',collection:'sentinel-1-grd',days:60,kind:'Scene footprints, source assets and RTC browse where available',color:'#a6a6ff'},
+ {id:'dem',label:'Copernicus DEM 30 m',collection:'cop-dem-glo-30',kind:'Elevation tile footprints, DEM assets and terrain browse',color:'#a0c88d'},
+ {id:'landsat',label:'Landsat Collection 2',collection:'landsat-c2-l2',days:90,kind:'Multispectral scene footprints, source assets and browse',color:'#f3cb73'},
  {id:'hrrr',label:'NOAA HRRR',kind:'Selected-location model sample',color:'#81baff'},
  {id:'smap',label:'NASA SMAP',short:'SPL3SMP_E',layer:/SMAP.*(?:Soil_Moisture|SoilMoisture)/i,kind:'Soil moisture browse + granule metadata',color:'#61baa5'},
  {id:'grace',label:'NASA GRACE-FO',short:'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4',global:true,layer:/GRACE.*(?:Water|Mass|Equivalent)/i,kind:'Water storage browse if advertised + granule metadata',color:'#50a0de'},
@@ -64,6 +64,24 @@ export function mountEarthFeeds(map,root){
   for(const base of [RAW,new URL('../data/earth-feeds/',import.meta.url).href]){try{const d=await request(base+f.id+'.json',signal);if(d.status==='ok')return d;throw Error(d.reason||d.status)}catch(e){if(signal.aborted)throw e;if(base!==RAW)throw e}}
  }
  async function browse(f,signal){
+  if(f.collection){
+   const collection={sar:'sentinel-1-rtc',dem:'cop-dem-glo-30',landsat:'landsat-c2-l2'}[f.id];
+   const p=map.getCenter(),q={collections:collection,bbox:queryBounds(map).join(','),limit:12};
+   if(f.days){const end=new Date();q.datetime=new Date(end-f.days*86400000).toISOString()+'/'+end.toISOString()}
+   const d=await request(params('https://planetarycomputer.microsoft.com/api/stac/v1/search',q),signal);
+   const scenes=(d.features||[]).filter(x=>!x.bbox||(p.lng>=x.bbox[0]&&p.lng<=x.bbox[2]&&p.lat>=x.bbox[1]&&p.lat<=x.bbox[3]));
+   scenes.sort((a,b)=>(a.properties?.['eo:cloud_cover']??100)-(b.properties?.['eo:cloud_cover']??100));
+   const item=scenes[0];if(!item||signal.aborted)return null;
+   const qp=new URLSearchParams({collection,item:item.id,format:'png'});
+   if(f.id==='sar'){qp.append('assets','vv');qp.set('rescale','0,0.5')}
+   if(f.id==='dem'){qp.append('assets','data');qp.set('rescale','0,4000');qp.set('colormap_name','terrain')}
+   if(f.id==='landsat'){if(item.assets?.visual)qp.append('assets','visual');else{for(const a of ['red','green','blue'])qp.append('assets',a);qp.set('rescale','7273,20000')}}
+   const tilejson=await request('https://planetarycomputer.microsoft.com/api/data/v1/item/tilejson.json?'+qp,signal);
+   if(!tilejson.tiles?.length||signal.aborted)return null;
+   const s=source(f.id);map.addSource(s+'-browse',{type:'raster',tiles:tilejson.tiles,tileSize:256,maxzoom:tilejson.maxzoom||14,attribution:'Copernicus / USGS · Microsoft Planetary Computer'});
+   map.addLayer({id:s+'-raster',source:s+'-browse',type:'raster',paint:{'raster-opacity':.75}},map.getLayer('mrms-radar')?'mrms-radar':map.getLayer('states-line')?'states-line':undefined);
+   return {layer:collection,item:item.id,requested_time:item.properties?.datetime||null,note:'Independent browse scene; tile coverage and numerical pixel calibration unverified'};
+  }
   if(!f.layer)return null;
   if(!capPromise)capPromise=request(GIBS+'?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities',AbortSignal.timeout(30000),'text').then(text=>{const xml=new DOMParser().parseFromString(text,'text/xml');return [...xml.getElementsByTagName('Layer')].map(l=>{const ch=[...l.children],name=ch.find(x=>x.localName==='Name')?.textContent;const time=ch.find(x=>['Extent','Dimension'].includes(x.localName)&&x.getAttribute('name')==='time')?.getAttribute('default');return {name,time}}).filter(x=>x.name)}).catch(e=>{capPromise=null;throw e});
   const a=(await capPromise).find(x=>f.layer.test(x.name));if(!a||signal.aborted)return null;
