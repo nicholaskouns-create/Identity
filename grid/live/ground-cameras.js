@@ -34,9 +34,9 @@ const endpoint='https://tie.digitraffic.fi/api/weathercam/v1/stations';
 export function parseFinland(d){
  return (d.features||[]).flatMap(f=>{
   const p=f.properties||{},c=f.geometry?.coordinates;
-  if(!Array.isArray(c)||!c.slice(0,2).every(Number.isFinite)||p.collectionStatus==='REMOVED'||p.state==='REMOVED')return [];
-  const presets=(p.presets||[]).filter(x=>x.inCollection===true&&typeof x.imageUrl==='string'&&x.imageUrl.startsWith('https://weathercam.digitraffic.fi/'));
-  return presets.length?[{id:String(p.id||f.id),title:p.names?.en||p.names?.fi||p.name||String(p.id||f.id),coordinates:c.slice(0,2),presets:presets.map(x=>({id:x.id,title:x.presentationName||x.id,url:x.imageUrl}))}]:[];
+  if(!Array.isArray(c)||!c.slice(0,2).every(Number.isFinite)||p.collectionStatus!=='GATHERING'||p.state==='REMOVED')return [];
+  const presets=(p.presets||[]).filter(x=>x.inCollection===true&&typeof x.id==='string'&&/^C\d{7,10}$/.test(x.id));
+  return presets.length?[{id:String(p.id||f.id),title:p.names?.en||p.names?.fi||p.name||String(p.id||f.id),coordinates:c.slice(0,2),presets:presets.map(x=>({id:x.id,title:x.presentationName||x.id,url:'https://weathercam.digitraffic.fi/'+x.id+'.jpg'}))}]:[];
  });
 }
 function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x}
