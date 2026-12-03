@@ -58,3 +58,11 @@ test('Satellite adapters preserve independent sources and telemetry schema',()=>
  assert.equal(sensors.lastRecord([]),null);
  assert.ok(multiSrc.includes('mountSensors(map,root)'));
 });
+
+test('All ten advanced Earth feeds are lazy and independently registered',async()=>{
+ const earth=await import('../../grid/live/earth-feeds.js');
+ assert.deepEqual(earth.EARTH_FEEDS.map(f=>f.id),['sar','dem','landsat','hrrr','smap','grace','gedi','icesat','glm','oisst']);
+ assert.deepEqual(earth.queryBounds({getCenter:()=>({lng:0,lat:0})}),[-.35,-.35,.35,.35]);
+ assert.ok(source('grid/live/sensors.js').includes("import('./earth-feeds.js')"));
+ assert.ok(earth.EARTH_FEEDS.every(f=>f.kind&&f.color));
+});
