@@ -26,10 +26,8 @@ export const PORTALS=[
  ['za-weather','Africa','Weather','Cape Town Table Mountain public view','https://opencam.live/cameras/south-africa/cape-town/table-mountain-5295af','Third-party scenic weather view; publisher rights retained']
 ].map(([id,region,hazard,title,url,note])=>({id,region,hazard,title,url,note}));
 export const GEO_CAMERAS=[
- {id:'TEMO',title:'Taranaki Maunga',region:'New Zealand'},
- {id:'WINR',title:'Whakaari north rim',region:'New Zealand'},
- {id:'WIWR',title:'Whakaari west rim',region:'New Zealand'}
-];
+ ['raoulisland','Rangitāhua / Raoul Island'],['ngauruhoe','Ngauruhoe west'],['ruapehunorth','Ruapehu north'],['ruapehusouth','Ruapehu south'],['ruapehueast','Ruapehu east'],['taranaki','Taranaki Maunga'],['tongariro','Tongariro north'],['tongarirotemaaricrater','Te Maari Crater'],['ngauruhoetongariro','Ngauruhoe / Tongariro east'],['tekaha','Whakaari from Te Kaha'],['whakatane','Whakaari from Whakatāne']
+].map(([id,title])=>({id,title,region:'New Zealand'}));
 const endpoint='https://tie.digitraffic.fi/api/weathercam/v1/stations';
 export function parseFinland(d){
  return (d.features||[]).flatMap(f=>{
@@ -64,7 +62,7 @@ export function mountGroundCameras(map,root){
   for(const p of rows){const row=el('div');row.style.cssText='margin:7px 0;padding:6px 0;border-bottom:1px solid #35536a';const a=link(p.url,p.title+' ↗');a.className='btn';a.style.display='inline-block';row.append(a,el('div',p.region+' · '+p.hazard+' · '+p.note));list.append(row)}
  }
  region.onchange=hazard.onchange=search.oninput=render;render();
- const geo=el('div');for(const c of GEO_CAMERAS){const b=el('button','View '+c.title);b.onclick=()=>showImage(c.title,'https://images.geonet.org.nz/volcano/cameras/latest/'+c.id+'.jpg',300000,'GeoNet / Earth Sciences New Zealand (CC BY 3.0 NZ)','https://www.geonet.org.nz/about/volcano/cameras');geo.append(b)}panel.append(geo);
+ const geo=el('div');for(const c of GEO_CAMERAS){const b=el('button','View '+c.title);b.onclick=()=>showImage(c.title,'https://images.geonet.org.nz/volcano/cameras/latest/'+c.id+'.jpg',600000,'GeoNet / Earth Sciences New Zealand (CC BY 3.0 NZ)','https://www.geonet.org.nz/about/volcano/cameras');geo.append(b)}panel.append(geo);
  const fin=el('div'),load=el('button','Load Finland weather camera catalogue'),open=el('button','View selected weather camera');station.setAttribute('aria-label','Weather camera station');preset.setAttribute('aria-label','Camera view');station.disabled=preset.disabled=open.disabled=true;fin.append(load,station,preset,open);panel.append(fin);
  function presets(){preset.replaceChildren();for(const a of stations[Number(station.value)]?.presets||[]){const o=el('option',a.title);o.value=a.url;preset.append(o)}preset.disabled=open.disabled=!preset.options.length}
  station.onchange=presets;
