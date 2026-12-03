@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grid × Radar · Local Earth Library</title>
+<style>body{font:15px system-ui,sans-serif;background:#101820;color:#eaf5fa;margin:24px auto;padding:0 16px;max-width:1000px}a{color:#91e8ff}section{background:#162737;border:1px solid #35536a;padding:16px;border-radius:12px;margin:16px 0}img{max-width:100%;height:auto;display:block}input{padding:8px;background:#101820;color:white;border:1px solid #638090;width:min(90%,380px)}small{color:#a9c0d1}h1,h2{margin:8px 0}</style>
+<h1>Grid × Radar · Local Earth Library</h1><p>Repository-local images, quantitative raster samples and Earth Engine STAC metadata. No external requests are needed to load this viewer or its archived assets.</p><a href="../../radar/">Grid × Radar</a>
+<section><h2>Archived imagery</h2><div id="images">Loading local manifest…</div></section>
+<section><h2>Public Earth Engine catalog</h2><p><a href="earthengine-stac.json.gz" download>Download compressed original metadata</a> · <a href="catalog-index.json" download>Download searchable index</a></p><input id="query" aria-label="Search datasets" placeholder="Search dataset ID, title or description"><p id="count" role="status"></p><div id="results"></div></section>
+<script type="module">
+const $=id=>document.getElementById(id);
+const get=async name=>{const r=await fetch(name);if(!r.ok)throw Error(name+' HTTP '+r.status);return r.json()};
+function node(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function link(url,text){const e=node('a',text);e.href=url;return e}
+try{const m=await get('imagery-manifest.json');$('images').replaceChildren();for(const a of m.images){const div=node('div','');div.append(node('h3',a.id+' · '+a.status),node('p',(a.provider||a.reason||'')+' · '+(a.observed_at||a.requested_time||'time unknown')));if(a.status==='ok'){const im=node('img','');im.src=a.preview;im.alt=a.id+' archived imagery';div.append(im,node('p',a.note||''));const p=link(a.preview,'Download PNG');p.download=a.preview;div.append(p);if(a.raster){const r=link(a.raster,'Download GeoTIFF');r.download=a.raster;div.append(node('span',' · '),r)}}$('images').append(div)}}catch(e){$('images').textContent=String(e)}
+try{const d=await get('catalog-index.json');function render(){const q=$('query').value.toLowerCase();const rows=d.datasets.filter(r=>[r.id,r.title,r.description].some(s=>String(s||'').toLowerCase().includes(q)));$('count').textContent=rows.length+' matches · '+d.documents+' archived metadata documents · '+d.status+' traversal (first 100 shown)';$('results').replaceChildren();for(const r of rows.slice(0,100)){$('results').append(node('p',(r.id||'')+' — '+(r.title||'')+' · '+(r.license||'consult provider')))}}$('query').oninput=render;render()}catch(e){$('count').textContent=String(e)}
+</script></html>
