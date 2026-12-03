@@ -1,6 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Grid × Radar · Multimodal Live Observatory</title>
+<meta name="theme-color" content="#101820">
+<meta name="description" content="NOAA MRMS precipitation reflectivity on the live Grid map, with USGS, NWS, SWPC, NIFC, and generation infrastructure as independent overlays.">
+<link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/grid/radar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Mathematical City">
+<meta property="og:title" content="Grid × Radar">
+<meta property="og:description" content="Multimodal live observatory. NOAA MRMS reflectivity over the U.S. grid, with public environmental overlays.">
+<meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/grid/radar/">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/grid/radar/og-radar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grid × Radar share card: NOAA MRMS reflectivity over the live U.S. power grid.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grid × Radar">
+<meta name="twitter:description" content="NOAA MRMS reflectivity on the live U.S. grid. Public overlays, in the browser.">
+<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/grid/radar/og-radar.png">
+<link rel="image_src" href="https://nicholaskouns-create.github.io/Identity/grid/radar/og-radar.png">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="stylesheet" href="../lib/maplibre/maplibre-gl.css">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101820;color:#eaf5fa;font:14px system-ui,sans-serif;line-height:1.4}header{padding:12px 14px;background:#101e2b}h1{font-size:20px;margin:4px 0}h2{font-size:16px;margin:0 0 7px}.muted{color:#a9c0d1;font-size:12px}a{color:#91e8ff}nav{display:flex;flex-wrap:wrap;gap:12px}.tag{font-size:11px;color:#c3eee5}#map{height:56vh;min-height:300px;width:100%}.shell{max-width:1040px;margin:auto}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:12px;padding:12px}.panel{background:#162737;border:1px solid #35536a;border-radius:12px;padding:12px;min-width:0}.btn,button{background:#264457;color:#e9ffff;border:1px solid #648393;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12px}input,select{max-width:100%;color:#eaf5fa;background:#162c3c;border:1px solid #638090;border-radius:6px;padding:5px}input[type=range]{vertical-align:middle;padding:0}input[type=checkbox]{accent-color:#69cdda}.eyebrow{text-transform:uppercase;letter-spacing:.08em;color:#7cdbdb;font-size:11px;font-weight:bold}#status{font-size:12px;color:#d6e2e7}footer{padding:14px;color:#a4b4bf;font-size:12px}
