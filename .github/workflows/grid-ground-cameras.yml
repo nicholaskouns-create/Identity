@@ -23,7 +23,7 @@ jobs:
       - name: Acquire official public station metadata only
         run: |
           mkdir -p grid/data/cameras
-          curl --fail --retry 2 --max-time 45 -H 'Digitraffic-User: GridRadar' https://tie.digitraffic.fi/api/weathercam/v1/stations -o grid/data/cameras/finland.json
+          curl --compressed --fail --retry 2 --max-time 45 -H 'Digitraffic-User: GridRadar' https://tie.digitraffic.fi/api/weathercam/v1/stations -o grid/data/cameras/finland.json
           node --input-type=module -e 'import fs from "node:fs"; import {parseFinland,PORTALS,GEO_CAMERAS} from "./grid/live/ground-cameras.js"; const d=parseFinland(JSON.parse(fs.readFileSync("grid/data/cameras/finland.json"))); if(!d.length)throw Error("No public stations parsed"); console.log(JSON.stringify({portals:PORTALS.length,stations:d.length,presets:d.reduce((n,s)=>n+s.presets.length,0),geonet:GEO_CAMERAS.length}));'
       - name: Test three publisher-documented image endpoints without archiving imagery
         run: |
