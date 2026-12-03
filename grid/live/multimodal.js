@@ -1,5 +1,6 @@
 // Grid × Radar multimodal overlays. Each source remains independent of MRMS.
 // Browser-local preferences only; no keys, source data or private records are uploaded.
+import { mountSensors } from './sensors.js';
 import { fetchQuakes, fetchFires, fetchNws, fetchAurora } from './sources.js';
 
 const KEY = 'kkp-multimodal-radar-v1';
@@ -139,8 +140,10 @@ export function mountMultimodalRadar(map, root, radarController=null) {
   const snapshot={format:'Grid Multimodal Radar v1',exported_at:new Date().toISOString(),coordinate_reference:'WGS84',selected:{...selected},radius_km:radius,derived_density:density,radar:radarController?.getState?.()||null,map_view:{center:map.getCenter().toArray(),zoom:map.getZoom()},analysis:analysis.textContent,sources:Object.fromEntries([...statuses]),counts:Object.fromEntries([...data].map(([k,v])=>[k,v.features.length])),note:'Proximity is not causal evidence. No raw radar velocity or I/Q inferred.'};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.download='grid-multimodal-snapshot.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
+ const sensors=mountSensors(map,root);
  presets();redraw();
  return {setVisible(on){
+  sensors.setVisible(on);
   visible=!!on;root.hidden=!visible;if(visible){redraw();if(!timer)timer=setInterval(refresh,600000)}else{clearInterval(timer);timer=null;FEEDS.forEach(f=>[...layerIds(f.id),id(f.id+'-density')].forEach(l=>{if(map.getLayer(l))map.setLayoutProperty(l,'visibility','none')}))};
  },refresh,features:name=>data.get(name)||EMPTY(),selected:()=>({...selected})};
 }
