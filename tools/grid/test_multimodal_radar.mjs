@@ -5,7 +5,8 @@ import test from 'node:test';
 const source = path => fs.readFileSync(path,'utf8');
 const asModule = s => import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));
 const multiSrc = source('grid/live/multimodal.js').replace(/^import \{ fetchQuakes, fetchFires, fetchNws, fetchAurora \} from '.\/sources.js';/m,'');
-const multi = await asModule(multiSrc);
+const multi = await asModule(multiSrc.replace(/^import \{ mountSensors \} from '.\/sensors.js';/m,''));
+const sensors = await import('../../grid/live/sensors.js');
 const radar = await asModule(source('grid/live/radar.js'));
 const registry = await asModule(source('grid/live/sources.js'));
 test('Geodesic metric is symmetric, exact at coincidence and within Earth-scale tolerances',()=>{
@@ -48,4 +49,12 @@ test('Grid and dedicated radar share registered engine and browser-local saved v
  assert.ok(standalone.includes("live/multimodal.js"));
  assert.ok(multiSrc.includes('localStorage.setItem'));
  assert.ok(multiSrc.includes('Save view') && multiSrc.includes('Export findings JSON'));
+});
+
+test('Satellite adapters preserve independent sources and telemetry schema',()=>{
+ assert.equal(new Set(sensors.imagery.map(x=>x.id)).size,sensors.imagery.length);
+ assert.ok(sensors.imagery.every(x=>x.note&&(x.tiles||x.match)));
+ assert.deepEqual(sensors.lastRecord([['time_tag','kp'],['2026-12-01T00:00Z',3]]),{time_tag:'2026-12-01T00:00Z',kp:3});
+ assert.equal(sensors.lastRecord([]),null);
+ assert.ok(multiSrc.includes('mountSensors(map,root)'));
 });
