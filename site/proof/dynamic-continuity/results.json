@@ -1,0 +1,23 @@
+{
+  "schema": "E47-DYNAMIC-CONTINUITY-1",
+  "carrier": 125,
+  "rank": 47,
+  "rho": "15/17",
+  "radius": "1/17",
+  "exact_rational_steps": 220,
+  "exact_intertwining_steps": 40,
+  "dynamic_steps": 220,
+  "max_intertwining_frobenius": 2.059156955057807e-15,
+  "max_product_frobenius": 8.272401141332475e-15,
+  "max_norm_error": 8.881784197001252e-16,
+  "max_moving_leakage": 2.3551386880256624e-16,
+  "quantum_qubits": 8,
+  "quantum_steps": 8,
+  "unitarity_frobenius": 6.029347685756854e-16,
+  "postselection_block_error": 1.5700924586837752e-16,
+  "protected_success_probability_error": 4.440892098500626e-16,
+  "fixed_leakage_max": 0.014757092160788049,
+  "fixed_bound": 0.085,
+  "max_bound_violation": 0,
+  "status": "PASS"
+}

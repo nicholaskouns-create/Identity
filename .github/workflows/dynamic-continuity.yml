@@ -1,0 +1,27 @@
+name: Dynamic continuity dual prover
+on:
+  push:
+    paths:
+      - 'site/proof/dynamic-continuity/**'
+      - '.github/workflows/dynamic-continuity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y coq
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0 --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: python3 -m pip install numpy
+      - run: bash site/proof/dynamic-continuity/run-native.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dynamic-continuity-receipts
+          path: site/proof/dynamic-continuity/receipts/

@@ -1,0 +1,9 @@
+# E47 Dynamic Continuity
+
+For unitary U_n, P_n=U_n P U_n*, T_n=U_(n+1) Γ U_n*. Then T_n P_n=P_(n+1) T_n and T_(N-1)...T_0=U_N Γ^N U_0*. If Γ fixes ran P, the protected signal is transported isometrically. The complementary contraction is 15/17 per step. With fixed P, contractive disturbed steps Γ+Δ_n and ||Δ_n||≤δ imply e_(n+1)≤(15/17)e_n+δ, so e_n≤(15/17)^n e_0+(17δ/2)(1−(15/17)^n). A moving-frame perturbation bound follows by conjugation.
+
+The Lean and Coq files prove composition, intertwining, idempotence and conditional observable preservation as abstract functions; Coq adds the real scalar envelope. They do not prove the full Hilbert space norm theorem or Riesz theorem in a proof assistant. Native compile receipts must come from CI or a local compiler. Python results were computed on the concrete spin carrier in a Casimir eigenbasis. The quantum model is a full 256-dimensional unitary simulation, not hardware.
+
+Run `python3 validate.py` (NumPy), `lean DynamicContinuity.lean` and `coqc DynamicContinuity.v`. See `run-native.sh`. Browser runtime acquisition is separate: `bash pack-runtimes.sh` on a networked machine. Serve the resulting extracted directory with `python3 serve.py`; use the local Lean and Coq pages. Browser compiler versions need not match native ones. See repository Actions for build logs and releases for archived packs when available. No claim of browser execution before a successful compiler run.
+
+Sources: https://github.com/timqian/lean4.js (MIT); https://github.com/jscoq/jscoq (AGPL-3.0-or-later); https://github.com/leanprover/lean4; https://github.com/rocq-prover/rocq. Preserve upstream licenses and version metadata. Browser Lean requires cross-origin isolation; GitHub Pages does not provide custom COOP/COEP headers, so the downloadable local HTTP server supplies them. Existing proof browser remains independent.
