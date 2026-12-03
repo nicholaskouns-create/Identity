@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - name: Parse JavaScript modules
         run: |
-          for p in grid/live/radar.js grid/live/sensors.js grid/live/earth-feeds.js grid/live/ground-cameras.js grid/live/multimodal.js grid/live/sources.js grid/app.js; do
+          for p in grid/live/radar.js grid/live/sensors.js grid/live/earth-feeds.js grid/live/ground-cameras.js grid/live/observation-atlas.js grid/live/multimodal.js grid/live/sources.js grid/app.js; do
             node --input-type=module --check < "$p"
           done
       - name: Deterministic source contracts
