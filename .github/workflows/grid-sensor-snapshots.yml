@@ -1,0 +1,41 @@
+name: Grid Radar public sensor snapshots
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+  push:
+    paths:
+      - 'tools/grid/sensor_snapshots.py'
+      - '.github/workflows/grid-sensor-snapshots.yml'
+permissions:
+  contents: write
+concurrency:
+  group: grid-sensor-snapshots
+  cancel-in-progress: false
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyshp==2.3.1
+      - name: Validate source syntax and publish independent snapshots
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          node --input-type=module --check < grid/live/sensors.js
+          python -m py_compile tools/grid/sensor_snapshots.py
+          python tools/grid/sensor_snapshots.py
+      - name: Commit only public snapshots
+        run: |
+          git config user.name "grid-radar-snapshots[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add grid/data/sensors/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh independent Grid Radar public snapshots"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
