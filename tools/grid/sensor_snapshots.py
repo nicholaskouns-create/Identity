@@ -74,6 +74,49 @@ def goes():
                     break
     if not products: raise ValueError("No product keys returned")
     return products,None
+def ndbc():
+    raw=get("https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt").decode("ascii",errors="replace")
+    lines=raw.splitlines(); names=lines[0].lstrip("#").split()
+    units=lines[1].lstrip("#").split()
+    features=[]
+    for line in lines[2:]:
+        row=dict(zip(names,line.split()))
+        try:
+            lat,lon=float(row["LAT"]),float(row["LON"])
+            t=dt.datetime(int(row["YYYY"]),int(row["MM"]),int(row["DD"]),int(row["hh"]),int(row["mm"]),tzinfo=dt.timezone.utc).isoformat()
+            fields={k:(None if v=="MM" else v) for k,v in row.items()}
+            features.append({"type":"Feature","geometry":{"type":"Point","coordinates":[lon,lat]},"properties":{"station":row["STN"],"observed_at":t,"measurements":fields,"units":dict(zip(names,units))}})
+        except (ValueError,KeyError): continue
+    if not features: raise ValueError("no valid NDBC records")
+    return fc(features),max(x["properties"]["observed_at"] for x in features)
+def metar():
+    import gzip
+    raw=gzip.decompress(get("https://aviationweather.gov/data/cache/metars.cache.csv.gz")).decode("utf-8-sig")
+    lines=raw.splitlines()
+    start=next(i for i,l in enumerate(lines) if l.startswith("raw_text,"))
+    features=[]
+    for r in csv.DictReader(lines[start:]):
+        try:
+            lon,lat=float(r["longitude"]),float(r["latitude"])
+            # Restrict archive to contiguous US to keep snapshots small.
+            if not (-125<=lon<=-66 and 24<=lat<=50): continue
+            t=r["observation_time"]
+            fields={k:r.get(k) for k in ("temp_c","dewpoint_c","wind_dir_degrees","wind_speed_kt","wind_gust_kt","visibility_statute_mi","altim_in_hg","sea_level_pressure_mb","wx_string","flight_category")}
+            features.append({"type":"Feature","geometry":{"type":"Point","coordinates":[lon,lat]},"properties":{"station":r["station_id"],"observed_at":t,"measurements":fields,"raw_text":r["raw_text"]}})
+        except (ValueError,KeyError,TypeError): continue
+    if not features: raise ValueError("no METAR records")
+    return fc(features),max(x["properties"]["observed_at"] for x in features)
+def coops():
+    features=[]
+    for station in ("9414290","9410660","8724580","8518750","8771450","8443970","9447130"):
+        try:
+            d=obj(url("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter",station=station,date="latest",product="water_level",datum="MLLW",time_zone="gmt",units="metric",application="GridRadar",format="json"))
+            m=d["metadata"]; r=d["data"][-1]
+            features.append({"type":"Feature","geometry":{"type":"Point","coordinates":[float(m["lon"]),float(m["lat"])]},"properties":{"station":station,"name":m["name"],"observed_at":r["t"].replace(" ","T")+"Z","water_level_m":float(r["v"]),"datum":"MLLW (station-specific)","quality":r.get("q"),"flags":r.get("f")}})
+        except Exception: continue
+    if not features: raise ValueError("no coastal observations")
+    return fc(features),max(x["properties"]["observed_at"] for x in features)
+
 def publish(name,fn):
     p=OUT/(name+".json")
     try:
@@ -87,4 +130,4 @@ def publish(name,fn):
     p.write_text(json.dumps(payload,separators=(",",":"),allow_nan=False))
     print(name,payload["status"])
 if __name__=="__main__":
-    for name,fn in [("firms",firms),("smoke",smoke),("donki",donki),("water",water),("eia",eia),("goes",goes)]: publish(name,fn)
+    for name,fn in [("firms",firms),("smoke",smoke),("donki",donki),("water",water),("eia",eia),("goes",goes),("ndbc",ndbc),("metar",metar),("coops",coops)]: publish(name,fn)
