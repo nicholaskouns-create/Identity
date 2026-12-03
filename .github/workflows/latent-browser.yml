@@ -1,0 +1,40 @@
+name: Latent offline browser proof checks
+on:
+  push:
+    paths:
+      - 'site/proof/dynamic-continuity/latent*.html'
+      - 'site/proof/dynamic-continuity/latent-browser-test.cjs'
+      - '.github/workflows/latent-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reuse existing release, verify digest, add overlay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download dynamic-proof-runtimes-7ceef8f21034 -p dynamic-proof-runtimes.tar.gz -D /tmp
+          echo 'c1aa054879d7fbb0029867d619fa122627469f06595edd5f4b051b738e77ab33  /tmp/dynamic-proof-runtimes.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/dynamic-proof-runtimes.tar.gz -C /tmp
+          cp site/proof/dynamic-continuity/latent*.html /tmp/runtime-pack/
+          cp site/proof/dynamic-continuity/latent-browser-test.cjs /tmp/
+      - run: cd /tmp && npm install --save-exact playwright@1.51.1 && npx playwright install --with-deps chromium
+      - name: Execute positive, negative and full proof tests without remote browser requests
+        run: |
+          cd /tmp/runtime-pack
+          python3 serve.py > /tmp/latent-server.log 2>&1 &
+          cd /tmp
+          node latent-browser-test.cjs 2>&1 | tee latent-browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: latent-browser-receipts
+          path: /tmp/latent-*.log
