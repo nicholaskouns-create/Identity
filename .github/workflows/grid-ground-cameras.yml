@@ -1,0 +1,50 @@
+name: Grid Radar public camera catalogue
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+  push:
+    paths:
+      - '.github/workflows/grid-ground-cameras.yml'
+      - 'grid/live/ground-cameras.js'
+permissions:
+  contents: write
+concurrency:
+  group: grid-ground-cameras
+  cancel-in-progress: false
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Acquire official public station metadata only
+        run: |
+          mkdir -p grid/data/cameras
+          curl --fail --retry 2 --max-time 45 -H 'Digitraffic-User: GridRadar' https://tie.digitraffic.fi/api/weathercam/v1/stations -o grid/data/cameras/finland.json
+          node --input-type=module -e 'import fs from "node:fs"; import {parseFinland,PORTALS,GEO_CAMERAS} from "./grid/live/ground-cameras.js"; const d=parseFinland(JSON.parse(fs.readFileSync("grid/data/cameras/finland.json"))); if(!d.length)throw Error("No public stations parsed"); console.log(JSON.stringify({portals:PORTALS.length,stations:d.length,presets:d.reduce((n,s)=>n+s.presets.length,0),geonet:GEO_CAMERAS.length}));'
+      - name: Test three publisher-documented image endpoints without archiving imagery
+        run: |
+          for id in TEMO WINR WIWR; do
+            curl -L --max-time 20 -s -o /dev/null -w "$id %{http_code} %{content_type} %{size_download} bytes\n" "https://images.geonet.org.nz/volcano/cameras/latest/$id.jpg" || true
+          done
+      - name: Publish metadata only
+        run: |
+          tmp="$(mktemp)"
+          cp grid/data/cameras/finland.json "$tmp"
+          git config user.name "grid-ground-cameras[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard FETCH_HEAD
+            mkdir -p grid/data/cameras
+            cp "$tmp" grid/data/cameras/finland.json
+            git add grid/data/cameras/finland.json
+            git diff --cached --quiet && exit 0
+            git commit -m "Refresh official public weather camera metadata"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            sleep "$((attempt*2))"
+          done
+          exit 1
