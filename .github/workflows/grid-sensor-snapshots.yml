@@ -37,5 +37,9 @@ jobs:
           git add grid/data/sensors/*.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh independent Grid Radar public snapshots"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" || exit 1
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            sleep "$((attempt*2))"
+          done
+          exit 1
