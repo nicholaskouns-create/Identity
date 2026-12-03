@@ -1,0 +1,42 @@
+name: Grid Radar global observation survey
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '9,39 * * * *'
+  push:
+    paths:
+      - 'tools/grid/observation_survey.py'
+      - '.github/workflows/grid-observation-survey.yml'
+permissions:
+  contents: write
+concurrency:
+  group: grid-observation-survey
+  cancel-in-progress: false
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile tools/grid/observation_survey.py && python tools/grid/observation_survey.py
+      - name: Publish bounded public records
+        run: |
+          tmp="$(mktemp -d)"
+          cp grid/data/observations/*.json "$tmp/"
+          git config user.name "grid-observation-survey[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard FETCH_HEAD
+            mkdir -p grid/data/observations
+            python -c 'import json,pathlib,shutil,sys; target=pathlib.Path("grid/data/observations"); [shutil.copyfile(p,target/p.name) for p in pathlib.Path(sys.argv[1]).glob("*.json") if not (target/p.name).exists() or json.loads(p.read_text())["retrieved_at"] >= json.loads((target/p.name).read_text())["retrieved_at"]]' "$tmp"
+            git add grid/data/observations/
+            git diff --cached --quiet && exit 0
+            git commit -m "Refresh public environmental observation survey"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            sleep "$((attempt*2))"
+          done
+          exit 1
