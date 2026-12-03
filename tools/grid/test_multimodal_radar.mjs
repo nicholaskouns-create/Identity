@@ -86,3 +86,15 @@ test('Global observation atlas registers independent networks and deferred layer
  assert.equal(a.normalize({activeStorms:[]}).features.length,0);
  assert.ok(source('grid/live/sensors.js').includes("import('./observation-atlas.js')"));
 });
+
+test('Measured raster products and E47 agree with independent Python receipt',async()=>{
+ const r=await import('../../grid/live/raster-science.js');
+ const d=JSON.parse(source('grid/data/raster-analysis/texas-pair.json')),ref=JSON.parse(source('grid/data/raster-analysis/texas-validation.json'));
+ const a=r.products(d);assert.equal(Object.keys(a).length,9);
+ for(const [k,v] of Object.entries(ref.fields)){const s=r.stats(a[k]);assert.equal(s.count,v.count);for(const field of ['mean','min','max'])assert.ok(Math.abs(s[field]-v[field])<1e-10,k+' '+field)}
+ const e=r.spectral(d);assert.deepEqual(e.window,ref.spectral.window);assert.ok(e.accepted);assert.ok(Math.abs(e.retained_energy_fraction-ref.spectral.retained_energy_fraction)<1e-10);
+ assert.ok(e.residual<1e-11);assert.ok(e.kernel_relative_residual<1e-11);
+ let trace=0;for(let i=0;i<125;i++){const v=new Float64Array(125);v[i]=1;trace+=r.project(v)[i]}assert.ok(Math.abs(trace-47)<1e-10);
+ assert.ok(source('grid/live/sensors.js').includes("import('./raster-science.js')"));
+ console.log(JSON.stringify({rasterFields:Object.fromEntries(Object.entries(a).map(([k,v])=>[k,r.stats(v)])),spectral:{trace,residual:e.residual,kernelResidual:e.kernel_relative_residual,retained:e.retained_energy_fraction}}));
+});
