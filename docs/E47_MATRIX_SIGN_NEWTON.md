@@ -58,6 +58,10 @@ Nine Newton updates vs. 240 Richardson updates is an iteration count, not a spee
 
 Candidate finite/scalar companions: [HeronNewtonResidual.lean](https://github.com/nicholaskouns-create/Identity/blob/c6677f7/formal/e47/HeronNewtonResidual.lean) · [ReciprocalProduct.lean](https://github.com/nicholaskouns-create/Identity/blob/c6677f7/formal/e47/ReciprocalProduct.lean) · [ProjectorPolynomialLift.lean](https://github.com/nicholaskouns-create/Identity/blob/c6677f7/formal/e47/ProjectorPolynomialLift.lean). Source presence is not a compiler receipt. This addendum certifies the stated spectral comparison by mathematical derivation and exact rational Python replay; it does not certify an operator-level Lean lift or a Coq mirror.
 
+### Repaired companion files: Lean 4.35.0 replay
+
+At [commit `2b89e66`](https://github.com/nicholaskouns-create/Identity/commit/2b89e6624838819b9c95634d4a32e2e9fe5f7c29), the [dedicated Lean 4.35.0 job](https://github.com/nicholaskouns-create/Identity/actions/runs/46976915185/job/143806873468) compiled all three repaired sources. It checked the integer inequality equivalent to the nine-update scalar residual bound, the reciprocal composition and power law in the complementary-idempotent pair model, and four finite-spectrum projector statements. The reciprocal product uses the finite maps `T(1/5)` and `T(5)`; their limiting projector is singular. This run does not certify the full operator lift, 5-adic convergence in Lean, or a Coq companion. The historical replay below pertains only to the original sources and toolchain.
+
 ### Standalone Lean 4.19.0 replay (2026-12-02)
 
 Each file from source commit `c6677f7` was run individually with `lean <file>.lean` under Lean 4.19.0 (`6caaee842e94`), without Mathlib. The process exit status is decisive; `#print axioms` output printed after compiler errors is not a successful verification receipt.
