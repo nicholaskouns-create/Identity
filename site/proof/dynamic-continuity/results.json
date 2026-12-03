@@ -18,6 +18,6 @@
   "protected_success_probability_error": 4.440892098500626e-16,
   "fixed_leakage_max": 0.014757092160788049,
   "fixed_bound": 0.085,
-  "max_bound_violation": 0,
+  "max_bound_violation": 0.0,
   "status": "PASS"
 }

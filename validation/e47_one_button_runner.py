@@ -43,6 +43,11 @@ for name in coq:
                        "command": [], "log": ""})
 run("Integer-matrix", ["python", "validation/e47_tensor_bracket_trace_exact.py"])
 run("Independent-crosscheck", ["python", "-I", "validation/e47_independent_crosscheck.py"])
+# Independent moving-frame certificates, preserving all prior checks.
+run("Lean-DynamicContinuity", ["lean", "site/proof/dynamic-continuity/DynamicContinuity.lean"])
+run("Coq-DynamicContinuity", ["coqc", "site/proof/dynamic-continuity/DynamicContinuity.v"])
+run("Python-Quantum-DynamicContinuity", ["python", "site/proof/dynamic-continuity/validate.py"])
+
 
 files = sorted(p for p in OUT.glob("*.log"))
 hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
