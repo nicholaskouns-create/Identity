@@ -30,11 +30,32 @@ def cmr(short,region=True):
     entries=d.get("feed",{}).get("entry",[])
     return {"kind":"granule metadata","data":[{"id":a.get("id"),"title":a.get("title"),"time_start":a.get("time_start"),"time_end":a.get("time_end"),"boxes":a.get("boxes"),"polygons":a.get("polygons"),"links":[{"href":l.get("href"),"rel":l.get("rel"),"title":l.get("title")} for l in a.get("links",[]) if l.get("href")]} for a in entries],"observed_at":max((a.get("time_end") or "" for a in entries),default=None),"scope":"Recent published granules; data assets may require Earthdata login"}
 def hrrr():
-    p={"latitude":"36.06,39.0,34.0","longitude":"-112.14,-98.0,-118.0","models":"ncep_hrrr_conus","current":"temperature_2m,wind_speed_10m,wind_gusts_10m,relative_humidity_2m","timezone":"UTC"}
-    d=obj(query("https://api.open-meteo.com/v1/forecast",**p))
-    if not isinstance(d,list):d=[d]
-    features=[point(x["longitude"],x["latitude"],{"current":x["current"],"units":x["current_units"],"model":"NOAA HRRR via Open-Meteo (CC BY 4.0)"}) for x in d]
-    return {"kind":"model sample","data":fc(features),"observed_at":max(x["properties"]["current"]["time"] for x in features),"scope":"Three model grid samples; not station observations"}
+    # Independent NOAA archive fallback, byte ranges from the native GRIB index.
+    import rasterio
+    from rasterio.io import MemoryFile
+    from rasterio.warp import transform
+    for ago in (2,3,4,5):
+        h=NOW-dt.timedelta(hours=ago)
+        base=f"https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.{h:%Y%m%d}/conus/hrrr.t{h:%H}z.wrfsfcf00.grib2"
+        try:
+            lines=get(base+".idx").decode().splitlines()
+            indices=[i for i,l in enumerate(lines) if ":TMP:2 m above ground:" in l]
+            if not indices:continue
+            i=indices[0];start=int(lines[i].split(":")[1]);end=int(lines[i+1].split(":")[1])-1
+            req=urllib.request.Request(base,headers={"Range":f"bytes={start}-{end}"})
+            with urllib.request.urlopen(req,timeout=30) as r:
+                if r.status!=206:raise ValueError("byte range not honored")
+                b=r.read(20_000_001)
+            if len(b)>20_000_000:raise ValueError("GRIB range too large")
+            with MemoryFile(b) as mem,mem.open() as src:
+                lon=[-112.14,-98.,-118.];lat=[36.06,39.,34.]
+                x,y=transform("EPSG:4326",src.crs,lon,lat)
+                vals=list(src.sample(zip(x,y)))
+                tags=src.tags(1)
+                features=[point(lo,la,{"temperature":float(v[0]),"units":tags.get("GRIB_UNIT"),"model":"NOAA HRRR native GRIB2 2m temperature","valid_time":h.strftime("%Y-%m-%dT%H:00Z")}) for lo,la,v in zip(lon,lat,vals)]
+            return {"kind":"native HRRR model sample","data":fc(features),"observed_at":h.strftime("%Y-%m-%dT%H:00Z"),"scope":"Three model grid samples, 0h analysis, temperature only; not station measurements","source":base}
+        except Exception:continue
+    raise ValueError("No recent NOAA HRRR temperature range decoded")
 def glm():
     import netCDF4
     features=[]; files=[]
