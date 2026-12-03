@@ -76,3 +76,13 @@ test('Ground cameras are deferred and use publisher public station metadata',asy
  assert.equal(d.length,1);assert.equal(d[0].presets.length,1);assert.equal(d[0].presets[0].url,'https://weathercam.digitraffic.fi/C0150301.jpg');
  assert.ok(source('grid/live/sensors.js').includes("import('./ground-cameras.js')"));
 });
+
+test('Global observation atlas registers independent networks and deferred layers',async()=>{
+ const a=await import('../../grid/live/observation-atlas.js');
+ assert.equal(a.NETWORKS.length,9);assert.equal(new Set(a.NETWORKS.map(f=>f.id)).size,9);
+ assert.equal(a.SAMPLES.length,3);assert.ok(a.PORTALS.length>=40);
+ assert.ok(['Satellite','Atmosphere','Surface','Ground visual','Relief'].every(k=>a.PORTALS.some(p=>p.scale===k)));
+ assert.equal(a.normalize({stations:[{lat:32,lon:-118},{lat:null,lon:1}]}).features.length,1);
+ assert.equal(a.normalize({activeStorms:[]}).features.length,0);
+ assert.ok(source('grid/live/sensors.js').includes("import('./observation-atlas.js')"));
+});
