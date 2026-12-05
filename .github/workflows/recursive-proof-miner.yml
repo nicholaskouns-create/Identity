@@ -1,4 +1,4 @@
-name: E47 recursive literal proof miner
+name: E47 recursive proof miner
 on:
   workflow_dispatch:
   schedule:
@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'site/proof/research-campaign/recursive_miner.py'
+      - 'site/proof/research-campaign/rub5_minimax.py'
       - '.github/workflows/recursive-proof-miner.yml'
 permissions:
   contents: read
@@ -38,17 +39,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/e47-miner
-          previous=$(gh run list --workflow recursive-proof-miner.yml --status completed --limit 20 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -n "$previous" ]; then gh run download "$previous" -n recursive-miner-state -D /tmp/e47-miner; fi
+          set -euo pipefail
+          previous=$(gh run list --workflow recursive-proof-miner.yml --status completed --limit 30 --json databaseId --jq '.[].databaseId')
+          recovered=0
+          for id in $previous; do
+            if gh run download "$id" -n recursive-miner-state -D /tmp/e47-miner && test -s /tmp/e47-miner/state.json; then
+              echo "Recovered checkpoint from run $id"
+              recovered=1
+              break
+            fi
+          done
+          if [ -n "$previous" ] && [ "$recovered" = 0 ]; then
+            echo "No recoverable prior checkpoint; preserving history by stopping."
+            exit 1
+          fi
       - run: sudo apt-get update -qq && sudo apt-get install -y coq
       - run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0 --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Discover public Python files and retry exact obligations
+      - name: Execute source-specific proof packet and bounded public discovery
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 site/proof/research-campaign/recursive_miner.py --out /tmp/e47-miner --reference /tmp/miner-clock.json
+      - name: Require actual source-specific acceptance
+        run: |
+          python3 -c 'import json; s=json.load(open("/tmp/e47-miner/state.json")); rows=s.get("source_specific",{}); assert rows and all(v["status"]=="pass" for v in rows.values()), rows'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
