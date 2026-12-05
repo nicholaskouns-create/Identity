@@ -4,6 +4,8 @@ on:
     paths:
       - 'site/proof/dynamic-continuity/latent*.html'
       - 'site/proof/dynamic-continuity/latent-browser-test.cjs'
+      - 'site/proof/dynamic-continuity/DynamicContinuity.*'
+      - 'site/proof/dynamic-continuity/serve.py'
       - '.github/workflows/latent-browser.yml'
   workflow_dispatch:
 permissions:
@@ -24,11 +26,13 @@ jobs:
           gh release download dynamic-proof-runtimes-7ceef8f21034 -p dynamic-proof-runtimes.tar.gz -D /tmp
           echo 'c1aa054879d7fbb0029867d619fa122627469f06595edd5f4b051b738e77ab33  /tmp/dynamic-proof-runtimes.tar.gz' | sha256sum -c -
           tar -xzf /tmp/dynamic-proof-runtimes.tar.gz -C /tmp
-          cp site/proof/dynamic-continuity/latent*.html /tmp/runtime-pack/
+          cp site/proof/dynamic-continuity/latent*.html site/proof/dynamic-continuity/DynamicContinuity.lean site/proof/dynamic-continuity/DynamicContinuity.v site/proof/dynamic-continuity/serve.py /tmp/runtime-pack/
           cp site/proof/dynamic-continuity/latent-browser-test.cjs /tmp/
       - run: cd /tmp && npm install --save-exact playwright@1.51.1 && npx playwright install --with-deps chromium
       - name: Execute positive, negative and full proof tests without remote browser requests
+        shell: bash
         run: |
+          set -euo pipefail
           cd /tmp/runtime-pack
           python3 serve.py > /tmp/latent-server.log 2>&1 &
           cd /tmp
@@ -37,4 +41,6 @@ jobs:
         if: always()
         with:
           name: latent-browser-receipts
-          path: /tmp/latent-*.log
+          path: |
+            /tmp/latent-*.log
+            /tmp/latent-browser-receipt.json

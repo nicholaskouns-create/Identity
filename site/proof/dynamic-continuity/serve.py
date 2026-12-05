@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 os.chdir(Path(__file__).resolve().parent)
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.wasm': 'application/wasm'}
     def end_headers(self):
         self.send_header("Cross-Origin-Opener-Policy","same-origin")
         self.send_header("Cross-Origin-Embedder-Policy","require-corp")
