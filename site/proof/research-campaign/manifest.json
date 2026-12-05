@@ -1,0 +1,436 @@
+{
+  "schema": "E47-CAMPAIGN-1",
+  "clock": {
+    "modulus": 5875,
+    "transient": 2,
+    "period": 220
+  },
+  "scope": "20 selected corpus investigations, scoped independent witnesses; not a claim that the entire original theorem or physical model is formalized",
+  "packets": [
+    {
+      "id": 1,
+      "slug": "rational-coupling",
+      "title": "E47 Universal Invariant & Rational Coupling",
+      "source": "https://docs.google.com/document/d/1h791gZi0DZvKgjvJjTp_xrR5G9pY9Smm-4vv2QI5lHA/edit",
+      "scope": "rational trace and spectral dilation",
+      "arithmetic": [
+        [
+          "trace_coupling",
+          "5*2*78*100",
+          "39*16*125"
+        ],
+        [
+          "rank",
+          "25+22",
+          "47"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 2,
+      "slug": "rub5-descent",
+      "title": "RUB5-C17 Descent Derivation",
+      "source": "https://drive.google.com/file/d/1m-ikoQULLXqL1yp9kV2r1GGQis3aW1XV/view",
+      "scope": "Casimir multiplicities and commutant dimensions",
+      "arithmetic": [
+        [
+          "commutant",
+          "5*5+2*2",
+          "29"
+        ],
+        [
+          "full_commutant",
+          "1+3*3+5*5+4*4+3*3+2*2+1",
+          "65"
+        ],
+        [
+          "derived",
+          "(25-1)+(4-1)",
+          "28"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 3,
+      "slug": "lie-closure",
+      "title": "Python Exact Commutator Generator",
+      "source": "https://docs.google.com/document/d/1FrZjFni8bOJY7Jv8dKk8HakohvLjAKrl19UowEbpZn4/edit",
+      "scope": "25 commutators independent modulo 101",
+      "arithmetic": [
+        [
+          "ambient",
+          "5*5",
+          "25"
+        ]
+      ],
+      "formal_scope": "finite modular inverse of nested commutator matrix, plus dimension arithmetic; provenance and lift are separate Python reasoning"
+    },
+    {
+      "id": 4,
+      "slug": "ququint-teleportation",
+      "title": "Multiplicity-Space Teleportation",
+      "source": "https://docs.google.com/document/d/1Cs6wMb6BHKm2WNvQ5vVURfWz2qUpyZXOz556Vez67wA/edit",
+      "scope": "5-level Bell branches and collective gauge action",
+      "arithmetic": [
+        [
+          "logical_gauge",
+          "5*5",
+          "25"
+        ],
+        [
+          "branch_probabilities",
+          "25*1",
+          "25"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 5,
+      "slug": "dynamic-stability",
+      "title": "E47 Dynamical Validation",
+      "source": "https://drive.google.com/file/d/17R0ifbtfzjctoRGldPM3LanDE6h0GrQq/view",
+      "scope": "bounded perturbation recurrence",
+      "arithmetic": [
+        [
+          "geometric_floor",
+          "(17-15)*17",
+          "2*17"
+        ],
+        [
+          "spectral_gap",
+          "108*108",
+          "11664"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 6,
+      "slug": "spectral-constants",
+      "title": "E47 Constant Validation",
+      "source": "https://drive.google.com/file/d/1kJ56uvIYhCl2fjD4N1DBvps-tlX7BlPe/view",
+      "scope": "exact Casimir selector and contraction",
+      "arithmetic": [
+        [
+          "carrier",
+          "1+9+25+28+27+22+13",
+          "125"
+        ],
+        [
+          "rank",
+          "25+22",
+          "47"
+        ],
+        [
+          "trace",
+          "2*9+6*25+12*28+20*27+30*22+42*13",
+          "2250"
+        ],
+        [
+          "variance",
+          "125*58500-2250*2250",
+          "144*125*125"
+        ],
+        [
+          "minimax",
+          "17*(99144-11664)",
+          "15*99144"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 7,
+      "slug": "nvqe-buoy",
+      "title": "N-VQE Hilbert-Lifted Multiradix Validator",
+      "source": "https://drive.google.com/file/d/1vGibf4hL-H54sPdFC2fbaA0qqxwb3X1M/view",
+      "scope": "rank-preserving perturbed spectral window and radix round trips",
+      "arithmetic": [
+        [
+          "gap",
+          "108*108",
+          "11664"
+        ],
+        [
+          "radix",
+          "1*5*5*5+4*5+2",
+          "147"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 8,
+      "slug": "no-cloning",
+      "title": "No-Cloning and Teleportation Formalism",
+      "source": "https://docs.google.com/document/d/1GDZaWIv7Jq_pdQRZiPUFeGxSQZzgoa3Lrgbz2q2zJQo/edit",
+      "scope": "overlap obstruction and Pauli twirl",
+      "arithmetic": [
+        [
+          "overlap_obstruction",
+          "2*2-2",
+          "2"
+        ],
+        [
+          "bell_branches",
+          "2*2",
+          "4"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 9,
+      "slug": "spacetime",
+      "title": "E47 Spacetime Prima Facie",
+      "source": "https://docs.google.com/document/d/1lhsiNxYMSnJZu4wl63HdrXRzrSnnXtHKcHF4H_icI18/edit",
+      "scope": "quadrupole Gram signature and finite grading",
+      "arithmetic": [
+        [
+          "gram_det",
+          "(-1)*2*8*2",
+          "-32"
+        ],
+        [
+          "scalar_trace",
+          "-1+2-1",
+          "0"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 10,
+      "slug": "einstein",
+      "title": "Collated Einstein–E47 Validator",
+      "source": "https://docs.google.com/document/d/133d9Jcxh6cfksDA-nCOnsZ4dgDFG92w17iyd7o7P4qA/edit",
+      "scope": "conditional Brinkmann and scalar variation identities",
+      "arithmetic": [
+        [
+          "vacuum_trace",
+          "2+(-2)",
+          "0"
+        ],
+        [
+          "einstein_trace",
+          "-1+2-1",
+          "0"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 11,
+      "slug": "akhet",
+      "title": "Akhet Double Closure",
+      "source": "https://docs.google.com/document/d/1AU4A3a3n3_TSLBZ0hvZNg5cizwT4rSuioduyWmF-Pn0/edit",
+      "scope": "symbolic pyramid convergence and separate spectral branch",
+      "arithmetic": [
+        [
+          "sexagesimal",
+          "1+60+60^2+60^3+60^4",
+          "13179661"
+        ],
+        [
+          "rank",
+          "25+22",
+          "47"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 12,
+      "slug": "eliashberg",
+      "title": "Flat-Band Eliashberg Formalism",
+      "source": "https://drive.google.com/file/d/1Q3j5BgDIEFS5ghDp3mhI9fAZvRT6dRgf/view",
+      "scope": "anchored coupling identity and closed-form Tc, not full eigenproblem",
+      "arithmetic": [
+        [
+          "coupling",
+          "2*405*10",
+          "27*15*20"
+        ],
+        [
+          "single_mode",
+          "15*15",
+          "225"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 13,
+      "slug": "grassmann",
+      "title": "Grassmann–Casimir Compatibility",
+      "source": "https://app.notion.com/p/3f346094fd308138bf36d60b2e7d5cdd",
+      "scope": "explicit rank-43 map and rank-90 intersection",
+      "arithmetic": [
+        [
+          "grassmann",
+          "90+82-125",
+          "47"
+        ],
+        [
+          "rank_nullity",
+          "43+82",
+          "125"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 14,
+      "slug": "joint-symmetry",
+      "title": "Joint Spectral–Symmetry Convergence",
+      "source": "https://app.notion.com/p/3bb46094fd3081e0b4c4e2230516c361",
+      "scope": "actual S3 symmetrizer and rank-five intersection",
+      "arithmetic": [
+        [
+          "sym_cube",
+          "7*6*5",
+          "6*35"
+        ],
+        [
+          "selected",
+          "5*1",
+          "5"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 15,
+      "slug": "newton-product",
+      "title": "Newton–E47 Product-Kernel Invariant",
+      "source": "https://app.notion.com/p/3eb46094fd30810d9beaf005f2e16ce6",
+      "scope": "exact Newton error and kernel product",
+      "arithmetic": [
+        [
+          "newton_example",
+          "(3*3+4)^2-4*(2*3)^2",
+          "(3*3-4)^2"
+        ],
+        [
+          "gap",
+          "17-15",
+          "2"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 16,
+      "slug": "twisted-triple",
+      "title": "Explicit Twisted Spectral Triple",
+      "source": "https://app.notion.com/p/3ec46094fd3081b78f62e020d69d47c8",
+      "scope": "26-dimensional grading and twisted commutator",
+      "arithmetic": [
+        [
+          "grading",
+          "25+1",
+          "26"
+        ],
+        [
+          "graded_trace",
+          "25-1",
+          "24"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 17,
+      "slug": "fixed-point",
+      "title": "Q16.48 Fixed-Point Projector",
+      "source": "https://app.notion.com/p/3f446094fd308137b2a1e4a668c85c5c",
+      "scope": "integer fixed-point sector propagation",
+      "arithmetic": [
+        [
+          "shift_radius",
+          "16384-729",
+          "15655"
+        ],
+        [
+          "scale",
+          "2^48",
+          "281474976710656"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 18,
+      "slug": "lindblad",
+      "title": "Kernel-Aligned Lindblad Theorem",
+      "source": "https://app.notion.com/p/3a746094fd3081719bf5c2eae735d1ee",
+      "scope": "specified jump operator and protected density",
+      "arithmetic": [
+        [
+          "kernel_rank",
+          "25+22",
+          "47"
+        ],
+        [
+          "jump_eigenvalue",
+          "(6-6)*(6-30)",
+          "0"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 19,
+      "slug": "prime-clock",
+      "title": "Prime Clock and Synchronized Kernel Dynamics",
+      "source": "https://app.notion.com/p/3a346094fd3081898e98f50be43fee80",
+      "scope": "order 47 and 235 and consensus kernel",
+      "arithmetic": [
+        [
+          "joint_period",
+          "47*5",
+          "235"
+        ],
+        [
+          "clock_wrap",
+          "(47+46)%47",
+          "46"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    },
+    {
+      "id": 20,
+      "slug": "udu39",
+      "title": "UDU39 Attractor Theorem",
+      "source": "https://app.notion.com/p/3ef46094fd3081c1acc8c09a2827d8ed",
+      "scope": "finite accounting projection; not historical interpretation",
+      "arithmetic": [
+        [
+          "gross",
+          "5+6+4+1+3+3+6+2+2+7+2",
+          "41"
+        ],
+        [
+          "net",
+          "41-2",
+          "39"
+        ],
+        [
+          "reverse_a",
+          "16+6+17",
+          "39"
+        ],
+        [
+          "reverse_b",
+          "9+7+6+8+9",
+          "39"
+        ]
+      ],
+      "formal_scope": "finite exact arithmetic instances, not general theorem formalization"
+    }
+  ]
+}
