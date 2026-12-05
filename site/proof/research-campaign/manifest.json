@@ -32,7 +32,7 @@
       "slug": "rub5-descent",
       "title": "RUB5-C17 Descent Derivation",
       "source": "https://drive.google.com/file/d/1m-ikoQULLXqL1yp9kV2r1GGQis3aW1XV/view",
-      "scope": "Casimir multiplicities and commutant dimensions",
+      "scope": "Casimir multiplicities and commutant dimensions; derived algebra dimension 27; total trace-zero dimension 28",
       "arithmetic": [
         [
           "commutant",
@@ -45,8 +45,13 @@
           "65"
         ],
         [
-          "derived",
+          "derived_commutator",
           "(25-1)+(4-1)",
+          "27"
+        ],
+        [
+          "total_trace_zero",
+          "25+4-1",
           "28"
         ]
       ],

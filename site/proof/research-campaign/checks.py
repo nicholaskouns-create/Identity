@@ -114,7 +114,7 @@ def python_check(i,out):
         return {"trace":str(r),"rank":int(sum(sel)),"positive_k2":sorted(set(int(x*x) for x in k if x))}
     if i==2:
         _,_,v,_,sel,_,_,_=core();m=[int(sum(v==j*(j+1)))//(2*j+1) for j in range(7)];assert sum(x*x for x in m)==65 and m[2]**2+m[5]**2==29
-        return {"multiplicity":m,"commutant":29,"derived":28}
+        return {"multiplicity":m,"commutant":29,"derived_commutator":(m[2]**2-1)+(m[5]**2-1),"total_trace_zero":m[2]**2+m[5]**2-1}
     if i==3:
         write_lie_cert(out);return {"modular_rank":25,"prime":101}
     if i==4:
