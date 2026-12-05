@@ -72,6 +72,7 @@ def extract(f):
     b=api(f"/repos/{OWNER}/{quote(f['repo'],safe='')}/git/blobs/{f['blob']}")
     raw=base64.b64decode(b["content"]);assert hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==f["blob"]
     f["sha256"]=sha(raw);tree=ast.parse(raw);un=[]
+    f["unformulated_assertions"]=[]
     for n in ast.walk(tree):
         if not isinstance(n,ast.Assert):continue
         try:
@@ -79,7 +80,9 @@ def extract(f):
             if not isinstance(t,ast.Compare) or len(t.ops)!=1 or not isinstance(t.ops[0],ast.Eq):raise ValueError()
             a,l=expr(t.left);b,r=expr(t.comparators[0])
             f["obligations"].append({"line":n.lineno,"left":l,"right":r,"values":[a,b],"attempts":{},"status":"queued","scope":"literal assertion identity, not proof of enclosing program"})
-        except Exception:un.append(n.lineno)
+        except Exception:
+            un.append(n.lineno)
+            f["unformulated_assertions"].append({"line":n.lineno,"proposition":ast.get_source_segment(raw.decode("utf-8",errors="replace"),n.test) or ast.unparse(n.test),"status":"requires_source_specific_formulation"})
     f["unformulated_lines"]=un;f["status"]="extracted"
 def main():
     a=argparse.ArgumentParser();a.add_argument("--out",required=True);a.add_argument("--reference",required=True);args=a.parse_args()
@@ -88,11 +91,14 @@ def main():
     s=json.loads(p.read_text()) if p.exists() else {"schema":"E47-LITERAL-MINER-1","ticks":0,"repos":{},"files":{},"errors":[]}
     h=int(time.time()//3600);s["clock"]={"epoch_hour":h,"phase":h%220,"residue":ORB[h%220]}
     s["errors"]=[]
+    # Advance a nonliteral, source-specific obligation before corpus discovery.
+    from rub5_minimax import run as run_source_specific
+    run_source_specific(out,s,api,tick,save)
     try:discover(s)
     except Exception as e:s["errors"].append(["discovery",str(e)])
     save(p,s)
     for key,f in list(s["files"].items()):
-        if f["status"]!="queued":continue
+        if f["status"]!="queued" and not (f["status"]=="extracted" and "unformulated_assertions" not in f and not f["obligations"]):continue
         if sum(1 for x in s["files"].values() if x.get("extracted_hour")==h)>=25:break
         try:extract(f);f["extracted_hour"]=h
         except Exception as e:f["error"]=str(e);f["attempts"]=f.get("attempts",0)+1;f["status"]="deferred_error" if f["attempts"]>=3 else "queued";f["extracted_hour"]=h
@@ -117,5 +123,5 @@ def main():
             o["quantum_lie_scope"]="not inferred from scalar arithmetic; source-specific formulation required"
             save(p,s)
         if count>=30:break
-    s["summary"]={"repos":len(s["repos"]),"files":len(s["files"]),"file_status":dict(Counter(f["status"] for f in s["files"].values())),"obligations":dict(Counter(o["status"] for f in s["files"].values() for o in f["obligations"])),"ticks":s["ticks"]};save(p,s);print(json.dumps(s["summary"]))
+    s["summary"]={"source_specific":{k:v["status"] for k,v in s.get("source_specific",{}).items()},"repos":len(s["repos"]),"files":len(s["files"]),"file_status":dict(Counter(f["status"] for f in s["files"].values())),"obligations":dict(Counter(o["status"] for f in s["files"].values() for o in f["obligations"])),"ticks":s["ticks"]};save(p,s);print(json.dumps(s["summary"]))
 if __name__=="__main__":main()
