@@ -20,6 +20,15 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: python3 -m pip install numpy
       - run: bash site/proof/dynamic-continuity/run-native.sh
+      - name: Execute generated exact certificates natively
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd site/proof/dynamic-continuity
+          python3 latent-exact.py | tee receipts/exact-python.log
+          lean ExactCertificate.lean 2>&1 | tee receipts/exact-lean.log
+          coqc -q ExactCertificate.v 2>&1 | tee receipts/exact-coq.log
+          cp ExactCertificate.lean ExactCertificate.v latent-exact-results.json receipts/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
