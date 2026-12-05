@@ -1,0 +1,57 @@
+name: E47 recursive literal proof miner
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    paths:
+      - 'site/proof/research-campaign/recursive_miner.py'
+      - '.github/workflows/recursive-proof-miner.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: recursive-proof-miner
+  cancel-in-progress: false
+jobs:
+  mine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: nicholaskouns-create/nicholaskouns-create.github.io
+          ref: 70489563c4f320ee2ee30e209966af5f4f4cdec6
+          path: clock-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare existing site clock
+        run: |
+          node --input-type=module -e 'import {modsyncOrbit,modsyncTransientPeriod} from "./clock-source/quantum-clock/engine/clocks.js";const z=modsyncOrbit();const {mu,period}=modsyncTransientPeriod(z);console.log(JSON.stringify({mu,period,orbit:z.slice(mu,mu+period)}))' > /tmp/miner-clock.json
+      - name: Recover prior checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/e47-miner
+          previous=$(gh run list --workflow recursive-proof-miner.yml --status completed --limit 20 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$previous" ]; then gh run download "$previous" -n recursive-miner-state -D /tmp/e47-miner; fi
+      - run: sudo apt-get update -qq && sudo apt-get install -y coq
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0 --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Discover public Python files and retry exact obligations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 site/proof/research-campaign/recursive_miner.py --out /tmp/e47-miner --reference /tmp/miner-clock.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recursive-miner-state
+          path: /tmp/e47-miner/
+          retention-days: 90
