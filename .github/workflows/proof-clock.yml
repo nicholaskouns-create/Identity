@@ -1,0 +1,47 @@
+name: E47 five-cycle proof clock
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'site/proof/dynamic-continuity/proof-clock.py'
+      - 'site/proof/dynamic-continuity/clock-proof-checks.py'
+      - '.github/workflows/proof-clock.yml'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: nicholaskouns-create/nicholaskouns-create.github.io
+          ref: 70489563c4f320ee2ee30e209966af5f4f4cdec6
+          path: clock-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read actual site clock engine
+        shell: bash
+        run: |
+          node --input-type=module -e 'import {modsyncOrbit,modsyncTransientPeriod} from "./clock-source/quantum-clock/engine/clocks.js";const z=modsyncOrbit();const {mu,period}=modsyncTransientPeriod(z);console.log(JSON.stringify({mu,period,orbit:z.slice(mu,mu+period)}))' > /tmp/proof-clock-reference.json
+      - run: sudo apt-get update -qq && sudo apt-get install -y coq
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0 --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: python3 -m pip install numpy
+      - name: Complete five logical returns, retaining each terminal result
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 site/proof/dynamic-continuity/proof-clock.py --out /tmp/proof-clock --clock-reference /tmp/proof-clock-reference.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e47-five-cycle-proof-clock
+          path: |
+            /tmp/proof-clock/
+            /tmp/proof-clock-reference.json
