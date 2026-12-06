@@ -177,7 +177,7 @@ def main():
         p=np.argmax(A,axis=0).tolist();perms[name]=p
         assert len(set(p))==125 and np.array_equal(A,np.eye(125)[:,p])
         ok=all(p[p[p[p[i]]]]==i for i in range(125))
-        add('rubik-'+name,f'{name}: P^4=I on all 125 carrier coordinates','rubik',f'perm4 {L(p)} = List.range 125',f'perm4 {str(p).replace(",",";")} = seq 0 125',ok,'finite source-defined permutation table; padding not part of claim','rubik')
+        add('rubik-'+name,f'{name}: P^4=I on all 125 carrier coordinates','rubik',f'perm4 {L(p)} = List.range 125','perm4 ['+'; '.join(str(v)+'%nat' for v in p)+'] = seq 0 125',ok,'finite source-defined permutation table; padding not part of claim','rubik')
     parse=sx['parse_sexagesimal']
     radix=[
       ('eighth','(7×60+30)/60²=1/8','8*(7*60+30)=60^2',8*parse('0;07,30')==1),
