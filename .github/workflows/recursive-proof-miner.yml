@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/proof/research-campaign/recursive_miner.py'
       - 'site/proof/research-campaign/rub5_minimax.py'
+      - 'site/proof/research-campaign/structural_clock.py'
       - '.github/workflows/recursive-proof-miner.yml'
 permissions:
   contents: read
@@ -64,7 +65,10 @@ jobs:
         run: python3 site/proof/research-campaign/recursive_miner.py --out /tmp/e47-miner --reference /tmp/miner-clock.json
       - name: Require actual source-specific acceptance
         run: |
-          python3 -c 'import json; s=json.load(open("/tmp/e47-miner/state.json")); rows=s.get("source_specific",{}); assert rows and all(v["status"]=="pass" for v in rows.values()), rows'
+          python3 -c 'import json; s=json.load(open("/tmp/e47-miner/state.json")); rows=s.get("source_specific",{}); assert rows and all(v["status"]=="pass" for v in rows.values()), "I HAVE FAILED: incomplete source-specific proof"'
+      - name: Report missed or stalled request-clock return
+        run: |
+          python3 -c 'import json; s=json.load(open("/tmp/e47-miner/state.json")); r=s["request_clock"]["returns"][-1]; print(json.dumps(r)); assert not r.get("message") and not r["missed_epoch_hours"], "I HAVE FAILED"'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
