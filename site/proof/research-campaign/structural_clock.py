@@ -137,7 +137,7 @@ Proof.
   split.
   - intro hx. pose proof (hBez x) as h.
     rewrite hx, hR0, hAdd0 in h. exact h.
-  - intro hx. rewrite <- hx at 1. apply hKP.
+  - intro hx. exact (eq_trans (f_equal K (eq_sym hx)) (hKP x)).
 Qed.
 Theorem bezout_idempotence (x : V) : P (P x) = P x.
 Proof. apply (proj1 (bezout_fixed_kernel (P x))). apply hKP. Qed.
