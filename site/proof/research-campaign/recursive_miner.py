@@ -94,6 +94,8 @@ def main():
     # Advance a nonliteral, source-specific obligation before corpus discovery.
     from rub5_minimax import run as run_source_specific
     run_source_specific(out,s,api,tick,save)
+    from structural_clock import run as run_structural
+    run_structural(out,s,api,tick,save,ORB)
     try:discover(s)
     except Exception as e:s["errors"].append(["discovery",str(e)])
     save(p,s)
