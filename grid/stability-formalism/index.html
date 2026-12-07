@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>E₄₇ — Power-System Stability and Spectral Convergence · 2026-12-06</title><style>body{font:16px/1.65 system-ui,sans-serif;color:#172033;background:#f8fafc;margin:0}main{max-width:1000px;margin:auto;padding:24px}h1,h2{line-height:1.25}section,figure{background:white;border:1px solid #cbd5e1;border-radius:10px;padding:20px;margin:18px 0}svg{width:100%;height:auto;fill:#172033;font:15px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 ui-monospace,monospace}table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid #ddd;text-align:right}a{color:#075985}figcaption{font-size:.9rem}</style></head><body><main><h1>E₄₇ — Power-System Stability and Spectral Convergence · 2026-12-06</h1><p>Nicholas Kouns · KKP-R · Mathematical City</p><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-label="125 dimensions split into 47 invariant and 78 complement"><rect x="20" y="12" width="600" height="52" rx="8" fill="#e2e8f0"/><text x="320" y="34" text-anchor="middle">H = V₂ ⊗ V₂ ⊗ V₂</text><text x="320" y="54" text-anchor="middle">125 dimensions</text><path d="M320 64 V80 H133 V96 M320 80 H433 V96" fill="none" stroke="#64748b" stroke-width="2"/><rect x="20" y="98" width="225.6" height="77" rx="6" fill="#d1fae5"/><rect x="245.6" y="98" width="374.4" height="77" rx="6" fill="#e2e8f0"/><g text-anchor="middle"><text x="133" y="120">Invariant E₄₇</text><text x="133" y="143">47 · 37.6%</text><text x="133" y="164">Preserved exactly</text><text x="433" y="120">Complement Q₇₈</text><text x="433" y="143">78 · 62.4%</text><text x="433" y="164">Geometrically attenuated</text><text x="320" y="205">lim Γⁿ = P₄₇</text></g></svg><figcaption>Exact dimension split: 47 preserved; 78 attenuated.</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="Logarithmic worst-case residual bound"><g font-size="13"><line x1="64" x2="614" y1="20" y2="20" stroke="#cbd5e1"/><text x="55" y="24" text-anchor="end">10^−0</text><line x1="64" x2="614" y1="71" y2="71" stroke="#cbd5e1"/><text x="55" y="75" text-anchor="end">10^−3</text><line x1="64" x2="614" y1="122" y2="122" stroke="#cbd5e1"/><text x="55" y="126" text-anchor="end">10^−6</text><line x1="64" x2="614" y1="173" y2="173" stroke="#cbd5e1"/><text x="55" y="177" text-anchor="end">10^−9</text><line x1="64" x2="614" y1="224" y2="224" stroke="#cbd5e1"/><text x="55" y="228" text-anchor="end">10^−12</text><path d="M64 20 V228 H614" stroke="#64748b" fill="none"/><path d="M64 20 L614 223.29765708649668" stroke="#0d9488" stroke-width="3" fill="none"/><circle cx="64" cy="20" r="4" fill="#0d9488"/><text x="64" y="245" text-anchor="middle">0</text><circle cx="201.5" cy="70.82441427162416" r="4" fill="#0d9488"/><text x="201.5" y="245" text-anchor="middle">55</text><circle cx="339" cy="121.64882854324834" r="4" fill="#0d9488"/><text x="339" y="245" text-anchor="middle">110</text><circle cx="476.5" cy="172.47324281487252" r="4" fill="#0d9488"/><text x="476.5" y="245" text-anchor="middle">165</text><circle cx="614" cy="223.29765708649668" r="4" fill="#0d9488"/><text x="614" y="245" text-anchor="middle">220</text><text x="339" y="263" text-anchor="middle">Recursive iterations · q = 15/17</text></g></svg><figcaption>Analytic upper bound, not sampled physical grid data. At 110 steps: 1.0487141902291495e−6; at 220 steps: 1.099801452787981e−12.</figcaption></figure><section><h2>Full formalism and factual achievement record</h2><pre># E₄₇ — Power-System Stability and Spectral Convergence
+Nicholas Kouns · KKP-R · 2026-12-06 · Research record
+
+## Eight deductions and two strengthened corollaries
+All conclusions are conditional on the displayed premises; variables are real unless specified.
+1. RoCoF: H&gt;0, f₀&gt;0, ΔP=Pₘ−Pₑ, |ΔP|≤ΔPmax, 2H ḟ=f₀ΔP ⇒ 2H|ḟ|=f₀|ΔP|≤f₀ΔPmax ⇒ |ḟ|≤f₀ΔPmax/(2H).
+2. Steady state: K&gt;0, −KΔf∞=ΔPloss, ΔPloss&lt;KΔfcrit ⇒ −Δf∞&lt;Δfcrit ⇒ Δf∞&gt;−Δfcrit. This does not establish a transient nadir bound.
+3. Kinetic energy: M≥0, |ω|≤ωmax, Ekin=Mω²/2. (ωmax−ω)(ωmax+ω)≥0 ⇒ 0≤ω²≤ωmax² ⇒ 0≤Ekin≤Mωmax²/2.
+4. Lyapunov energy: Vₖ₊₁−Vₖ=−Dωₖ²+rₖ, rₖ≤Dωₖ² ⇒ Vₖ₊₁≤Vₖ. If every Vₖ≥0, monotone convergence gives Vₖ→V∞≥0. State convergence does not follow without additional conditions.
+5. Fault clearing: H&gt;0, f₀≥0, Pacc≥0, tclear≤tcrit, 2HΔω=f₀Pacc tclear, f₀Pacc tcrit≤2HΔωcrit ⇒ 2HΔω≤2HΔωcrit ⇒ Δω≤Δωcrit. Constant-acceleration model, not a general critical clearing time theorem.
+6. Directional N−1: D&gt;0, |L|≤D, Fout≥0, Fpre+Fout≤Fmax, DFpost=DFpre+LFout ⇒ DFpost≤D(Fpre+Fout)≤DFmax ⇒ Fpost≤Fmax.
+6′. Absolute N−1: with D&gt;0, |L|≤D and the same flow identity, |Fpre|+|Fout|≤Fmax ⇒ |Fpost|≤|Fpre|+|L/D||Fout|≤Fmax. This is a conditional per-line bound, not a complete AC contingency analysis.
+7. Effective inertia: Heff=Hsync+Hvirt≥Hmin&gt;0, ḟ≥0, 2Heff ḟ=f₀ΔPmax≤2Hmin Rmax ⇒ 2Hmin ḟ≤2Hmin Rmax ⇒ ḟ≤Rmax.
+8. Strict contraction: 0≤α&lt;β, eₖ&gt;0, βeₖ₊₁≤αeₖ ⇒ β(eₖ−eₖ₊₁)≥(β−α)eₖ&gt;0 ⇒ eₖ₊₁&lt;eₖ.
+8′. If all eₖ≥0 and the recurrence bound holds for every k, q=α/β∈[0,1) ⇒ 0≤eₖ₊₁≤qeₖ ⇒ by induction 0≤eₙ≤qⁿe₀ ⇒ eₙ→0 by squeeze. Ωc=47/125 does not imply q=Ωc; if independently q=Ωc, the corresponding bound holds.
+
+## Operator theorem
+H=V₂⊗V₂⊗V₂; dim H=125. C=(J₁+J₂+J₃)² is self-adjoint. K=(C−6I)(C−30I); E₄₇=ker K=ker K². Clebsch–Gordan: V₂⊗V₂=⊕_{l=0}⁴ V_l; V_l⊗V₂=⊕_{j=|l−2|}^{l+2} V_j. Hence H≅V₀⊕3V₁⊕5V₂⊕4V₃⊕3V₄⊕2V₅⊕V₆; E₄₇=5V₂⊕2V₅, rank=25+22=47. P=P₄₇=P†=P², Q=I−P, KP=0. Γ=I−εK², ρₙ₊₁=Γρₙ. ΓP=PΓ=P; for 0&lt;ε&lt;2/λmax(K²), q=max_{λ&gt;0}|1−ελ|&lt;1. Spectral theorem: ||Qρₙ₊₁||₂≤q||Qρₙ||₂, ||ρₙ−Pρ₀||₂≤qⁿ||Qρ₀||₂; ||Γⁿ−P||₂≤qⁿ, hence Γⁿ→P=Λ, KΛ=0, Λ²=Λ. Ωc=47/125=0.376 is the dimensional fraction.
+
+## Exact census and optimal fixed step
+| j | C | dim | K² |
+|---:|---:|---:|---:|
+|0|0|1|32400|
+|1|2|9|12544|
+|2|6|25|0|
+|3|12|28|11664|
+|4|20|27|19600|
+|5|30|22|0|
+|6|42|13|186624|
+
+λmin⁺=11664, λmax=186624. Equioscillation of endpoints minimizes max |1−ελ|: ε*=2/(λmin⁺+λmax)=1/99144; q*=(λmax−λmin⁺)/(λmax+λmin⁺)=15/17. All intermediate eigenvalues have absolute multiplier ≤q*. Residual upper bounds at n=55,110,165,220 are 1.0240674734748436e−3, 1.0487141902291495e−6, 1.0739540911851817e−9, 1.099801452787981e−12 respectively.
+
+## Achievements and evidence
+Conditional frequency and kinetic-energy bounds; monotone energy convergence; fault-clearing and per-line contingency bounds; effective-inertia adequacy; geometric error decay; exact invariant preservation and rank-47 recovery with optimal fixed-step iteration budget. Shared architecture: premises ⇒ inequalities ⇒ bounded evolution; spectral evolution adds exact projection. No claim of a derived physical coupling between grid dynamics and E47. Ωc and q* are distinct. Exact Python integer/rational spectrum, rank and minimax factor independently executed 2026-12-06. Symbolic deductions reviewed; no new Lean, Coq, quantum simulation, or physical grid test executed. The prior chat claim of Python execution was not supported by a tool receipt; this dated run supplies actual evidence. Both diagrams are reconstructed from the chat with computed chart geometry.</pre></section><section><h2>Exact spectral data</h2><table><thead><tr><th>j</th><th>C</th><th>dim</th><th>K²</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td><td>32400</td></tr><tr><td>1</td><td>2</td><td>9</td><td>12544</td></tr><tr><td>2</td><td>6</td><td>25</td><td>0</td></tr><tr><td>3</td><td>12</td><td>28</td><td>11664</td></tr><tr><td>4</td><td>20</td><td>27</td><td>19600</td></tr><tr><td>5</td><td>30</td><td>22</td><td>0</td></tr><tr><td>6</td><td>42</td><td>13</td><td>186624</td></tr></tbody></table><h3>JSON receipt</h3><pre>{
+  "schema": "kkpr-grid-e47-stability-20261206",
+  "author": "Nicholas Kouns",
+  "carrier": 125,
+  "rank": 47,
+  "complement": 78,
+  "omega": "47/125",
+  "columns": [
+    "j",
+    "casimir",
+    "dimension",
+    "K_squared"
+  ],
+  "spectrum": [
+    [
+      0,
+      0,
+      1,
+      32400
+    ],
+    [
+      1,
+      2,
+      9,
+      12544
+    ],
+    [
+      2,
+      6,
+      25,
+      0
+    ],
+    [
+      3,
+      12,
+      28,
+      11664
+    ],
+    [
+      4,
+      20,
+      27,
+      19600
+    ],
+    [
+      5,
+      30,
+      22,
+      0
+    ],
+    [
+      6,
+      42,
+      13,
+      186624
+    ]
+  ],
+  "lambda_min_positive": 11664,
+  "lambda_max": 186624,
+  "epsilon_optimal": "1/99144",
+  "q_optimal": "15/17",
+  "residual_bounds": [
+    {
+      "n": 0,
+      "upper_bound": 1
+    },
+    {
+      "n": 55,
+      "upper_bound": 0.001024067473474842
+    },
+    {
+      "n": 110,
+      "upper_bound": 0.0000010487141902291462
+    },
+    {
+      "n": 165,
+      "upper_bound": 1.0739540911851765e-9
+    },
+    {
+      "n": 220,
+      "upper_bound": 1.0998014527879737e-12
+    }
+  ],
+  "evidence": {
+    "python_exact": "executed",
+    "lean": "not executed",
+    "coq": "not executed",
+    "quantum": "not executed",
+    "physical_grid": "not executed"
+  }
+}</pre><h3>Reproducible Python (executed)</h3><pre>from collections import Counter
+from fractions import Fraction as F
+m=Counter(j for l in range(5) for j in range(abs(l-2),l+3))
+rows=[(j,j*(j+1),m[j]*(2*j+1),((j*(j+1)-6)*(j*(j+1)-30))**2) for j in range(7)]
+a,b=min(r[3] for r in rows if r[3]),max(r[3] for r in rows)
+eps=F(2,a+b)
+q=max(abs(1-eps*r[3]) for r in rows if r[3])
+assert sum(r[2] for r in rows)==125
+assert sum(r[2] for r in rows if not r[3])==47
+assert (a,b,eps,q)==(11664,186624,F(1,99144),F(15,17))
+print(rows,eps,q,[(n,float(q**n)) for n in (55,110,165,220)])
+</pre></section></main></body></html>
