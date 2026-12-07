@@ -10,5 +10,16 @@
   "scoring": "paired MAE, RMSE, sign(pred-last) vs sign(actual-last), tolerance hit rate; zero sign explicit; report paired baseline differences and counts; daily block bootstrap when sufficient days; dependence and missingness disclosed",
   "target_count": 2000,
   "existing_ui": "Open-Meteo weather-driven illustrative model; not CAISO demand predictor; no E47 advantage claimed",
-  "attempts": "append-only distinct records, no UI edits"
+  "attempts": "append-only distinct records, no UI edits",
+  "amendments": [
+    {
+      "date": "2026-12-07",
+      "effective": "first commitment issued after this amendment is merged",
+      "change": "each commitment carries a ledger block: the RFC 9162 Merkle tree head (size, root) over the SHA-256 of every earlier commitment.json in issuance order, every attempt included; the SHA-256 of the immediately previous commitment; and the SHA-256 and byte length of runs.jsonl as the run found it. The RFC 3161 token over the commitment therefore timestamps the complete prior history and attempt log",
+      "purpose": "make removal, editing or reordering of earlier commitments, and rewriting of the attempt log, detectable by anyone holding SHA-256 and the TSA certificate chain; the commitments issued before the amendment are frozen as a set by the first ledgered commitment",
+      "unchanged": "model, baseline, targets, eligibility window, tolerance, scoring and target count",
+      "audit": "python3 tools/kkp/kkp_cli.py e4-audit grid/lab/forecast",
+      "also": "CAISO parser: the closing 00:00 row of a day file is dated to the following day; previously it would have overwritten the opening 00:00 value had CAISO filled it. CAISO leaves that row's demand empty and no commitment issued before this amendment has a sample or target at local 00:00, so no existing forecast or score changes"
+    }
+  ]
 }

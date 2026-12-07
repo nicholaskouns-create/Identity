@@ -1,0 +1,67 @@
+name: GRID E4 audit
+
+# Re-verifies the whole E4 campaign after every campaign run, with code that shares nothing with
+# the campaign: every RFC 3161 token and its window, every forecast re-derived from its frozen
+# CAISO snapshot, every actual from its observation file, the scorecard, and the complete-history
+# ledger. The audit job is read-only. The second job records the newest ledgered commitment in
+# Sigstore's public transparency log, so even the newest commitment cannot be withdrawn quietly;
+# it runs whether or not the audit passes, because publication must not depend on the outcome.
+
+on:
+  workflow_run:
+    workflows: ["GRID E4 prospective campaign"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'tools/kkp/**'
+      - 'grid/lab/forecast/campaign.py'
+      - 'grid/lab/forecast/e4_ledger.py'
+      - '.github/workflows/grid-e4-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grid-e4-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      head: ${{ steps.head.outputs.path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            grid/lab/forecast
+            tools/kkp
+      - name: Find the newest ledgered commitment
+        id: head
+        run: |
+          path=$(grep -l '"ledger"' grid/lab/forecast/receipts/*/commitment.json 2>/dev/null | sort | tail -n 1 || true)
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+      - name: Audit tokens, re-derived forecasts and scores, scorecard and ledger
+        run: python3 tools/kkp/kkp_cli.py e4-audit grid/lab/forecast
+
+  publish-head:
+    needs: audit
+    if: always() && needs.audit.outputs.head != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: grid/lab/forecast
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ needs.audit.outputs.head }}

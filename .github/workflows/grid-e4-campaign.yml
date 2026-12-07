@@ -31,6 +31,12 @@ jobs:
           git add grid/lab/forecast
           if ! git diff --cached --quiet; then
             git commit -m "GRID E4 campaign run ${GITHUB_RUN_ID}"
-            git pull --rebase
-            git push
+            # Other bots push to main too; retry so a race never drops this run's timestamped evidence.
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              if git pull --rebase && git push; then pushed=1; break; fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((attempt * 7))
+            done
+            [ "$pushed" = 1 ]
           fi

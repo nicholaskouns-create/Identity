@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from statistics import mean
+import e4_ledger
 UTC=timezone.utc
 P=Path(__file__).resolve().parent
 R=P/'receipts'; R.mkdir(exist_ok=True)
@@ -18,10 +19,13 @@ def demand(day):
     local=now().astimezone(ZoneInfo('America/Los_Angeles')).date()
     url='https://www.caiso.com/outlook/'+('current' if day==local else 'history/'+day.strftime('%Y%m%d'))+'/demand.csv'
     raw=fetch(url)
-    rows={}
+    rows={};prev=None;shift=0
     for row in csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))):
         try:
-            t=datetime.combine(day,datetime.strptime(row['Time'],'%H:%M').time())
+            tm=datetime.strptime(row['Time'],'%H:%M').time();m=tm.hour*60+tm.minute
+            if prev is not None and prev-m>720:shift+=1  # the closing 00:00 row is the next day's midnight
+            prev=m
+            t=datetime.combine(day+timedelta(days=shift),tm)
             z=ZoneInfo('America/Los_Angeles')
             a=t.replace(tzinfo=z,fold=0); b=t.replace(tzinfo=z,fold=1)
             if a.utcoffset()!=b.utcoffset(): continue
@@ -57,7 +61,8 @@ def spectral_trial():
 run={'id':'actions-'+os.environ.get('GITHUB_RUN_ID',iso(now()))+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','1'),'utc':iso(now()),'status':'blocked','eligible_added':0,'e4_receipts_added':0}
 run['spectral_trial']=spectral_trial()
 ledger=P/'runs.jsonl'
-history=[json.loads(x) for x in ledger.read_text().splitlines() if x.strip()]
+runs_at_start=ledger.read_bytes() if ledger.exists() else b''
+history=[json.loads(x) for x in runs_at_start.decode().splitlines() if x.strip()]
 try:
     # Reconcile existing tokens only; never request a retrospective timestamp.
     for d in sorted(R.iterdir()):
@@ -98,9 +103,13 @@ try:
         end=start+timedelta(minutes=5)
         d=R/start.strftime('%Y%m%dT%H%M%SZ')
         if d.exists():raise ValueError('target already attempted')
+        # Complete-history ledger (protocol amendment 2026-12-07): the tree head over every earlier
+        # commitment goes inside this one, so its RFC 3161 token timestamps the whole history.
+        try:prior=e4_ledger.block(R,runs_at_start)
+        except Exception as e:prior={'scheme':e4_ledger.SCHEME,'error':str(e)}
         d.mkdir(); (d/'input.csv').write_bytes(raw)
         ys=[v for k,v in samples]; slope=sum((i-5.5)*(v-mean(ys)) for i,v in enumerate(ys))/143
-        c=dict(model='temporal-linear-v1',issued=iso(now()),start=iso(start),end=iso(end),source=url,input_sha256=hashlib.sha256(raw).hexdigest(),samples=[[iso(k),v] for k,v in samples],candidate=mean(ys)+slope*(5.5+(end-samples[-1][0]).total_seconds()/300),baseline=ys[-1])
+        c=dict(model='temporal-linear-v1',issued=iso(now()),start=iso(start),end=iso(end),source=url,input_sha256=hashlib.sha256(raw).hexdigest(),samples=[[iso(k),v] for k,v in samples],candidate=mean(ys)+slope*(5.5+(end-samples[-1][0]).total_seconds()/300),baseline=ys[-1],ledger=prior)
         save(d/'commitment.json',c)
         cmd('openssl','ts','-query','-data',str(d/'commitment.json'),'-sha256','-cert','-out',str(d/'request.tsq'))
         req=urllib.request.Request('http://timestamp.digicert.com',data=(d/'request.tsq').read_bytes(),headers={'Content-Type':'application/timestamp-query'})
