@@ -1,0 +1,91 @@
+{
+  "schema": "kkpr-grid-e47-stability-20261206",
+  "author": "Nicholas Kouns",
+  "carrier": 125,
+  "rank": 47,
+  "complement": 78,
+  "omega": "47/125",
+  "columns": [
+    "j",
+    "casimir",
+    "dimension",
+    "K_squared"
+  ],
+  "spectrum": [
+    [
+      0,
+      0,
+      1,
+      32400
+    ],
+    [
+      1,
+      2,
+      9,
+      12544
+    ],
+    [
+      2,
+      6,
+      25,
+      0
+    ],
+    [
+      3,
+      12,
+      28,
+      11664
+    ],
+    [
+      4,
+      20,
+      27,
+      19600
+    ],
+    [
+      5,
+      30,
+      22,
+      0
+    ],
+    [
+      6,
+      42,
+      13,
+      186624
+    ]
+  ],
+  "lambda_min_positive": 11664,
+  "lambda_max": 186624,
+  "epsilon_optimal": "1/99144",
+  "q_optimal": "15/17",
+  "residual_bounds": [
+    {
+      "n": 0,
+      "upper_bound": 1
+    },
+    {
+      "n": 55,
+      "upper_bound": 0.001024067473474842
+    },
+    {
+      "n": 110,
+      "upper_bound": 0.0000010487141902291462
+    },
+    {
+      "n": 165,
+      "upper_bound": 1.0739540911851765e-9
+    },
+    {
+      "n": 220,
+      "upper_bound": 1.0998014527879737e-12
+    }
+  ],
+  "evidence": {
+    "python_exact": "executed",
+    "lean": "not executed",
+    "coq": "not executed",
+    "quantum": "not executed",
+    "physical_grid": "not executed"
+  }
+}
