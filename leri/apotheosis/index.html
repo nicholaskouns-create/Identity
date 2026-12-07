@@ -60,4 +60,35 @@ for s in [{11664:28,12544:9,19600:27,32400:1,186624:13},
                    for l,m in s.items())) for n in range(220))
     tail=16*r*float(F(15,17)**220)
     print(r,L,tail,L/r)
-    assert r&lt;=L+tail and L&lt;=16*r</pre><p>Analytic proof plus executed spectral-coordinate numerical witness; no new compiler or quantum run.</p></section></main></html>
+    assert r&lt;=L+tail and L&lt;=16*r</pre><p>Analytic proof plus executed spectral-coordinate numerical witness; no new compiler or quantum run.</p></section><section id="remaining-clock-coherence"><h2>Coherence in remaining intrinsic time · 06 December 2026</h2><p>For either joint operator, let p=‖Px₀‖²&gt;0, rₙ=‖QTⁿx₀‖ and Dₙ=L∞−Lₙ. Applying the sharp arc-length theorem to the restarted state xₙ gives rₙ≤Dₙ≤16rₙ. Substitution into cₙ=p/(p+rₙ²) eliminates the external iteration from the bounds:</p><pre>p/(p+Dₙ²) ≤ cₙ ≤ p/(p+Dₙ²/256)</pre><p>Both envelopes are sharp: the lower is attained by a single nonnegative complementary Euler mode and the upper by the mode −15/17, with nonzero kernel support. This is an envelope, not a universal single-valued clock law: different spectral preparations can have different coherence at the same remaining length. Dₙ is the remaining accumulated displacement, not physical time. The historical motivation is the <a href="https://docs.google.com/document/d/1Lo6j4u89kX86ZyyqRwgU81_UYVrKig0Uht3g9fWv-1Q/edit">Apotheosis Primer</a>, reopened for this extension.</p><p>Executed Python witness: independent integer weight census, exact rational contraction factors, and binary64 trajectory sums of 400 terms at each of 221 checkpoints per operator. All 442 checkpoint tests passed (floating-point tolerance 1e−13 for length ratios and 1e−15 for coherence). At n=10, A: D≈1.4848308970557655, c≈0.9164261085489915; B: D≈1.4876429452034192, c≈0.4843217786910597. The omitted analytic tail is at most 16rₙ(15/17)^400; rounding error is separate.</p><pre>from fractions import Fraction as F
+from math import sqrt, fsum
+from collections import Counter
+from itertools import product, combinations_with_replacement
+def spins(w):
+    c=Counter(map(sum,w))
+    return [c[j]-c[j+1] for j in range(7)]
+A,B=Counter(),Counter()
+for j,(f,s) in enumerate(zip(spins(product(range(-2,3),repeat=3)),
+                             spins(combinations_with_replacement(range(-2,3),3)))):
+    a=((j*(j+1)-6)*(j*(j+1)-30))**2
+    d=2*j+1
+    A[a]+=d*f
+    if s: B[a]+=d*s
+    if f&gt;s: B[a+11664]+=d*(f-s)
+assert sorted(B.items())==[(0,5),(11664,49),(19600,9),(23328,21),
+                           (24208,9),(31264,18),(32400,1),(186624,13)]
+for name,S in [('A',A),('B',B)]:
+    t={l:1-F(l,99144) for l in S if l}
+    assert max(map(abs,t.values()))==F(15,17)
+    p=S[0]/125
+    for n in range(221):
+        r=sqrt(sum(S[l]/125*float(v)**(2*n) for l,v in t.items()))
+        D=fsum(sqrt(sum(S[l]/125*float(1-v)**2*float(v)**(2*k)
+                        for l,v in t.items())) for k in range(n,n+400))
+        c=p/(p+r*r)
+        lo=p/(p+D*D)
+        hi=p/(p+(D/16)**2)
+        assert r&lt;=D*(1+1e-13) and D&lt;=16*r*(1+1e-13)
+        assert lo&lt;=c+1e-15 and c&lt;=hi+1e-15
+        if n in (0,10,50): print(name,n,D,c,lo,hi)
+    print(name,'221 checkpoints passed')</pre><p>Analytic theorem and executed numerical witness; no new quantum or proof compiler run.</p></section></main></html>
