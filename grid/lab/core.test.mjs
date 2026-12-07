@@ -109,3 +109,8 @@ test("the page embeds the original modules, unchanged", () => {
   assert.ok(html.includes(css));
   assert.match(html, /KKP-GRID-LAB-MIRROR/);
 });
+
+test("embed.mjs rebuilds the published page byte for byte", async () => {
+  const { build } = await import("./embed.mjs");
+  assert.equal(build(), readFileSync(new URL("./index.html", import.meta.url), "utf8"));
+});

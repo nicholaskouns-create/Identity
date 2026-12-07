@@ -4,7 +4,7 @@ Additive instrument on the [live Grid monitor](https://nicholaskouns-create.gith
 
 Open it at **https://nicholaskouns-create.github.io/Identity/grid/lab/**.
 
-The same page is the local mirror. `index.html` embeds `core.js`, `ui.js` and `lab.css` unchanged, so opening that file from a clone of the repository runs the identical instrument, including where a browser will not load an ES module from `file://`. Rebuild the embed with `node grid/lab/embed.mjs` after editing the siblings. The tests import the siblings, not the page.
+The same page is the local mirror. `index.html` embeds `core.js`, `ui.js` and `lab.css` unchanged, so opening that file from a clone of the repository runs the identical instrument, including where a browser will not load an ES module from `file://`. Rebuild the page with `node grid/lab/embed.mjs` after editing the siblings; it reproduces the published `index.html` byte for byte, including the E4 campaign clock and the receipt and verifier scripts, and `node --test grid/lab/core.test.mjs` fails if the two ever differ. The tests import the siblings, not the page.
 
 It does not replace the map, the outage feed or the certified spectral monitor. It adds the next layer: a numerical twin, a forecast, a dispatch, a comparison of two solvers, and a joint kernel whose dimension is computed.
 
@@ -30,11 +30,25 @@ The Python reconstruction computes the IEEE 14-bus weighted Laplacian from 20 br
 
 Run from repository root: `python -m pip install numpy scipy cryptography && python grid/lab/spectral-continuity/grid_quantum_validation.py`.
 
+## Chained ledger and verifier
+
+**Sign current twin receipt** (Twin and Proof views) signs a KKP-SIGNED-RECEIPT-1 with a key that never leaves the browser and chains it to the previous receipt through `prevSha256`. The ledger lives in this browser's IndexedDB, survives reloads, and stays a single chain when several tabs sign at once. The verifier below the laboratory (`ledger-verifier.js`) checks receipts, ledgers and KKP-AUDIT-CERTIFICATE-1 certificates in the browser:
+
+- every accepted key-fingerprint form, digest form and signature encoding;
+- links between receipts, and receipts loaded as separate files are put back in chain order;
+- a certificate's own entries against its Merkle root and verdict.
+
+It also exports a signed audit certificate under an auditor key that stays the same in this browser. Nothing is uploaded, and values from a receipt are shown only as text. A pass proves integrity and order, not who signed. `tools/kkp/kkp_cli.py verify` runs the same checks offline. `tools/grid/test_lab_verifier_browser.mjs` exercises all of it in a real browser.
+
 ## Detached signed receipt export (KKP-GRID-LAB-RECEIPT-1)
 
 The Proof view now has a **Download signed receipt + RO-Crate** button. It signs the exact downloaded UTF-8 receipt payload with browser WebCrypto ECDSA P-256, verifies the result immediately, and downloads the receipt JSON, a detached signature envelope (public JWK, IEEE-P1363 signature, SHA-256), and RO-Crate 1.1 JSON-LD metadata. The private key is ephemeral and is not exported. This provides independent content-integrity checking relative to the embedded public key, not authenticated identity or post-quantum security. Browser multi-download permissions may need to be enabled. HTTPS is required for WebCrypto.
 
 Related research: [AES × KKP-R spectral constraint instrument](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/). This is additive and does not change the separate live GRID landing page.
+
+## E4 complete-history ledger (protocol amendment, 2026-12-07)
+
+From the first commitment issued after this amendment, each E4 commitment carries the RFC 9162 tree head over every earlier commitment and the SHA-256 of `runs.jsonl` as its run found it. Its DigiCert RFC 3161 token therefore timestamps the complete history, not one forecast. Model, targets, windows and scoring are unchanged. `python3 tools/kkp/kkp_cli.py e4-audit grid/lab/forecast` checks everything, and the GRID E4 audit workflow runs it after every campaign run.
 
 ## Evidence
 

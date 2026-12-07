@@ -1,21 +1,24 @@
-// Rebuild grid/lab/index.html from the original modules.
-// The page contains those files unchanged so GitHub Pages and a local open run the same code.
+// Rebuild grid/lab/index.html from its parts. The page embeds core.js, ui.js and lab.css byte for byte,
+// so GitHub Pages and a page opened from a clone run the same code. The blocks around them (the E4
+// campaign clock, the signed-receipt and ledger-verifier scripts, the research link) live here too, so
+// running this script reproduces the published page exactly; grid/lab/core.test.mjs checks that it does.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dir = dirname(fileURLToPath(import.meta.url));
-const core = readFileSync(join(dir, "core.js"), "utf8");
-const ui = readFileSync(join(dir, "ui.js"), "utf8");
-const css = readFileSync(join(dir, "lab.css"), "utf8");
 
-for (const [name, src] of [["core.js", core], ["ui.js", ui]]) {
-  if (/<\/script/i.test(src)) throw new Error(`${name} contains a script end tag and cannot be embedded raw`);
-}
-if (/<\/style/i.test(css)) throw new Error("lab.css contains a style end tag");
-if (!ui.includes('from "./core.js"')) throw new Error("ui.js no longer imports ./core.js");
+export function build() {
+  const core = readFileSync(join(dir, "core.js"), "utf8");
+  const ui = readFileSync(join(dir, "ui.js"), "utf8");
+  const css = readFileSync(join(dir, "lab.css"), "utf8");
+  for (const [name, src] of [["core.js", core], ["ui.js", ui]]) {
+    if (/<\/script/i.test(src)) throw new Error(`${name} contains a script end tag and cannot be embedded raw`);
+  }
+  if (/<\/style/i.test(css)) throw new Error("lab.css contains a style end tag");
+  if (!ui.includes('from "./core.js"')) throw new Error("ui.js no longer imports ./core.js");
 
-const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -33,6 +36,7 @@ ${css}</style>
 <header class="bar">
   <div>
     <a class="kicker" href="../">◇ Grid · live monitor</a>
+    <a class="kicker" href="../../network-observatory/" style="display:inline-block;margin-left:14px">Network Observatory ↗</a>
     <h1>GRID</h1>
     <span class="tagline">Observation, then a twin, then a proof. The kernel dimension is computed.</span>
   </div>
@@ -40,17 +44,60 @@ ${css}</style>
     <li>Observe</li><li>Reconstruct</li><li>Anticipate</li><li>Simulate</li><li>Verify</li><li>Discover</li>
   </ol>
 </header>
+<section id="grid-e4-clock" aria-label="Prospective campaign clock" style="padding:12px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted)">
+  <span class="kicker">E4 · prospective campaign</span>
+  <div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin:6px 0">
+    <span>UTC <strong id="e4-now">—</strong></span>
+    <span>Nominal runner slot <strong id="e4-slot">—</strong></span>
+    <span>Nominal target <strong id="e4-target">—</strong></span>
+    <span>Scored <strong id="e4-count">—</strong></span>
+    <span>Verified receipts <strong id="e4-receipts">—</strong></span>
+  </div>
+  <div id="e4-status" role="status">Loading persisted scorecard…</div>
+  <div>Device clock and nominal schedule only; actual commitments require independent timestamp verification.</div>
+  <a href="forecast/scorecard.json">Scorecard</a> · <a href="forecast/runs.jsonl">Run ledger</a> · <a href="https://github.com/nicholaskouns-create/Identity/actions/workflows/grid-e4-campaign.yml">Hosted execution</a>
+</section>
+<script>
+(() => {
+  const el=id=>document.getElementById(id);
+  const fmt=d=>d.toISOString().replace('T',' ').slice(0,19)+' UTC';
+  function tick(){
+    const n=new Date(), slot=new Date(n);
+    slot.setUTCMinutes(17,0,0);
+    if(slot<=n)slot.setUTCHours(slot.getUTCHours()+1);
+    const target=new Date(slot);target.setUTCMinutes(0,0,0);target.setUTCHours(target.getUTCHours()+1);
+    const seconds=Math.ceil((slot-n)/1000);
+    el('e4-now').textContent=fmt(n);
+    el('e4-slot').textContent=fmt(slot)+' · '+Math.floor(seconds/60)+'m '+seconds%60+'s';
+    el('e4-target').textContent=fmt(target)+' (not a commitment)';
+  }
+  async function refresh(){
+    try{
+      const response=await fetch('forecast/scorecard.json?refresh='+Date.now(),{cache:'no-store'});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const s=await response.json();
+      el('e4-count').textContent=(s.verified_scored_cases??'unknown')+' / '+(s.target??2000);
+      el('e4-receipts').textContent=s.verified_e4_receipts??'unknown';
+      el('e4-status').textContent='Persisted as of '+(s.as_of_utc??'unknown')+' · runs '+(s.recoverable_runs??'unknown')+' · blocked '+(s.blocked??'unknown')+' · pending '+(s.pending??'unknown');
+    }catch(e){el('e4-status').textContent='Scorecard unavailable; displayed counts may be stale. '+e.message;}
+  }
+  tick();refresh();setInterval(tick,1000);setInterval(refresh,60000);
+})();
+</script>
 <div class="shell">
   <nav class="modes" id="modes" aria-label="Laboratory sections"></nav>
   <main id="main" tabindex="-1">
     <p class="lead">Opening the laboratory.</p>
   </main>
 </div>
+<div class="kkp-dock"><section id="kkp-verifier" aria-label="Signed receipt and chained ledger verifier"><noscript>The ledger verifier runs in the browser and needs JavaScript.</noscript></section></div>
 <noscript><p class="banner">This laboratory runs in the browser and needs JavaScript. The original modules are embedded in this file.</p></noscript>
 <script type="text/plain" id="kkp-grid-core">
 ${core}</script>
 <script type="text/plain" id="kkp-grid-ui">
 ${ui}</script>
+<script src="../receipt-signer.js"></script>
+<script src="ledger-verifier.js"></script>
 <script type="module">
 const core = document.getElementById("kkp-grid-core").textContent.replace(/^\\n/, "");
 const ui = document.getElementById("kkp-grid-ui").textContent.replace(/^\\n/, "");
@@ -59,9 +106,15 @@ const linked = ui.replace('from "./core.js"', "from " + JSON.stringify(coreUrl))
 const uiUrl = URL.createObjectURL(new Blob([linked], { type: "text/javascript" }));
 await import(uiUrl);
 </script>
+
+<aside id="e47-stability-research-20261206" style="margin:1rem auto;padding:1rem;max-width:70rem;border:1px solid currentColor;border-radius:.5rem"><a href="https://nicholaskouns-create.github.io/Identity/grid/stability-formalism/" style="color:inherit">E₄₇ · Power-system stability and spectral convergence — formalism, exact data and diagrams</a></aside>
 </body>
 </html>
 `;
+}
 
-writeFileSync(join(dir, "index.html"), html);
-console.log("wrote", join(dir, "index.html"), html.length);
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const html = build();
+  writeFileSync(join(dir, "index.html"), html);
+  console.log("wrote", join(dir, "index.html"), html.length);
+}

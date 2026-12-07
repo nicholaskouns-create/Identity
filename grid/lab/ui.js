@@ -446,10 +446,27 @@ function render() {
   if (!renderers[state.view]) state.view = "twin";
   renderModes();
   main.innerHTML = renderers[state.view]();
+  if (["twin", "proof"].includes(state.view)) mountLocalReceipt(main);
   const path = location.pathname;
   if (path.endsWith("index.html") || path.includes("/grid-lab") || path.includes("/grid/lab")) {
     history.replaceState(null, "", `#${state.view}`);
   }
+}
+
+// Signed computational evidence: every receipt signed here is chained to the one before it in this
+// browser's Grid Lab ledger (grid/receipt-signer.js); the verifier below the laboratory audits it.
+function mountLocalReceipt(main) {
+  main.insertAdjacentHTML("beforeend", `<div class="panel" style="margin-top:12px" id="local-receipt">
+  <h2>Signed computational evidence</h2>
+  <div class="row">
+    <button class="btn primary" type="button" data-sign>Sign current twin receipt</button>
+    <button class="btn" type="button" data-kkp-verify-latest>Verify latest</button>
+    <button class="btn" type="button" data-kkp-audit-ledger>Audit chained ledger</button>
+    <label class="field">Import signed JSON <input type="file" accept=".json,application/json"></label>
+  </div>
+  <p class="note" data-status role="status">Local browser key · each receipt chains to the one before it · integrity, not signer identity.</p>
+</div>`);
+  window.KKPReceipt?.mount(document.getElementById("local-receipt"), "grid-lab", () => receiptBody(twinCase()), { ledger: "grid-lab" });
 }
 
 document.addEventListener("click", (event) => {

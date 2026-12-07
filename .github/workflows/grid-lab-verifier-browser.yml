@@ -1,0 +1,54 @@
+name: Grid Lab Verifier Browser End-to-End
+# Signs, chains, tampers with and verifies receipts in a real browser, checks the monitor's import,
+# cross-checks the browser's ledger and certificate with tools/kkp/kkp_cli.py, and runs the unit tests
+# that keep grid/lab/index.html reproducible from its parts.
+on:
+  push:
+    paths:
+      - '.github/workflows/grid-lab-verifier-browser.yml'
+      - 'grid/receipt-signer.js'
+      - 'grid/index.html'
+      - 'grid/lab/*.js'
+      - 'grid/lab/*.mjs'
+      - 'grid/lab/*.css'
+      - 'grid/lab/index.html'
+      - 'tools/kkp/**'
+      - 'tools/grid/test_lab_verifier_browser.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lab unit tests (the page rebuilds from its parts byte for byte)
+        run: node --test grid/lab/core.test.mjs
+      - name: Install browser and the CLI's dependency
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python -m pip install cryptography
+      - name: CLI unit tests (RFC 8785, RFC 9162, proofs, certify, E4 parsing)
+        run: python3 tools/kkp/test_kkp_cli.py
+      - name: Serve exact checked-out site
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/grid-http.log 2>&1 &
+          sleep 3
+          curl --fail --silent http://127.0.0.1:8765/grid/lab/ >/dev/null
+      - name: Sign, chain, tamper and verify in a real browser
+        run: node tools/grid/test_lab_verifier_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grid-lab-verifier-browser
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
