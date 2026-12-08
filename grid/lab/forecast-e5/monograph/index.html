@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b0d">
+<title>GRID E5 · The prospective cryptographic oracle</title>
+<meta name="description" content="A formal monograph on the GRID E5 prospective forecasting experiment, rational prediction, temporal witnessing, content-addressed observation and independent replay.">
+<link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/grid/lab/forecast-e5/monograph/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="The Mathematical City · Grid Lab">
+<meta property="og:title" content="GRID E5 · The prospective cryptographic oracle">
+<meta property="og:description" content="Formal architecture, mathematical propositions, experimental protocol and reproducibility of sealed forecasts against CAISO demand.">
+<meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/grid/lab/forecast-e5/monograph/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  color-scheme: dark;
+  --bg: #090b0d; --surface: #12161b; --surface-2: #181e24; --line: #2a3438; --grid: #232c31; --axis: #3d4a50;
+  --text: #e7ecea; --muted: #9aaba6; --accent: #9de7d9; --brass: #d4b483;
+  --s-candidate: #00a888; --s-e4: #e76624; --s-e47: #338ced; --s-persist: #d28e05;
+  --sans: "IBM Plex Sans", system-ui, sans-serif; --serif: Newsreader, Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 16px/1.55 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
+header { padding: 28px 0 22px; border-bottom: 1px solid var(--line); }
+.kicker { font: 500 11px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+h1 { font: 400 clamp(38px, 6.4vw, 64px)/0.95 var(--serif); letter-spacing: -0.025em; margin: 10px 0 12px; }
+h1 em { color: var(--accent); }
+.lede { max-width: 62ch; color: #cdd6d3; margin: 0; font-size: 17px; }
+h2 { font: 400 28px/1.15 var(--serif); margin: 44px 0 6px; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 16px; max-width: 70ch; font-size: 15px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 22px; }
+.strip div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
+.strip span { display: block; font: 500 10.5px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.strip strong { display: block; font: 400 19px/1.35 var(--mono); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.strip small { color: var(--muted); font: 12px var(--mono); }
+.status { font: 12px/1.5 var(--mono); color: var(--muted); margin: 10px 2px 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { font: 500 10.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--grid); text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.name { font-family: var(--sans); }
+.key { display: inline-block; width: 16px; height: 2px; border-radius: 1px; vertical-align: middle; margin-right: 9px; position: relative; top: -2px; }
+.badge { font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 3px 7px; margin-left: 8px; }
+.desc { display: block; color: var(--muted); font-size: 12.5px; white-space: normal; max-width: 44ch; }
+.note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; min-width: 190px; box-shadow: 0 12px 28px rgba(0,0,0,.35); opacity: 0; transition: opacity .12s; }
+.tip .when { color: var(--muted); font: 11px var(--mono); margin-bottom: 5px; }
+.tip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip .row b { font: 500 13px var(--mono); color: var(--text); }
+.tip .row span { color: var(--muted); }
+.empty { color: var(--muted); font-size: 14px; padding: 34px 6px; text-align: center; }
+.pairs { display: grid; gap: 1px; background: var(--grid); border-radius: 10px; overflow: hidden; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; background: var(--surface); padding: 11px 14px; font-size: 14px; }
+.pair .v { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.pair .ci { font-family: var(--mono); color: var(--muted); text-align: right; font-size: 12.5px; }
+.st { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.st.scored { color: var(--accent); }
+.st.pending { color: var(--brass); }
+.st.missing, .st.unverified { color: #e7a097; }
+.seal { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.seal li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14.5px; }
+.seal li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 14px; top: 12px; font: 500 12px var(--mono); color: var(--accent); }
+.seal b { font-weight: 600; }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 20px; }
+@media (max-width: 620px) {
+  .pair { grid-template-columns: 1fr auto; }
+  .pair .ci { grid-column: 1 / -1; text-align: left; }
+  #race th:nth-child(3), #race td:nth-child(3), #race th:nth-child(5), #race td:nth-child(5), #race th:nth-child(6), #race td:nth-child(6) { display: none; }
+  #race th { white-space: normal; }
+  #race td.name { white-space: normal; min-width: 130px; }
+  .strip div:last-child { grid-column: 1 / -1; }
+  #race th, #race td { padding-left: 6px; padding-right: 6px; }
+  .card { padding: 14px 12px 10px; }
+  .badge { display: inline-block; margin: 4px 0 0; }
+}
+
+article {max-width: 76ch; margin:0 auto}
+article p {margin:12px 0 16px; line-height:1.7}
+article h2 {scroll-margin-top:20px; margin-top:42px; border-top:1px solid var(--line); padding-top:20px}
+article h3 {font:400 22px/1.2 var(--serif); margin:25px 0 8px}
+.byline {font:12px/1.6 var(--mono);color:var(--muted);margin-top:18px}
+.toc {display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:6px 20px;margin:0;padding-left:24px;font-size:14px}
+.eq {background:#0c1014;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;font:400 19px/1.55 var(--serif);overflow-x:auto}
+.eq div+div {margin-top:6px}
+.label {display:block;color:var(--accent);font:500 11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.proposition {border-left:2px solid var(--accent);padding:12px 16px;background:var(--surface);margin:20px 0;border-radius:0 9px 9px 0}
+.proposition p {margin:8px 0}
+article code, pre {font-family:var(--mono);font-size:12px}
+pre {padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto;line-height:1.7}
+.hash {overflow-wrap:anywhere;font:12px/1.6 var(--mono);color:var(--accent)}
+.flow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.flow div {border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;font-size:13px}
+.flow strong {display:block;color:var(--accent);font:500 12px var(--mono);margin-bottom:5px}
+.flow small {color:var(--muted)}
+article ul, article ol {padding-left:24px}
+article li {margin:6px 0}
+.refs li {overflow-wrap:anywhere}
+@media(max-width:620px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.eq{font-size:17px}.wrap{padding:0 16px 40px}}
+@media print { :root{color-scheme:light;--bg:white;--surface:#f5f5f5;--surface-2:#eee;--text:#111;--muted:#444;--line:#bbb;--grid:#ddd;--accent:#065c52;--brass:#694919} .wrap{max-width:none;padding:0} article{max-width:none} .eq{background:#f5f5f5} .lede{color:#222} .card,.eq,.proposition,.flow{break-inside:avoid} a{color:#065c52} header,footer{border-color:#bbb} h2,h3{break-after:avoid} }
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<a class="kicker" href="../../">◇ GRID laboratory</a> <a class="kicker" style="margin-left:14px" href="../">E5 · live scoreboard ↗</a>
+<h1>The prospective <em>cryptographic oracle.</em></h1>
+<p class="lede">An exact and replayable experimental architecture for binding mathematical predictions to future observations of physical infrastructure.</p>
+<p class="byline">Nicholas Shane Kouns, DO · AIMS Research Institute · KKP-R / E47<br>Research monograph · 8 December 2026 · Version 1.0</p>
+<div class="strip"><div><span>Carrier / model</span><strong>125 lags</strong></div><div><span>Witness window</span><strong>≥ 30 min</strong></div><div><span>Target</span><strong>5 min</strong></div><div><span>Registered cases</span><strong>2,000</strong></div></div>
+</header>
+<article>
+<section id="abstract"><h2>Abstract</h2>
+<p>GRID E5 implements a prospective, cryptographically witnessed forecasting experiment on California Independent System Operator (CAISO) system demand. Four predictors operate on a common frozen information set: an exact rational harmonic-weather regression, an exact affine temporal extrapolator, persistence, and a 125-lag floating-point companion predictor associated with the E47 protected-memory formalism. A commitment binds their outputs, source byte hashes, temporal coordinates, and prior ledger state. RFC 3161 time-stamping provides an external existence witness; RFC 9162 Merkle construction and a signed E47 NodeClock receipt bind successive records; Sigstore attestation supplies workflow provenance. Once the target interval closes, a published CAISO observation is frozen and scored. A separate read-only workflow re-derives forecasts and checks the evidence. We formalize the resulting commit–observe–verify architecture, distinguish algebraic reproducibility from empirical predictive power, and state the conditions under which the record establishes prospective experimental evidence.</p>
+<p class="note">Keywords: prospective forecasting · content addressing · rational arithmetic · temporal provenance · E47 · cryptographic commitments · empirical falsifiability.</p></section>
+<nav class="card" aria-label="Contents"><span class="label">Contents</span><ol class="toc">
+<li><a href="#architecture">Experimental architecture</a></li><li><a href="#data">Information and time</a></li><li><a href="#models">Four predictive operators</a></li><li><a href="#e47">E47 decomposition</a></li><li><a href="#commit">Cryptographic construction</a></li><li><a href="#theorems">Formal propositions</a></li><li><a href="#score">Observation and inference</a></li><li><a href="#evidence">Recorded empirical evidence</a></li><li><a href="#audit">Reproduction and boundaries</a></li><li><a href="#references">References and sources</a></li></ol></nav>
+<section id="architecture"><h2>01 · Experimental architecture</h2>
+<p>A prediction is epistemically useful when its issue time, content, and evaluation rule are independently inspectable. E5 operationalizes this property as a recurring sequence, not a retrospective fit. E4 remains an independent campaign; its affine model is recomputed as one comparator in E5. The word oracle denotes the deterministic evaluation and commitment interface, not infallible foreknowledge or a quantum computational oracle.</p>
+<div class="flow" aria-label="Six-stage conceptual correspondence"><div><strong>Σ · Aggregate</strong><small>Demand, weather and alerts</small></div><div><strong>Γ · Normalize</strong><small>Freeze bytes and encode values</small></div><div><strong>Λ · Predict</strong><small>Four model operators</small></div><div><strong>Ψ · Commit</strong><small>Ledger, clock and witnesses</small></div><div><strong>Ωₑ · Resolve</strong><small>Published actual and residual</small></div><div><strong>α · Continue</strong><small>Audit and next experiment</small></div></div>
+<p class="note">This is a conceptual mapping to KKP-R, not an assertion that every stage implements the original spectral contraction.</p>
+<div class="eq"><div>Xᵢ → (ŷᵢ⁽¹⁾, …, ŷᵢ⁽⁴⁾) → Cᵢ → Wᵢ → yᵢ → Eᵢ → Aᵢ</div><div>F : information × target → forecast; &nbsp; V : evidence → {accept, reject}</div></div>
+</section>
+<section id="data"><h2>02 · Information and temporal domain</h2>
+<p>Let aᵢ be the as-of instant, uᵢ the issue instant, sᵢ the start of the target, and bᵢ its end. The target is the first UTC hour boundary at least 30 minutes after aᵢ; bᵢ is five minutes later. The scheduled runner starts at minute 41 each hour; push and manual dispatch can also initiate runs. The target rule, rather than scheduler punctuality, fixes eligibility. The target demand is the CAISO published Current demand at bᵢ, expressed in MW.</p>
+<div class="eq"><div>sᵢ = min {s ∈ UTC hour boundaries : s ≥ aᵢ + 1800 s}</div><div>bᵢ = sᵢ + 300 s</div><div>t<sub>last</sub> ≤ aᵢ ≤ uᵢ ≤ t<sub>tick</sub> ≤ t<sub>TSA</sub> ≤ sᵢ − 1800 s</div></div>
+<p>The information set comprises eight California-local CAISO day files, a five-city Open-Meteo series (Los Angeles, San Francisco, Sacramento, San Diego and Fresno), and NWS California alerts. Demand rows later than aᵢ are excluded from training. The candidate uses archived weather analysis for historical rows and the frozen weather forecast for the target; the alerts enter descriptive stratification, not fitting. UTC conversion handles midnight rollover and excludes ambiguous local times. The E4 comparator needs 12 consecutive five-minute observations, with the newest no more than 15 minutes old.</p>
+<p>Every fetched byte sequence B is stored gzip-compressed under its SHA-256 digest of the uncompressed bytes; each citation records its URL, length and digest. This is a commitment to a particular published representation, rather than proof that the upstream measurement is physically error-free.</p>
+<div class="eq">d(B) = SHA-256(B), &nbsp; |B| = n; &nbsp; Dᵢ = {(URLⱼ, nⱼ, d(Bⱼ))}</div>
+</section>
+<section id="models"><h2>03 · Four predictive operators</h2>
+<h3>3.1 · Exact harmonic-weather regression</h3>
+<p>Let k denote a local five-minute slot (0 through 287), T the mean temperature across the five cities, R the mean precipitation, and w the weekend indicator. Write cⱼ and sⱼ for the certified rational rounding of cosine and sine of 2πj/288 to the nearest multiple of 10⁻¹². The table is defined by the Euler series brackets and Taylor bounds in <a href="../exact_trig.py">exact_trig.py</a>; the model uses the rounded values, not an exact representation of the transcendental functions.</p>
+<div class="eq"><div>φ(k,T,R) = (1,cₖ,sₖ,c₂ₖ,s₂ₖ,c₃ₖ,s₃ₖ,w,</div><div>max(T−18,0), max(18−T,0), R)ᵀ ∈ ℚ¹¹.</div><div>XᵀX β = Xᵀy; &nbsp; ŷ<sub>HW</sub> = φ(bᵢ)ᵀβ ∈ ℚ.</div></div>
+<p>Rows require matched weather and at least 576 observations. Gauss–Jordan elimination over fractions solves the normal equations; nonpivot coefficients are set to zero and recorded. If rank is deficient, the normal equations remain consistent since ker(XᵀX)=ker(X) over the rationals, so im(XᵀX)=im(Xᵀ). The deterministic pivot rule selects one solution; predictions outside the training row space may depend on that convention.</p>
+<h3>3.2 · Temporal linear and persistence</h3>
+<p>For the last twelve observations y₀,…,y₁₁ at uniform five-minute cadence, let ȳ be their mean and h the number of five-minute intervals from the last reading to the target end. Since Σⱼ₌₀¹¹(j−11/2)²=143, the exact slope and forecasts are</p>
+<div class="eq"><div>m = (1/143) Σⱼ₌₀¹¹ (j−11/2)(yⱼ−ȳ)</div><div>ŷ<sub>linear</sub> = ȳ + m(11/2+h)</div><div>ŷ<sub>persist</sub> = y₁₁.</div></div>
+<h3>3.3 · E47 protected-memory companion</h3>
+<p>For a trailing consecutive sequence of 500–2,016 values, normalize zⱼ=(yⱼ−μ)/σ using the training mean and population standard deviation. For nonzero σ, construct 125-dimensional lag rows and response vector r. The ridge coefficient w and companion transition F are</p>
+<div class="eq"><div>w=(ZᵀZ+I₁₂₅)⁻¹Zᵀr</div><div>F = [ wᵀ ; I₁₂₄ | 0 ] ∈ ℝ¹²⁵ˣ¹²⁵</div><div>x₀=(zₙ,zₙ₋₁,…,zₙ₋₁₂₄)ᵀ</div><div>ŷ<sub>E47</sub> = μ+σ e₁ᵀ Fʰ x₀.</div></div>
+<p>Ridge regularization makes the coefficient system positive definite in exact real arithmetic. The deployed model uses NumPy floating point, iterates F directly, commits the decimal representation, and is audited to 10⁻⁶ MW. It is not one of the three rational-arithmetic forecasts. Insufficient consecutive observations yield an absent E47 prediction rather than a fabricated value.</p>
+</section>
+<section id="e47"><h2>04 · E47 and complementary predictive memory</h2>
+<p>The parent E47 construction is the spin-2 tensor carrier ℋ=V₂⊗V₂⊗V₂ of dimension 125. For the total SU(2) Casimir C, define K=(C−6I)(C−30I). The kernel consists of five spin-2 copies and two spin-5 copies. Let P be its orthogonal projector and Q=I−P.</p>
+<div class="eq"><div>ℋ ≅ V₀ ⊕ 3V₁ ⊕ 5V₂ ⊕ 4V₃ ⊕ 3V₄ ⊕ 2V₅ ⊕ V₆</div><div>rank(P)=25+22=47; &nbsp; rank(Q)=78; &nbsp; PQ=QP=0.</div><div>P²=P=P†; &nbsp; Q²=Q=Q†.</div></div>
+<div class="proposition"><span class="label">Proposition · exact complementary evolution</span><p>For any linear F on the carrier and x₀=p₀+q₀ with p₀=Px₀ and q₀=Qx₀, the two-sector recursion</p><div class="eq"><div>pₙ₊₁=PFPpₙ+PFQqₙ</div><div>qₙ₊₁=QFPpₙ+QFQqₙ</div><div>pₙ+qₙ=Fⁿx₀</div></div><p><strong>Proof.</strong> The identity holds at n=0. Adding the two equations yields (P+Q)F(P+Q)(pₙ+qₙ)=F(pₙ+qₙ); induction completes the proof. □</p></div>
+<p>The decomposition is an exact representation of the full transition, including cross-sector transfer. A closed protected sector requires QFP=0, which is not assumed for arbitrary fitted F. The deployed E5 model evaluates Fʰ directly, so the theorem supplies a mathematical connection to complementary memory rather than evidence that explicit spectral projection or a quantum circuit executed in the live forecasting code. A future paired experiment could measure P/Q contributions without changing the existing campaign.</p>
+</section>
+<section id="commit"><h2>05 · Cryptographic and temporal construction</h2>
+<p>For commitment object Cᵢ, the canonical encoding uses sorted JSON keys, compact separators and UTF-8. The hash of the clock-free commitment is bound to the clock action. The final serialized commitment file is the byte sequence witnessed by the timestamp token and attestation. The distinction between the canonical action hash and final file hash is essential.</p>
+<div class="eq"><div>hᵢ = H(bytes(Cᵢ)); &nbsp; H=SHA-256</div><div>actionᵢ = “grid-e5:” ∥ hex(H(Canon(Cᵢ without clock)))</div></div>
+<h3>5.1 · History binding</h3><p>The commitment carries the previous file hash, a Merkle root over earlier commitment digests in issuance order, and the digest and length of the run-log prefix. For digest leaves d₁,…,dₙ the RFC 9162 construction is</p>
+<div class="eq"><div>MTH(∅)=H(ε)</div><div>MTH([d])=H(0x00 ∥ d)</div><div>MTH(D)=H(0x01 ∥ MTH(Dₗ) ∥ MTH(Dᵣ))</div></div>
+<p>For n&gt;1 the split is at the largest power of two strictly smaller than n. Domain-separated leaves and internal nodes make changes to earlier committed history detectable against an authenticated retained root. A hash chain alone does not prevent truncation of an unanchored suffix.</p>
+<h3>5.2 · Signed E47 time</h3><p>The NodeClock is advanced by one coordinate unit per five-minute forecast step. The receipt contains exact reduced fractions for its coordinate, proper and phase times and lapse; an Ed25519 signature binds its digest to a per-run public key. The prior tick digest orders consecutive receipts. A replay against the Time source checks the clock reading; the self-contained key and clock coordinates do not by themselves establish trusted UTC or a long-lived signer identity.</p>
+<h3>5.3 · External witnesses</h3><p>DigiCert's RFC 3161 authority issues a timestamp over the commitment file's SHA-256 imprint. The audit verifies the token against both the file and timestamp request using OpenSSL and checks the timestamp interval. The workflow then publishes build provenance with GitHub artifact attestation and Sigstore. The attestation identifies the issuing workflow. The audit workflow verifies the latest 24 commitment attestations; the current protocol's scoring eligibility is enforced by the RFC 3161 token, and an independent pre-target Sigstore chronology check would require inspecting the attestation's logged time.</p>
+</section>
+<section id="theorems"><h2>06 · Formal propositions</h2>
+<div class="proposition"><span class="label">Theorem I · deterministic rational re-derivation</span><p>For identical frozen inputs, parser rules, rational trigonometric table, model implementation and target, the rational forecast tuple is invariant under re-execution.</p><div class="eq">B=B′ ∧ θ=θ′ ∧ b=b′ ⇒ (ŷ<sub>HW</sub>,ŷ<sub>linear</sub>,ŷ<sub>persist</sub>)=(ŷ′<sub>HW</sub>,ŷ′<sub>linear</sub>,ŷ′<sub>persist</sub>).</div><p><strong>Proof.</strong> Each parse, feature evaluation, fixed-order pivot choice and rational arithmetic operation is deterministic on its defined domain. Finite composition preserves equality. □</p></div>
+<div class="proposition"><span class="label">Theorem II · prospective binding</span><p>Assume collision and second-preimage resistance of H, an authentic timestamp authority with a correct time source, a valid token for H(bytes(Cᵢ)), and t<sub>TSA</sub>≤sᵢ−1800 s. Then the token witnesses the committed digest before the target opens, and substitution of different commitment bytes preserving verification requires violating the hash binding (or the trust assumptions).</p><p><strong>Proof.</strong> Token verification binds the signed message imprint and generation time. The inequality establishes precedence. Any distinct replacement byte sequence validating against the same imprint supplies a second preimage for the original, or a collision for a deliberately constructed pair. □</p></div>
+<div class="proposition"><span class="label">Theorem III · reproducible discrepancy</span><p>For a fixed rational prediction p/q and observed value r/s, q,s&gt;0, the signed discrepancy is unique in ℚ:</p><div class="eq">e = r/s − p/q = (rq−ps)/(sq).</div><p><strong>Proof.</strong> Rational subtraction is well-defined on equivalence classes of integer fractions. Both operands are bound to archived bytes and a defined parsing or calculation rule. Consequently an independent evaluator obtains the same discrepancy. □</p><p class="note">The identity is exact for rational operands. The deployed scorecard uses numerical summaries, and E47 has a specified floating-point replay tolerance. These propositions are mathematical derivations, not claims of new Lean or Coq compilation.</p></div>
+</section>
+<section id="score"><h2>07 · Observation, scoring and inference</h2>
+<p>After bᵢ, the runner freezes the CAISO day file containing the target sample. A valid prospective token and frozen inputs are required for scoring. A target unavailable after 48 hours is recorded as missing; failed or ineligible commitments are retained. A target already attempted is not attempted again.</p>
+<div class="eq"><div>eᵢᵐ=ŷᵢᵐ−yᵢ &nbsp; (score convention)</div><div>MAEₘ=(1/Nₘ)Σᵢ|eᵢᵐ|</div><div>RMSEₘ=√((1/Nₘ)Σᵢ(eᵢᵐ)²)</div><div>Hitₘ=(1/Nₘ)Σᵢ1[|eᵢᵐ|≤250 MW]</div><div>Directionₘ=(1/Nₘ)Σᵢ1[sgn(ŷᵢᵐ−y<sub>last</sub>)=sgn(yᵢ−y<sub>last</sub>)]</div></div>
+<p>The paired comparison uses only targets common to predictors a and b: Δᵢ=|eᵢᵃ|−|eᵢᵇ|. The registered daily block bootstrap resamples UTC target days with replacement (2,000 replicates, seed 47), pooling their paired differences, once at least 14 days are scored. Negative differences favor a. The final decision is made at 2,000 eligible scored targets or campaign termination with shortfall reported; an interval wholly below or above zero determines the closer predictor. Otherwise they are not distinguished. The six pairwise contrasts are reported as registered, without a claim of simultaneous family-wise confidence. Until the decision point, results remain descriptive.</p>
+</section>
+<section id="evidence"><h2>08 · Recorded empirical evidence</h2>
+<p>The following immutable-in-text snapshot is transcribed from the repository scorecard as of <time datetime="2026-12-08T22:41:21.282745+00:00">2026-12-08T22:41:21.282745+00:00</time>. The <a href="../">live experiment</a> continues to display the current ledger.</p>
+<div class="strip"><div><span>Recorded</span><strong>6</strong></div><div><span>Reported verified</span><strong>6</strong></div><div><span>Scored</span><strong>4</strong></div><div><span>Missing</span><strong>0</strong></div></div>
+<div class="card scroll" style="margin-top:14px"><table><thead><tr><th>Predictor</th><th>Cases</th><th>MAE (MW)</th><th>RMSE (MW)</th><th>Direction</th></tr></thead><tbody><tr><td class="name">E47 memory</td><td>4</td><td>280.243</td><td>337.345</td><td>75%</td></tr><tr><td class="name">Harmonic-weather</td><td>4</td><td>326.644</td><td>402.643</td><td>100%</td></tr><tr><td class="name">Temporal linear</td><td>4</td><td>654.742</td><td>793.351</td><td>50%</td></tr><tr><td class="name">Persistence</td><td>4</td><td>945.250</td><td>1124.792</td><td>0%</td></tr></tbody></table></div>
+<p>These early observations do not establish statistical superiority. The evidence establishes that the repository contains prospective commitments and scored outcomes; the registered campaign tests forecasting performance.</p>
+<h3>8.1 · Individual case: 8 December 2026</h3>
+<p>The <a href="../receipts/20261208T220000Z/commitment.json">22:00 UTC commitment</a> records issue time 20:41:21.727470 UTC and the <a href="../receipts/20261208T220000Z/verified.json">verification receipt</a> records timestamp 20:41:21 UTC at whole-second resolution. The target ended at 22:05 UTC. The <a href="../receipts/20261208T220000Z/score.json">scoring receipt</a> records 21,251 MW.</p>
+<div class="card scroll"><table><thead><tr><th>Predictor</th><th>Forecast MW</th><th>Absolute error MW</th></tr></thead><tbody><tr><td class="name">E47 memory</td><td>21203.883</td><td>47.117</td></tr><tr><td class="name">Harmonic-weather</td><td>21978.606</td><td>727.606</td></tr><tr><td class="name">Persistence</td><td>20514.000</td><td>737.000</td></tr><tr><td class="name">Temporal linear</td><td>19925.378</td><td>1325.622</td></tr></tbody></table></div>
+<p>E47 relative absolute error ≈0.222%. The last training sample was 20:35 UTC and the companion evolved 18 steps to 22:05. The published observation is cited by SHA-256:</p>
+<p class="hash">b9e243e7ef5d7d30fec10443a9d54d44d0a85ecd023715b0ec071aa3227d0c42</p>
+<p class="note">Receipt values were inspected for this edition; the entire cryptographic verification suite was not independently executed during authoring.</p>
+</section>
+<section id="audit"><h2>09 · Independent replay and evidentiary boundaries</h2>
+<p>The separate read-only audit re-implements ledger construction, tick checks, timestamp parsing and scoring independently of campaign.py and e4_ledger.py. Forecasts are regenerated from the shared model specification, not an independently written forecasting implementation. The audit checks compressed inputs by decompressing and hashing, reconstructs forecasts, validates chronological rules, verifies timestamp tokens and tick signatures, replays NodeClock readings and reconstructs the scorecard. This makes evidence portable across observers who accept the cryptographic and upstream-data assumptions.</p>
+<pre>git clone https://github.com/nicholaskouns-create/Identity.git
+git clone https://github.com/nicholaskouns-create/Time.git
+cd Identity
+python3 -m pip install numpy==2.2.6 cryptography
+python3 -m unittest discover -s grid/lab/forecast-e5 -p 'test_*.py' -v
+python3 grid/lab/forecast-e5/audit.py grid/lab/forecast-e5 --time ../Time</pre>
+<p class="note">Use Python 3.12, Node 22, OpenSSL and a system CA bundle as in the workflow. For historical reproducibility, record the Identity and Time revisions used; the current audit checks clock replay against the checked-out Time revision. Sigstore verification separately requires the GitHub CLI and access to the published attestation.</p>
+<pre>gh attestation verify grid/lab/forecast-e5/receipts/20261208T220000Z/commitment.json \
+  --repo nicholaskouns-create/Identity \
+  --signer-workflow nicholaskouns-create/Identity/.github/workflows/grid-e5-campaign.yml</pre>
+<p>Integrity is distinct from upstream measurement validity, timing is distinct from accuracy, and reproducibility is distinct from causal identification. The archive establishes what a model committed to and how it was evaluated; it does not certify the correctness of the CAISO sensor network, the future accuracy of a predictor, or the absence of all dependence between observations. Cryptographic proofs rely on the stated algorithms, authority keys, trust roots and availability of the archived evidence.</p>
+<h3>9.1 · Generalization</h3><p>The architecture factors into a source adapter, model operator, time-witness and commitment interface, observation adapter and scoring rule. Independent instruments for meteorology, satellite sensing, physiology or other time-indexed observables can adopt the same construction using domain-appropriate targets and privacy protections. No central authority over other instruments is implied. In each case the scientific contribution is the durable linkage between prior hypothesis and subsequent measurement.</p>
+</section>
+<section id="conclusion"><h2>Conclusion</h2><p>GRID E5 binds mathematical prediction to externally witnessed time and subsequent physical observation. Its scientific value is not contingent on every forecast succeeding: both success and failure generate replayable evidence under the same preregistered rules. The result is a prospective experimental oracle in the limited, constructive sense of a repeatable mapping from frozen information to a witnessed prediction and an independently checkable discrepancy.</p></section>
+<section id="references"><h2>10 · References and primary sources</h2><ol class="refs">
+<li><a href="../protocol.json">GRID E5. Preregistered protocol, version 1.</a> 8 December 2026.</li>
+<li><a href="../model.py">GRID E5. Model implementation.</a> See also <a href="../exact_trig.py">rational trigonometric construction</a>.</li>
+<li><a href="../campaign.py">GRID E5. Campaign implementation.</a> <a href="https://github.com/nicholaskouns-create/Identity/blob/main/.github/workflows/grid-e5-campaign.yml">Execution workflow</a>.</li>
+<li><a href="../audit.py">GRID E5. Independent audit.</a> <a href="https://github.com/nicholaskouns-create/Identity/blob/main/.github/workflows/grid-e5-audit.yml">Audit workflow</a>.</li>
+<li><a href="../scorecard.json">GRID E5. Scorecard</a>; <a href="../runs.jsonl">run log</a>; <a href="https://github.com/nicholaskouns-create/Identity/tree/main/grid/lab/forecast-e5/receipts">receipts</a>.</li>
+<li><a href="https://nicholaskouns-create.github.io/Time/rational/">E47 Time. Rational clock dial</a>; <a href="https://github.com/nicholaskouns-create/Time">source repository</a>.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc3161">Adams et al. Internet X.509 Public Key Infrastructure Time-Stamp Protocol. RFC 3161 (2001).</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9162">Laurie et al. Certificate Transparency Version 2.0. RFC 9162 (2021), §2.1.1.</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8032">Josefsson and Liusvaara. Edwards-Curve Digital Signature Algorithm. RFC 8032 (2017).</a></li>
+<li><a href="https://docs.sigstore.dev/">Sigstore documentation</a>; <a href="https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations">GitHub artifact attestation documentation</a>.</li>
+<li><a href="https://www.caiso.com/outlook/current/demand.csv">CAISO demand feed</a>; <a href="https://open-meteo.com/">Open-Meteo</a>; <a href="https://api.weather.gov/alerts/active?area=CA">National Weather Service California alerts</a>.</li>
+</ol></section>
+</article>
+<footer><a href="../../">GRID laboratory</a><a href="../">E5 live scoreboard</a><a href="../protocol.json">Protocol</a><a href="https://github.com/nicholaskouns-create/Identity/tree/main/grid/lab/forecast-e5">Source and receipts</a><a href="https://nicholaskouns-create.github.io/Time/rational/">E47 clock</a><span>Mathematical City · Research monograph 1.0</span></footer>
+</div></body></html>
