@@ -246,7 +246,8 @@ def main():
         end = start + timedelta(minutes=5)
         d = R / start.strftime("%Y%m%dT%H%M%SZ")
         if d.exists():
-            raise ValueError("target already attempted")
+            run["status"], run["reason"] = "duplicate", "target already sealed by an earlier run"
+            return
         caiso = []
         for back in range(7, -1, -1):
             day = today - timedelta(days=back)

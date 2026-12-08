@@ -1,0 +1,65 @@
+name: GRID hourly keeper
+
+# GitHub starts this repository's scheduled workflows only two or three times a day, so the "hourly"
+# E4 and E5 campaigns were running two or three times a day. This job keeps the hour itself: it
+# dispatches E4 at :17 and E5 at :41, skips a campaign whose next target another run already took,
+# and after about 5 h 40 min hands over to a fresh copy of itself. Its own schedule, and every E5
+# campaign run, restart the chain if a runner is ever lost.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '3 */2 * * *'
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: grid-hourly-keeper
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Dispatch E4 at :17 and E5 at :41, every hour
+        run: |
+          # the campaigns' target rule: the first UTC hour at least 30 minutes after the run starts
+          target_of() { echo $(( ($1 + 1800 + 3599) / 3600 * 3600 )); }
+          fire() {
+            local wf=$1 now want since c
+            now=$(date -u +%s); want=$(target_of "$now")
+            since=$(date -u -d "@$(( now - 5400 ))" +%Y-%m-%dT%H:%M:%SZ)
+            for c in $(gh run list --repo "$REPO" --workflow "$wf" --limit 20 --json createdAt \
+                         --jq ".[] | select(.createdAt >= \"$since\") | .createdAt"); do
+              if [ "$(target_of "$(date -u -d "$c" +%s)")" = "$want" ]; then
+                echo "$(date -u +%H:%M:%S) $wf: target $(date -u -d "@$want" +%H:%M) already taken by a run created $c"
+                return
+              fi
+            done
+            if gh workflow run "$wf" --repo "$REPO" --ref main; then
+              echo "$(date -u +%H:%M:%S) dispatched $wf for target $(date -u -d "@$want" +%H:%M)"
+            else
+              echo "::warning::could not dispatch $wf"
+            fi
+          }
+          deadline=$(( $(date -u +%s) + 5 * 3600 + 40 * 60 ))
+          while :; do
+            now=$(date -u +%s); hour=$(( now / 3600 * 3600 ))
+            at=""; which=""
+            for m in 17 41; do
+              t=$(( hour + m * 60 )); [ "$t" -le "$now" ] && t=$(( t + 3600 ))
+              if [ -z "$at" ] || [ "$t" -lt "$at" ]; then at=$t; which=$m; fi
+            done
+            [ "$at" -gt "$deadline" ] && break
+            sleep $(( at - now ))
+            if [ "$which" = 17 ]; then fire grid-e4-campaign.yml; else fire grid-e5-campaign.yml; fi
+          done
+      - name: Hand over to the next keeper
+        if: always()
+        run: gh workflow run grid-hourly-keeper.yml --repo "$REPO" --ref main

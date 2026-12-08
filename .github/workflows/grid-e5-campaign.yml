@@ -20,6 +20,7 @@ permissions:
   contents: write
   id-token: write
   attestations: write
+  actions: write
 
 concurrency:
   group: grid-e5-campaign
@@ -70,3 +71,11 @@ jobs:
             done
             [ "$pushed" = 1 ]
           fi
+      - name: Keep the hourly keeper running
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          live=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow grid-hourly-keeper.yml --limit 5 --json status \
+                   --jq '[.[] | select(.status != "completed")] | length')
+          [ "$live" -gt 0 ] || gh workflow run grid-hourly-keeper.yml --repo "$GITHUB_REPOSITORY" --ref main
