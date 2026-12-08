@@ -1,0 +1,54 @@
+{
+  "schema": "GRID-E5-protocol-v1",
+  "status": "pre-registered 2026-12-08, before any E5 commitment; in force from the first commitment issued by .github/workflows/grid-e5-campaign.yml",
+  "question": "Does an exact harmonic-weather regression forecast California ISO system demand about an hour ahead more accurately than E4's trend model, the E47 protected-memory predictor and persistence?",
+  "relation_to_E4": "GRID E4 (grid/lab/forecast) is unchanged and keeps running under its own pre-registration. E5 is a separate campaign with its own commitments, ledger, run log and scorecard. E4's model enters E5 only as a comparator recomputed on E5's frozen inputs for E5's targets.",
+  "target": {
+    "rule": "the first UTC hour at least 30 minutes after as_of opens a 5-minute interval; the target is CAISO's published 'Current demand' at the interval's end (start + 5 minutes), in MW",
+    "schedule": "the runner is scheduled at 41 minutes past every hour, so the horizon from the last sample is normally about 80 minutes; the rule, not the schedule, decides each target",
+    "one_per_target": "a target already attempted is never attempted again"
+  },
+  "sources": {
+    "demand": "https://www.caiso.com/outlook/current/demand.csv for the current local day and https://www.caiso.com/outlook/history/YYYYMMDD/demand.csv for the seven previous local days (America/Los_Angeles); E4's parser rules: the closing 00:00 row belongs to the next day, ambiguous local times are skipped",
+    "weather": "Open-Meteo hourly temperature_2m and precipitation for Los Angeles, San Francisco, Sacramento, San Diego and Fresno, past_days=8, forecast_days=2, timezone GMT; the five-city mean, exact",
+    "alerts": "National Weather Service active alerts, https://api.weather.gov/alerts/active?area=CA; recorded, not modelled",
+    "freezing": "every source file is stored as fetched under inputs/, gzip-compressed and named by the SHA-256 of the uncompressed bytes; the commitment cites each by URL, SHA-256 and length"
+  },
+  "candidate": {
+    "id": "harmonic-weather-exact-v1",
+    "features": "intercept; cos and sin of 2*pi*k*s/288 for k = 1, 2, 3, where s is the local 5-minute slot of the day; weekend (local Saturday or Sunday); cooling degrees max(T - 18 C, 0); heating degrees max(18 C - T, 0); precipitation; T and precipitation are the five-city means of Open-Meteo's hourly values labelled with the start of the UTC hour containing the instant (temperature at that time, precipitation summed over the hour before it)",
+    "trigonometry": "each cos and sin of 2*pi*j/288 is enclosed using Euler's series brackets for pi at depth 140 (width below 2^-139) and Taylor bounds, and rounded to the nearest multiple of 10^-12 (exact_trig.py); the rounded rational table is part of the model's definition",
+    "fit": "ordinary least squares, solved exactly in rational arithmetic (Gauss-Jordan on the normal equations), over every 5-minute sample at or before as_of in the eight frozen day files that has weather for its hour; at least two days of such samples are required; a column with no pivot gets coefficient 0 and is named",
+    "forecast": "the fitted coefficients applied to the target end's features, using the frozen weather forecast for the target hour; committed as an exact fraction"
+  },
+  "comparators": [
+    {"id": "temporal-linear-v1", "definition": "E4's model: affine least squares through the last 12 consecutive 5-minute samples, the newest within 15 minutes of as_of, extrapolated to the target end; exact"},
+    {"id": "persistence", "definition": "the newest of those 12 samples; exact"},
+    {"id": "e47-protected-memory-v1", "definition": "the City EDGE finite predictive oracle (E47-Kartekeya website/interfaces/city-edge/predictive-oracle): over the trailing run of consecutive samples (at most 2016, at least 500), values normalized by their mean and standard deviation, a 125-lag companion transition fitted by ridge regression (alpha = 1, no intercept), iterated from the last sample to the target end; floating point, committed as its decimal repr and re-derived by the audit to 1e-6 MW; absent (null) when fewer than 500 consecutive samples precede as_of"}
+  ],
+  "time_proof": {
+    "ledger": "each commitment carries an RFC 9162 Merkle tree head over the SHA-256 of every earlier E5 commitment in issuance order (attempts included), the SHA-256 of the previous commitment, and the SHA-256 and length of runs.jsonl as the run found it (grid/lab/forecast/e4_ledger.py)",
+    "e47_clock_tick": "one e47-signed-tick-v2 receipt from the Time repository's security/e47-signed-tick.mjs: the E47 NodeClock is run across the forecast horizon, one unit of coordinate time per 5-minute interval from the last sample to the target end, and its reading (coordinate time, proper time, phase time, lapse) is signed as exact fractions with an Ed25519 key made for the run; the receipt's action is 'grid-e5:' + SHA-256 of the canonical commitment without its clock block, and its previous field is the prior commitment's tick digest, so the ticks form a hash chain. The tick binds and orders; the dating comes from the two witnesses below",
+    "rfc3161": "DigiCert's timestamp authority (http://timestamp.digicert.com) signs the SHA-256 of commitment.json; the token's time must lie between issued and 30 minutes before the target opens",
+    "sigstore": "the campaign workflow attests commitment.json with actions/attest-build-provenance, recording it in Sigstore's public transparency log under the workflow's identity, before the target opens",
+    "canonical_form": "JSON with sorted keys, separators ',' and ':', UTF-8; the commitment contains no binary floating-point numbers"
+  },
+  "eligibility": "a commitment is scored only if its RFC 3161 token verifies against the commitment and its request with time in [issued, start - 30 minutes]; all inputs are frozen and cited; every sample used is at or before as_of; the 12 E4 samples are consecutive and the newest is within 15 minutes of as_of; the target hour has frozen weather. Commitments without a valid token are retained and reported as attempts. Git author times are not evidence",
+  "scoring": {
+    "actual": "CAISO's 'Current demand' at the target end, read from the day file fetched after the end and frozen like every input; unavailable 48 hours after the end: missing.json, retained, counted, excluded from metrics",
+    "metrics": "for each predictor over the targets it predicted: mean absolute error, root mean square error, share with |error| <= 250 MW, directional accuracy sign(forecast - last) == sign(actual - last) with zero as its own sign",
+    "paired": "for the pairs (harmonic-weather, E4 model), (harmonic-weather, persistence), (harmonic-weather, E47 memory), (E47 memory, persistence), (E47 memory, E4 model), (E4 model, persistence): the mean over targets both predicted of |a - actual| - |b - actual|; negative means a was closer",
+    "interval": "daily block bootstrap: the UTC days of the targets are resampled with replacement using Python's random.Random(47).choices, 2000 replicates, each the pooled mean of its days' differences; reported as the 50th and 1950th of the sorted replicates (nearest-rank 2.5% and 97.5%), once at least 14 days are scored",
+    "secondary": "harmonic-weather mean absolute error separately for targets whose commitment recorded at least one Severe or Extreme NWS alert for California and for targets with none; descriptive only"
+  },
+  "target_count": 2000,
+  "decision_rule": "applied once, when 2000 commitments with valid tokens have been scored (or at the campaign's end, with the shortfall stated): for each pair, 'a closer' if the interval's upper end is below 0, 'b closer' if its lower end is above 0, otherwise 'not distinguished'. Values shown before then are interim and descriptive. No advantage for any predictor is claimed in advance",
+  "disclosures": [
+    "The Grid radar's MRMS precipitation layer is served as map tiles, not data, so E5 takes precipitation from Open-Meteo instead. NWS alerts are frozen with every commitment and enter only the secondary analysis.",
+    "Open-Meteo's past hours are its analysis of the past and its future hours a forecast; both are frozen as fetched, so the candidate's training uses analysed weather and its forecast uses forecast weather.",
+    "The 12 E4 samples, the trailing run for the E47 predictor and the training rows all end at the newest sample at or before as_of.",
+    "Targets are an hour apart and share weather regimes, so errors are dependent; the daily block bootstrap is the pre-registered allowance for that dependence."
+  ],
+  "audit": "python3 grid/lab/forecast-e5/audit.py grid/lab/forecast-e5 --time .time (a Time checkout); run after every campaign run by .github/workflows/grid-e5-audit.yml, which also verifies the Sigstore attestations of recent commitments",
+  "amendments": []
+}

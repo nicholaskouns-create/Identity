@@ -1,0 +1,68 @@
+name: GRID E5 audit
+
+# Re-verifies the whole E5 campaign after every campaign run: every forecast re-derived exactly from
+# its frozen inputs, every RFC 3161 token and window, every E47 clock tick (signature, binding, chain,
+# horizon) with its reading replayed in the NodeClock, the RFC 9162 ledger, every score and the
+# scorecard, and the Sigstore attestations of the newest commitments. Read-only.
+
+on:
+  workflow_run:
+    workflows: ["GRID E5 prospective campaign"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'grid/lab/forecast-e5/*.py'
+      - 'grid/lab/forecast-e5/tick.mjs'
+      - '.github/workflows/grid-e5-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  attestations: read
+
+concurrency:
+  group: grid-e5-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            grid/lab/forecast-e5
+            grid/lab/forecast
+      - name: Check out the E47 clock (Time)
+        uses: actions/checkout@v4
+        with:
+          repository: nicholaskouns-create/Time
+          path: .time
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install numpy==2.2.6 cryptography
+      - name: Unit tests and the offline end-to-end campaign
+        run: python3 -m unittest discover -s grid/lab/forecast-e5 -p 'test_*.py' -v
+      - name: Audit every commitment
+        run: python3 grid/lab/forecast-e5/audit.py grid/lab/forecast-e5 --time .time
+      - name: Verify the Sigstore attestations of the newest commitments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          n=0
+          for d in $(ls -d grid/lab/forecast-e5/receipts/*/ 2>/dev/null | sort | tail -n 24); do
+            [ -f "${d}commitment.json" ] || continue
+            gh attestation verify "${d}commitment.json" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/grid-e5-campaign.yml" > /dev/null
+            echo "attested: ${d}commitment.json"
+            n=$((n + 1))
+          done
+          echo "verified $n Sigstore attestation(s)"

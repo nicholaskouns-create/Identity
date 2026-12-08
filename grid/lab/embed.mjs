@@ -1,6 +1,6 @@
 // Rebuild grid/lab/index.html from its parts. The page embeds core.js, ui.js and lab.css byte for byte,
 // so GitHub Pages and a page opened from a clone run the same code. The blocks around them (the E4
-// campaign clock, the signed-receipt and ledger-verifier scripts, the research link) live here too, so
+// campaign clock and the E5 link, the signed-receipt and ledger-verifier scripts, the research link) live here too, so
 // running this script reproduces the published page exactly; grid/lab/core.test.mjs checks that it does.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -56,6 +56,7 @@ ${css}</style>
   <div id="e4-status" role="status">Loading persisted scorecard…</div>
   <div>Device clock and nominal schedule only; actual commitments require independent timestamp verification.</div>
   <a href="forecast/scorecard.json">Scorecard</a> · <a href="forecast/runs.jsonl">Run ledger</a> · <a href="https://github.com/nicholaskouns-create/Identity/actions/workflows/grid-e4-campaign.yml">Hosted execution</a>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span class="kicker">E5 · sealed forecasts</span> <a href="forecast-e5/">Scoreboard</a> · four forecasts every hour, each sealed before its target opens by an RFC 3161 timestamp, Sigstore and a signed tick of the E47 clock, then scored against CAISO</div>
 </section>
 <script>
 (() => {

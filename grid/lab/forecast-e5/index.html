@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b0d">
+<title>GRID E5 · sealed forecasts of California demand</title>
+<meta name="description" content="Every hour four forecasts of California ISO demand are sealed before the target opens, by an RFC 3161 timestamp, a Sigstore transparency-log entry and a signed tick of the E47 clock; then CAISO publishes the answer and the scoreboard updates.">
+<link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/grid/lab/forecast-e5/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090b0d; --surface: #12161b; --surface-2: #181e24; --line: #2a3438; --grid: #232c31; --axis: #3d4a50;
+  --text: #e7ecea; --muted: #9aaba6; --accent: #9de7d9; --brass: #d4b483;
+  --s-candidate: #00a888; --s-e4: #e76624; --s-e47: #338ced; --s-persist: #d28e05;
+  --sans: "IBM Plex Sans", system-ui, sans-serif; --serif: Newsreader, Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 16px/1.55 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
+header { padding: 28px 0 22px; border-bottom: 1px solid var(--line); }
+.kicker { font: 500 11px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+h1 { font: 400 clamp(38px, 6.4vw, 64px)/0.95 var(--serif); letter-spacing: -0.025em; margin: 10px 0 12px; }
+h1 em { color: var(--accent); }
+.lede { max-width: 62ch; color: #cdd6d3; margin: 0; font-size: 17px; }
+h2 { font: 400 28px/1.15 var(--serif); margin: 44px 0 6px; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 16px; max-width: 70ch; font-size: 15px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 22px; }
+.strip div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
+.strip span { display: block; font: 500 10.5px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.strip strong { display: block; font: 400 19px/1.35 var(--mono); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.strip small { color: var(--muted); font: 12px var(--mono); }
+.status { font: 12px/1.5 var(--mono); color: var(--muted); margin: 10px 2px 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { font: 500 10.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--grid); text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.name { font-family: var(--sans); }
+.key { display: inline-block; width: 16px; height: 2px; border-radius: 1px; vertical-align: middle; margin-right: 9px; position: relative; top: -2px; }
+.badge { font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 3px 7px; margin-left: 8px; }
+.desc { display: block; color: var(--muted); font-size: 12.5px; white-space: normal; max-width: 44ch; }
+.note { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; min-width: 190px; box-shadow: 0 12px 28px rgba(0,0,0,.35); opacity: 0; transition: opacity .12s; }
+.tip .when { color: var(--muted); font: 11px var(--mono); margin-bottom: 5px; }
+.tip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip .row b { font: 500 13px var(--mono); color: var(--text); }
+.tip .row span { color: var(--muted); }
+.empty { color: var(--muted); font-size: 14px; padding: 34px 6px; text-align: center; }
+.pairs { display: grid; gap: 1px; background: var(--grid); border-radius: 10px; overflow: hidden; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; background: var(--surface); padding: 11px 14px; font-size: 14px; }
+.pair .v { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.pair .ci { font-family: var(--mono); color: var(--muted); text-align: right; font-size: 12.5px; }
+.st { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.st.scored { color: var(--accent); }
+.st.pending { color: var(--brass); }
+.st.missing, .st.unverified { color: #e7a097; }
+.seal { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.seal li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14.5px; }
+.seal li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 14px; top: 12px; font: 500 12px var(--mono); color: var(--accent); }
+.seal b { font-weight: 600; }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 20px; }
+@media (max-width: 620px) {
+  .pair { grid-template-columns: 1fr auto; }
+  .pair .ci { grid-column: 1 / -1; text-align: left; }
+  #race th:nth-child(3), #race td:nth-child(3), #race th:nth-child(5), #race td:nth-child(5), #race th:nth-child(6), #race td:nth-child(6) { display: none; }
+  #race th { white-space: normal; }
+  #race td.name { white-space: normal; min-width: 130px; }
+  .strip div:last-child { grid-column: 1 / -1; }
+  #race th, #race td { padding-left: 6px; padding-right: 6px; }
+  .card { padding: 14px 12px 10px; }
+  .badge { display: inline-block; margin: 4px 0 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="kicker" href="../">◇ GRID laboratory</a>
+  <span class="kicker" style="color:var(--muted);margin-left:12px">E5 · prospective campaign</span>
+  <h1>Sealed forecasts, <em>then</em> the answer.</h1>
+  <p class="lede">Each hour four forecasts of California ISO demand are fixed before their target opens: an exact
+  harmonic-weather regression, E4's trend model, the E47 protected-memory predictor, and the last reading. A timestamp
+  authority, a public transparency log and a signed tick of the E47 clock each witness that the forecasts came first.
+  When CAISO publishes the target interval, the scoreboard below updates and anyone can re-derive it.</p>
+  <div class="strip" aria-live="polite">
+    <div><span>UTC now</span><strong id="now">—</strong></div>
+    <div><span>Next runner slot</span><strong id="slot">—</strong><small id="slot-in"></small></div>
+    <div><span>Its target opens</span><strong id="target">—</strong><small>nominal, not a commitment</small></div>
+    <div><span>Scored</span><strong id="scored">—</strong><small id="scored-of"></small></div>
+    <div><span>Sealed</span><strong id="sealed">—</strong><small id="sealed-of"></small></div>
+  </div>
+  <p class="status" id="status" role="status">Loading the persisted scorecard…</p>
+</header>
+
+<h2>The race</h2>
+<p class="sub">Error against CAISO's published demand for the target interval, over every scored target. Interim: the
+decision is made once, at 2,000 scored targets, by the rule in the protocol.</p>
+<div class="card scroll">
+  <table id="race">
+    <thead><tr><th scope="col">Predictor</th><th scope="col">Mean abs. error</th><th scope="col">RMSE</th><th scope="col">Within 250 MW</th><th scope="col">Direction</th><th scope="col">Cases</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<h2>Forecast error, target by target</h2>
+<p class="sub">Forecast minus actual, in megawatts, for the most recent scored targets. Above the line a forecast ran high.
+Every value here is also in the table of recent commitments below.</p>
+<div class="card chart" id="chart-card">
+  <div class="legend" id="legend"></div>
+  <div id="chart"></div>
+  <div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<h2>Paired differences</h2>
+<p class="sub">On the targets both predicted: mean of |first − actual| − |second − actual|. Negative means the first was
+closer. The 95% interval resamples whole days and appears once 14 days are scored.</p>
+<div class="pairs" id="pairs"></div>
+
+<h2>Recent commitments</h2>
+<p class="sub">Times in UTC. Forecasts in MW, rounded here; the commitment files hold them as exact fractions.</p>
+<div class="card scroll">
+  <table id="recent">
+    <thead><tr><th scope="col">Target</th><th scope="col">Status</th><th scope="col">Harmonic-weather</th><th scope="col">E4 model</th><th scope="col">E47 memory</th><th scope="col">Persistence</th><th scope="col">Actual</th><th scope="col">E47 tick</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<h2>How each forecast is sealed</h2>
+<p class="sub">In the order the runner does it, every hour at 41 minutes past.</p>
+<ol class="seal">
+  <li><b>Freeze the inputs.</b> Eight CAISO day files, Open-Meteo hourly temperature and precipitation for five
+  California cities, and the National Weather Service's active alerts are stored as fetched, each named by the SHA-256
+  of its bytes.</li>
+  <li><b>Forecast.</b> The harmonic-weather model is solved in exact rational arithmetic: three daily harmonics whose
+  cosines and sines are certified from Euler's brackets for π, a weekend term, cooling and heating degrees from 18 °C,
+  and rainfall. E4's model, the E47 memory predictor and persistence are computed from the same frozen files.</li>
+  <li><b>Chain the history.</b> The commitment carries an RFC 9162 Merkle root over every earlier commitment and the
+  hash of the run log, so removing or editing anything earlier breaks every later seal.</li>
+  <li><b>Tick the E47 clock.</b> The NodeClock runs across the forecast horizon, one unit of coordinate time per
+  five-minute interval, and signs its reading with a key made for this run. The tick's action is the hash of the
+  commitment and its previous field is the last tick, so the ticks form a chain.</li>
+  <li><b>Timestamp.</b> DigiCert's RFC 3161 authority signs the commitment's hash; the token must be dated at least
+  30 minutes before the target opens.</li>
+  <li><b>Publish.</b> Sigstore records an attestation of the commitment in its public transparency log under the
+  campaign workflow's identity.</li>
+  <li><b>Reveal and score.</b> After the target closes, CAISO's published value is frozen the same way and scored.</li>
+  <li><b>Audit.</b> A separate workflow re-derives every forecast exactly from the frozen inputs, verifies every
+  token, tick, chain link and score, and replays each clock reading in the NodeClock.</li>
+</ol>
+
+<footer>
+  <a href="protocol.json">Protocol</a>
+  <a href="scorecard.json">Scorecard</a>
+  <a href="runs.jsonl">Run log</a>
+  <a href="https://github.com/nicholaskouns-create/Identity/tree/main/grid/lab/forecast-e5">Model, campaign and audit source</a>
+  <a href="https://github.com/nicholaskouns-create/Identity/actions/workflows/grid-e5-campaign.yml">Hourly runs</a>
+  <a href="https://github.com/nicholaskouns-create/Identity/actions/workflows/grid-e5-audit.yml">Audits</a>
+  <a href="https://nicholaskouns-create.github.io/Time/rational/">The E47 clock's rational dial</a>
+</footer>
+</div>
+<script>
+(() => {
+  const SERIES = [
+    { key: "candidate", name: "Harmonic-weather", color: "var(--s-candidate)", desc: "exact regression on daily harmonics and weather" },
+    { key: "temporal_linear", name: "E4 model", color: "var(--s-e4)", desc: "trend through the last hour, extrapolated" },
+    { key: "e47_memory", name: "E47 memory", color: "var(--s-e47)", desc: "125-lag protected-memory companion, iterated" },
+    { key: "persistence", name: "Persistence", color: "var(--s-persist)", desc: "the last published reading" },
+  ];
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs = {}, text) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const svgEl = (tag, attrs = {}) => {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const fmtTime = d => d.toISOString().slice(0, 16).replace("T", " ");
+  const mw = v => v == null ? "—" : Math.round(v).toLocaleString("en-US");
+  const signed = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const pct = v => v == null ? "—" : (100 * v).toFixed(1) + "%";
+
+  function clock() {
+    const n = new Date(), slot = new Date(n);
+    slot.setUTCMinutes(41, 0, 0);
+    if (slot <= n) slot.setUTCHours(slot.getUTCHours() + 1);
+    const t = new Date(slot.getTime() + 30 * 60000);
+    if (t.getUTCMinutes() || t.getUTCSeconds()) { t.setUTCMinutes(0, 0, 0); t.setUTCHours(t.getUTCHours() + 1); }
+    const s = Math.ceil((slot - n) / 1000);
+    $("now").textContent = n.toISOString().slice(11, 19);
+    $("slot").textContent = slot.toISOString().slice(11, 16);
+    $("slot-in").textContent = "in " + Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s";
+    $("target").textContent = t.toISOString().slice(11, 16);
+  }
+
+  function race(card) {
+    const body = $("race").tBodies[0];
+    body.replaceChildren();
+    const m = card.metrics || {};
+    const maes = SERIES.map(s => m[s.key]?.mae).filter(v => v != null);
+    const best = maes.length ? Math.min(...maes) : null;
+    for (const s of SERIES) {
+      const r = m[s.key];
+      const tr = el("tr");
+      const name = el("td", { class: "name" });
+      name.append(el("span", { class: "key", style: "background:" + s.color }), document.createTextNode(s.name));
+      if (r && best != null && r.mae === best && (r.cases || 0) > 0) name.append(el("span", { class: "badge" }, "lowest error"));
+      name.append(el("span", { class: "desc" }, s.desc));
+      tr.append(name,
+        el("td", {}, r ? mw(r.mae) + " MW" : "—"), el("td", {}, r ? mw(r.rmse) + " MW" : "—"),
+        el("td", {}, r ? pct(r.tolerance_hit_rate) : "—"), el("td", {}, r ? pct(r.directional_accuracy) : "—"),
+        el("td", {}, r ? String(r.cases) : "0"));
+      body.append(tr);
+    }
+  }
+
+  function pairs(card) {
+    const box = $("pairs");
+    box.replaceChildren();
+    const name = k => SERIES.find(s => s.key === k)?.name ?? k;
+    for (const p of card.paired_mae || []) {
+      const row = el("div", { class: "pair" });
+      row.append(el("div", {}, name(p.a) + " vs " + name(p.b)),
+        el("div", { class: "v" }, p.mean == null ? "—" : signed(p.mean) + " MW"),
+        el("div", { class: "ci" }, p.ci95 ? "95%: " + signed(p.ci95[0]) + " to " + signed(p.ci95[1]) + " MW"
+          : p.cases + " targets · " + p.days + (p.days === 1 ? " day" : " days") + (p.days < 14 ? " · interval at 14" : "")));
+      box.append(row);
+    }
+  }
+
+  function recent(card) {
+    const body = $("recent").tBodies[0];
+    body.replaceChildren();
+    for (const r of card.recent || []) {
+      const tr = el("tr");
+      tr.append(el("td", {}, fmtTime(new Date(r.target))), el("td", {}, ""),
+        ...["candidate", "temporal_linear", "e47_memory", "persistence", "actual"].map(k => el("td", {}, r[k] == null ? "—" : mw(parseFloat(r[k])))),
+        el("td", { title: r.tick || "" }, r.tick ? r.tick.slice(0, 10) : "—"));
+      tr.children[1].append(el("span", { class: "st " + r.status }, r.status));
+      body.append(tr);
+    }
+    if (!(card.recent || []).length) {
+      const tr = el("tr"), td = el("td", { colspan: "8" }, "No commitments yet. The first is sealed at the next runner slot.");
+      tr.append(td); body.append(tr);
+    }
+  }
+
+  function chart(card) {
+    const host = $("chart"), legend = $("legend"), tip = $("tip");
+    host.replaceChildren(); legend.replaceChildren();
+    const rows = (card.recent || []).filter(r => r.actual != null).map(r => {
+      const a = parseFloat(r.actual), t = new Date(r.target);
+      const e = {};
+      for (const s of SERIES) e[s.key] = r[s.key] == null ? null : parseFloat(r[s.key]) - a;
+      return { t, a, e, r };
+    }).sort((x, y) => x.t - y.t);
+    for (const s of SERIES) {
+      const item = el("span");
+      item.append(el("span", { class: "key", style: "background:" + s.color }), document.createTextNode(s.name));
+      legend.append(item);
+    }
+    if (rows.length < 2) {
+      host.append(el("div", { class: "empty" }, rows.length ? "One target scored so far; the trace starts with the second."
+        : "No target scored yet. The first score lands a few minutes after the first sealed target closes."));
+      return;
+    }
+    const W = Math.max(300, host.clientWidth || 640), narrow = W < 560;
+    if (narrow) rows.splice(0, Math.max(0, rows.length - 12));
+    const Hh = narrow ? 240 : 280, m = { l: 52, r: narrow ? 10 : 118, t: 12, b: 30 };
+    const pw = W - m.l - m.r, ph = Hh - m.t - m.b;
+    const t0 = rows[0].t.getTime(), t1 = rows[rows.length - 1].t.getTime();
+    const vals = rows.flatMap(r => SERIES.map(s => r.e[s.key]).filter(v => v != null));
+    const ext = Math.max(250, ...vals.map(Math.abs)) * 1.12;
+    const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000].find(s => ext / s <= 4) || 10000;
+    const lim = Math.ceil(ext / step) * step;
+    const x = t => m.l + (t1 === t0 ? pw / 2 : (t - t0) / (t1 - t0) * pw);
+    const y = v => m.t + (lim - v) / (2 * lim) * ph;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "Forecast minus actual in megawatts for recent scored targets, one line per predictor", tabindex: "0" });
+    for (let v = -lim; v <= lim + 1e-9; v += step) {
+      svg.append(svgEl("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+      const lab = svgEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--mono)" });
+      lab.textContent = v === 0 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v).toLocaleString("en-US");
+      svg.append(lab);
+    }
+    const ticks = Math.min(rows.length, Math.max(2, Math.floor(pw / 120)));
+    for (let i = 0; i < ticks; i++) {
+      const r = rows[Math.round(i * (rows.length - 1) / (ticks - 1))];
+      const anchor = i === 0 ? "start" : i === ticks - 1 ? "end" : "middle";
+      const lab = svgEl("text", { x: x(r.t.getTime()), y: Hh - 8, "text-anchor": anchor, fill: "var(--muted)", "font-size": 11, "font-family": "var(--mono)" });
+      lab.textContent = r.t.toISOString().slice(5, 16).replace("T", " ");
+      svg.append(lab);
+    }
+    const ends = [];
+    for (const s of SERIES) {
+      let d = "", pen = false, last = null;
+      for (const r of rows) {
+        const v = r.e[s.key];
+        if (v == null) { pen = false; continue; }
+        d += (pen ? "L" : "M") + x(r.t.getTime()).toFixed(1) + " " + y(v).toFixed(1);
+        pen = true; last = { t: r.t.getTime(), v };
+      }
+      if (!d) continue;
+      svg.append(svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      for (const r of rows) {
+        const v = r.e[s.key];
+        if (v != null) svg.append(svgEl("circle", { cx: x(r.t.getTime()), cy: y(v), r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
+      }
+      if (last) ends.push({ s, x: x(last.t), y: y(last.v) });
+    }
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].y, (ends[i - 1].ly ?? ends[i - 1].y) + 15);
+    if (ends.length) ends[0].ly = ends[0].y;
+    const over = (ends.at(-1)?.ly ?? 0) - (m.t + ph);
+    if (over > 0) for (const e of ends) e.ly -= over;
+    for (const e of narrow ? [] : ends) {
+      const lx = m.l + pw + 14;
+      svg.append(svgEl("line", { x1: e.x + 6, y1: e.y, x2: lx - 3, y2: e.ly, stroke: "var(--axis)", "stroke-width": 1 }));
+      const lab = svgEl("text", { x: lx, y: e.ly + 4, fill: "var(--text)", "font-size": 12, "font-family": "var(--sans)" });
+      lab.textContent = e.s.name;
+      svg.append(lab);
+    }
+    const cross = svgEl("line", { y1: m.t, y2: m.t + ph, stroke: "var(--muted)", "stroke-width": 1, opacity: 0 });
+    svg.append(cross);
+    const hit = svgEl("rect", { x: m.l - 10, y: m.t, width: pw + 20, height: ph, fill: "transparent" });
+    svg.append(hit);
+    host.append(svg);
+    let at = rows.length - 1;
+    function show(i) {
+      at = Math.max(0, Math.min(rows.length - 1, i));
+      const r = rows[at], px = x(r.t.getTime());
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("opacity", 1);
+      tip.replaceChildren(el("div", { class: "when" }, "Target " + fmtTime(r.t) + " UTC · actual " + mw(r.a) + " MW"));
+      for (const s of SERIES) {
+        const row = el("div", { class: "row" });
+        const left = el("span");
+        left.append(el("span", { class: "key", style: "background:" + s.color }), document.createTextNode(s.name));
+        row.append(left, el("b", {}, r.e[s.key] == null ? "—" : signed(r.e[s.key]) + " MW"));
+        tip.append(row);
+      }
+      const box = host.getBoundingClientRect(), scale = box.width / W;
+      const left = px * scale + 14 + 200 > box.width ? px * scale - 214 : px * scale + 14;
+      tip.style.left = Math.max(0, left) + 18 + "px";
+      tip.style.top = (m.t * scale + 44) + "px";
+      tip.style.opacity = 1;
+    }
+    function hide() { cross.setAttribute("opacity", 0); tip.style.opacity = 0; }
+    hit.addEventListener("pointermove", ev => {
+      const box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) * W / box.width;
+      let best = 0;
+      rows.forEach((r, i) => { if (Math.abs(x(r.t.getTime()) - px) < Math.abs(x(rows[best].t.getTime()) - px)) best = i; });
+      show(best);
+    });
+    hit.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", () => show(at));
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", ev => {
+      if (ev.key === "ArrowLeft") { show(at - 1); ev.preventDefault(); }
+      if (ev.key === "ArrowRight") { show(at + 1); ev.preventDefault(); }
+    });
+  }
+
+  let card = null;
+  async function refresh() {
+    try {
+      const r = await fetch("scorecard.json?refresh=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw Error("HTTP " + r.status);
+      card = await r.json();
+      $("scored").textContent = String(card.scored ?? 0);
+      $("scored-of").textContent = "of " + (card.target ?? 2000) + " targets";
+      $("sealed").textContent = String(card.verified ?? 0);
+      $("sealed-of").textContent = (card.commitments ?? 0) + " committed · " + (card.blocked ?? 0) + " runs blocked";
+      $("status").textContent = "Scorecard persisted " + (card.as_of_utc || "—").replace("T", " ").slice(0, 19) + " UTC · " +
+        (card.runs ?? 0) + " runs · " + (card.missing ?? 0) + " targets without a published actual";
+      race(card); pairs(card); recent(card); chart(card);
+    } catch (e) {
+      $("status").textContent = "The scorecard could not be loaded (" + e.message + "); figures shown may be stale.";
+    }
+  }
+  clock(); refresh();
+  setInterval(clock, 1000); setInterval(refresh, 120000);
+  let w = 0;
+  addEventListener("resize", () => { const n = $("chart").clientWidth; if (card && Math.abs(n - w) > 24) { w = n; chart(card); } });
+})();
+</script>
+</body>
+</html>
