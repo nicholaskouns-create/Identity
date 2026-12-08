@@ -1,0 +1,124 @@
+name: Lean 4.35 + Mathlib — thirteen-file audit
+# Compiles every first-party Lean file in this repository that imports Mathlib,
+# against the pinned Lean 4.35.0 / Mathlib v4.35.0 environment of
+# formal/e47-concrete, and audits the axioms of every theorem each file
+# declares (scripts/lean_module_audit.py). Heron.lean is also checked on the
+# pin recorded in its README (Lean 4.19.0 / Mathlib v4.19.0).
+on:
+  push:
+    branches:
+      - 'claude/lean-mathlib-13-files'
+    paths:
+      - 'formal/**/*.lean'
+      - 'formal/mathlib-project/**'
+      - 'formal/e47-concrete/**'
+      - 'kkpr-g47/*.lean'
+      - 'proofs/kkp-r-heron/*.lean'
+      - 'research/e47-quantum-energy/*.lean'
+      - 'scripts/lean_module_audit.py'
+      - 'scripts/axiom_ledger.py'
+      - '.github/workflows/lean-mathlib-13.yml'
+  pull_request:
+    paths:
+      - 'formal/**/*.lean'
+      - 'formal/mathlib-project/**'
+      - 'formal/e47-concrete/**'
+      - 'kkpr-g47/*.lean'
+      - 'proofs/kkp-r-heron/*.lean'
+      - 'research/e47-quantum-energy/*.lean'
+      - 'scripts/lean_module_audit.py'
+      - '.github/workflows/lean-mathlib-13.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mathlib-files:
+    name: Compile and audit the 13 Mathlib files (Lean 4.35.0, Mathlib v4.35.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.35.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib v4.35.0 and check toolchains agree
+        working-directory: formal/e47-concrete
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          test -f lake-manifest.json
+          echo "project: $(cat lean-toolchain)   mathlib: $(cat .lake/packages/mathlib/lean-toolchain)"
+          diff lean-toolchain .lake/packages/mathlib/lean-toolchain
+      - name: Retrieve Mathlib compilation cache
+        working-directory: formal/e47-concrete
+        run: lake exe cache get
+      - name: Compile and audit every theorem
+        working-directory: formal/e47-concrete
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env python3 ../../scripts/lean_module_audit.py \
+            --out ../../lean-mathlib-13.json \
+            --allow-native E47ConcreteMatrix.lean \
+            --timeout 3000 --workers 2 \
+            ../e47/E47ConcreteMatrix.lean \
+            ../e47/E47Kernel29.lean \
+            ../e47/E47Richardson.lean \
+            ../e47/consolidated/drive/omega-a5/A5Contraction.lean \
+            ../e47/consolidated/kartekeya/KKPSpectralBridge.lean \
+            ../history/persian_e47/PersianCubic.lean \
+            ../mathlib-project/E47Mathlib.lean \
+            ../p27/P27.lean \
+            ../p27/P27Concrete.lean \
+            ../superconductivity/EinsteinModeSpectral.lean \
+            ../../kkpr-g47/KKPR_G47_Dynamics.lean \
+            ../../proofs/kkp-r-heron/Heron.lean \
+            ../../research/e47-quantum-energy/Variational.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-mathlib-13
+          path: |
+            lean-mathlib-13.json
+            lean-mathlib-13.md
+
+  heron-recorded-pin:
+    name: Heron on its recorded pin (Lean 4.19.0, Mathlib v4.19.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.19.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned Mathlib v4.19.0 project with cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/heron419" && cd "$RUNNER_TEMP/heron419"
+          echo 'leanprover/lean4:v4.19.0' > lean-toolchain
+          printf 'name = "heron419"\n\n[[require]]\nname = "mathlib"\ngit = "https://github.com/leanprover-community/mathlib4.git"\nrev = "v4.19.0"\n' > lakefile.toml
+          lake update
+          lake exe cache get
+          diff lean-toolchain .lake/packages/mathlib/lean-toolchain
+      - name: Compile Heron.lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/heron419"
+          lake env lean "$GITHUB_WORKSPACE/proofs/kkp-r-heron/Heron.lean" 2>&1 | tee "$GITHUB_WORKSPACE/heron-v4.19.0.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heron-v4.19.0
+          path: heron-v4.19.0.log
