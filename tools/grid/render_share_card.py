@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Render the Grid share card (grid/og-grid.png, 1200x630) and its cover art
-(grid/cover-grid.png) from tools/grid/share_card.html with headless Chromium,
-then check glyph coverage so no character falls back to a missing glyph.
+"""Render a Grid share card (1200x630) with headless Chromium, after checking glyph
+coverage so no character falls back to a missing glyph.
 
-  python3 tools/grid/render_share_card.py [--chrome /usr/bin/google-chrome]
+  --card grid (default)  tools/grid/share_card.html     -> grid/og-grid.png, @2x, cover art grid/cover-grid.png
+  --card e5              tools/grid/share_card_e5.html  -> grid/lab/forecast-e5/og.png
+
+  python3 tools/grid/render_share_card.py [--card grid|e5] [--chrome /usr/bin/google-chrome]
 """
 import argparse
 import functools
@@ -17,6 +19,10 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / "grid" / "fonts"
+CARDS = {
+    "grid": ("share_card.html", ((1, "grid/og-grid.png"), (2, "grid/og-grid@2x.png")), "grid/cover-grid.png"),
+    "e5": ("share_card_e5.html", ((1, "grid/lab/forecast-e5/og.png"),), None),
+}
 
 
 def serve():
@@ -41,26 +47,28 @@ def glyph_check(html):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chrome", default=None)
+    ap.add_argument("--card", choices=sorted(CARDS), default="grid")
     a = ap.parse_args()
-    html = (ROOT / "tools" / "grid" / "share_card.html").read_text(encoding="utf-8")
+    template, outputs, cover = CARDS[a.card]
+    html = (ROOT / "tools" / "grid" / template).read_text(encoding="utf-8")
     missing = glyph_check(html)
     if missing:
         raise SystemExit(f"glyphs without a font: {missing}")
     srv = serve()
-    url = f"http://127.0.0.1:{srv.server_address[1]}/tools/grid/share_card.html"
+    url = f"http://127.0.0.1:{srv.server_address[1]}/tools/grid/{template}"
     with sync_playwright() as p:
         kw = {"args": ["--no-sandbox"]}
         if a.chrome:
             kw["executable_path"] = a.chrome
         b = p.chromium.launch(**kw)
-        for scale, out in ((1, "og-grid.png"), (2, "og-grid@2x.png")):
+        for scale, out in outputs:
             pg = b.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=scale)
             pg.goto(url)
             info = pg.evaluate("window.render()")
             pg.wait_for_timeout(300)
-            pg.screenshot(path=str(ROOT / "grid" / out), clip={"x": 0, "y": 0, "width": 1200, "height": 630})
-            if scale == 2:
-                pg.locator("#art").screenshot(path=str(ROOT / "grid" / "cover-grid.png"))
+            pg.screenshot(path=str(ROOT / out), clip={"x": 0, "y": 0, "width": 1200, "height": 630})
+            if scale == 2 and cover:
+                pg.locator("#art").screenshot(path=str(ROOT / cover))
             print(out, info)
         b.close()
     srv.shutdown()

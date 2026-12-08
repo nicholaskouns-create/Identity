@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- GRID E5 share card · City visual grammar (teal, mint, copper, cream on near-black; Newsreader + IBM Plex).
+     Rendered by tools/grid/render_share_card.py --card e5 at 1200×630. The cover art is drawn from the frozen
+     record of E5's first sealed forecast: its commitment, its RFC 3161 time and CAISO's published day file. -->
+<style>
+@font-face { font-family: "Newsreader"; src: url(../../grid/fonts/newsreader-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Newsreader"; src: url(../../grid/fonts/newsreader-latin-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Newsreader"; src: url(../../grid/fonts/newsreader-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "IBM Plex Sans"; src: url(../../grid/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Mono"; src: url(../../grid/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Mono"; src: url(../../grid/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Grid Formula"; src: url(../../grid/fonts/dejavu-sans-mono-math.woff2) format("woff2"); unicode-range: U+0370-03FF, U+2000-206F, U+2070-209F, U+2190-23FF, U+25A0-27EF, U+00B7; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; background: #0c0e0f; overflow: hidden; }
+.card { position: relative; width: 1200px; height: 630px; color: #ece8df;
+  background-color: #0c0e0f;
+  background-image: linear-gradient(rgba(110,223,212,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(110,223,212,.045) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: -1px -1px; }
+.card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(900px 520px at 78% 50%, rgba(110,223,212,.05), transparent 60%); pointer-events: none; }
+.kicker { position: absolute; left: 64px; top: 56px; font: 500 14px/1 "IBM Plex Mono", "Grid Formula", monospace; letter-spacing: .2em; color: #6edfd4; text-transform: uppercase; }
+.title { position: absolute; left: 60px; top: 96px; font: 400 150px/0.92 "Newsreader", serif; letter-spacing: -0.035em; color: #efeae0; }
+.title em { font-style: italic; color: #c1e8ce; }
+.sub { position: absolute; left: 64px; top: 268px; width: 470px; font: 400 21px/1.42 "IBM Plex Sans", sans-serif; color: #a7b1b4; }
+.chips { position: absolute; left: 64px; top: 434px; display: flex; gap: 8px; }
+.chip { font: 500 12px/1 "IBM Plex Mono", "Grid Formula", monospace; letter-spacing: .08em; padding: 7px 9px; border: 1px solid; border-radius: 3px; white-space: nowrap; }
+.c1 { color: #6edfd4; border-color: rgba(110,223,212,.55); }
+.c2 { color: #c1e8ce; border-color: rgba(193,232,206,.5); }
+.c3 { color: #bc9c6c; border-color: rgba(188,156,108,.6); }
+.c4 { color: #f1e3b8; border-color: rgba(241,227,184,.55); background: rgba(241,227,184,.06); }
+.url { position: absolute; left: 64px; top: 538px; font: 400 15px/1.55 "IBM Plex Mono", monospace; color: #7d878a; }
+.url b { color: #d8dcd8; font-weight: 500; }
+.frame { position: absolute; left: 578px; top: 128px; width: 576px; height: 366px; }
+.frame i { position: absolute; width: 22px; height: 22px; border-color: #6edfd4; border-style: solid; opacity: .9; }
+.frame .tl { left: 0; top: 0; border-width: 2px 0 0 2px; } .frame .tr { right: 0; top: 0; border-width: 2px 2px 0 0; }
+.frame .bl { left: 0; bottom: 0; border-width: 0 0 2px 2px; } .frame .br { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+.art { position: absolute; left: 12px; top: 12px; width: 552px; height: 342px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(110,223,212,.22); background: #03070a; }
+.art canvas { width: 552px; height: 342px; display: block; }
+.cap { position: absolute; top: 503px; font: 400 13px/1 "IBM Plex Mono", monospace; letter-spacing: .14em; color: #7d878a; text-transform: uppercase; }
+.cap.l { left: 590px; } .cap.r { right: 58px; }
+</style></head>
+<body><div class="card">
+  <div class="kicker">◇ The Mathematical City · Grid Lab</div>
+  <div class="title">E5</div>
+  <div class="sub">Every hour, four forecasts of California demand are sealed before their target opens. Then CAISO publishes the answer, and anyone can re-derive the score.</div>
+  <div class="chips"><span class="chip c1">RFC 3161</span><span class="chip c1">SIGSTORE</span><span class="chip c3">E47 CLOCK</span><span class="chip c4">✦ PRE-REGISTERED</span></div>
+  <div class="url">nicholaskouns-create.github.io<br><b>/Identity/grid/lab/forecast-e5</b></div>
+  <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="art"><canvas id="art" width="1104" height="684"></canvas></div></div>
+  <div class="cap l">First sealed forecast</div><div class="cap r">Nicholas Shane Kouns</div>
+</div>
+<script>
+const E5 = '../../grid/lab/forecast-e5/';
+const RECEIPT = E5 + 'receipts/20261208T060000Z/';
+const PT = -8 * 3600e3;  // Pacific standard time, in force on 7 December
+const SERIES = [
+  ['candidate', 'Harmonic-weather', '#00a888'],
+  ['temporal_linear', 'E4 model', '#e76624'],
+  ['e47_memory', 'E47 memory', '#338ced'],
+  ['persistence', 'Last reading', '#d28e05'],
+];
+const num = (s) => { const [p, q] = String(s).split('/'); return Number(p) / Number(q || 1); };
+const fmt = (v) => Math.round(v).toLocaleString('en-US');
+async function gunzip(url) {
+  const r = await fetch(url);
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+}
+window.render = async function () {
+  await document.fonts.ready;
+  const [c, s, v] = await Promise.all(['commitment.json', 'score.json', 'verified.json'].map((f) => fetch(RECEIPT + f).then((x) => x.json())));
+  const lines = (await gunzip(E5 + s.observation.file)).trim().split('\n');
+  const col = lines[0].split(',').indexOf('Current demand');
+  const d = s.observation.url.match(/(\d{4})(\d\d)(\d\d)/);
+  const midnight = Date.UTC(+d[1], +d[2] - 1, +d[3]) - PT;
+  const day = [];
+  for (let i = 1; i <= 288; i++) { const mw = parseFloat(lines[i].split(',')[col]); if (!Number.isNaN(mw)) day.push([midnight + (i - 1) * 300e3, mw]); }
+  const sealed = Date.parse(v.timestamp), asOf = Date.parse(c.as_of), end = Date.parse(c.end), start = Date.parse(c.start);
+  const last = Date.parse(c.samples[c.samples.length - 1][0]);
+  const forecasts = SERIES.map(([k, name, col]) => ({ name, col, v: c[k] == null ? null : num(c[k]) })).filter((f) => f.v != null);
+  const actual = s.actual;
+
+  const cv = document.getElementById('art'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#020509'); bg.addColorStop(0.55, '#03080c'); bg.addColorStop(1, '#061015');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // window: 2 PM to 10:30 PM, Pacific time, on the target's day
+  const t0 = midnight + 14 * 3600e3, t1 = midnight + 22.5 * 3600e3;
+  const pts = day.filter(([t]) => t >= t0 && t <= t1);
+  const vals = pts.map((p) => p[1]).concat(forecasts.map((f) => f.v), [actual]);
+  const lo = Math.floor((Math.min(...vals) - 600) / 1000) * 1000, hi = Math.ceil((Math.max(...vals) + 600) / 1000) * 1000;
+  const L = 96, R = W - 318, T = 132, B = H - 196;
+  const X = (t) => L + (t - t0) / (t1 - t0) * (R - L);
+  const Y = (mw) => B - (mw - lo) / (hi - lo) * (B - T);
+
+  // faint scale
+  ctx.font = '400 17px "IBM Plex Mono"'; ctx.textAlign = 'right';
+  for (let mw = Math.ceil(lo / 2000) * 2000; mw <= hi; mw += 2000) {
+    ctx.strokeStyle = 'rgba(110,223,212,.08)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, Y(mw)); ctx.lineTo(R + 24, Y(mw)); ctx.stroke();
+    ctx.fillStyle = 'rgba(125,135,138,.9)'; ctx.fillText((mw / 1000).toFixed(0) + ' GW', L - 12, Y(mw) + 6);
+  }
+  ctx.textAlign = 'center';
+  for (const h of [14, 16, 18, 20, 22]) {
+    const x = X(midnight + h * 3600e3);
+    ctx.fillStyle = 'rgba(125,135,138,.9)'; ctx.fillText((h > 12 ? h - 12 : h) + ' PM', x, B + 34);
+    ctx.strokeStyle = 'rgba(110,223,212,.12)'; ctx.beginPath(); ctx.moveTo(x, B + 6); ctx.lineTo(x, B + 14); ctx.stroke();
+  }
+
+  // the target interval
+  ctx.fillStyle = 'rgba(241,227,184,.10)'; ctx.fillRect(X(start), T - 8, Math.max(3, X(end) - X(start)), B - T + 8);
+
+  // demand known when the forecast was sealed (solid) and published afterwards (dashed)
+  const path = (rows) => { ctx.beginPath(); rows.forEach(([t, mw], i) => (i ? ctx.lineTo(X(t), Y(mw)) : ctx.moveTo(X(t), Y(mw)))); };
+  const known = pts.filter(([t]) => t <= last), later = pts.filter(([t]) => t >= last && t <= end);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.filter = 'blur(5px)';
+  path(known); ctx.strokeStyle = 'rgba(110,223,212,.30)'; ctx.lineWidth = 8; ctx.stroke(); ctx.restore();
+  path(known); ctx.strokeStyle = '#d9f3ee'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.setLineDash([6, 8]); path(later); ctx.strokeStyle = 'rgba(217,243,238,.45)'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.setLineDash([]);
+
+  // the seal
+  const sx = X(sealed);
+  ctx.strokeStyle = 'rgba(241,227,184,.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, T - 30); ctx.lineTo(sx, B); ctx.stroke();
+  ctx.shadowColor = '#f1e3b8'; ctx.shadowBlur = 14; ctx.fillStyle = '#f1e3b8';
+  ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? 4.5 : 11; ctx.lineTo(sx + rr * Math.sin(a), T - 44 - rr * Math.cos(a)); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.textAlign = 'right'; ctx.font = '500 19px "IBM Plex Mono"'; ctx.fillStyle = 'rgba(241,227,184,.95)';
+  ctx.fillText('sealed ' + new Date(sealed).toISOString().slice(11, 19) + ' UTC', sx - 22, T - 38);
+  ctx.font = '400 16px "IBM Plex Mono"'; ctx.fillStyle = 'rgba(188,156,108,.95)';
+  ctx.fillText('RFC 3161 · Sigstore · E47 tick', sx - 22, T - 14);
+
+  // four sealed forecasts and the published answer at the target
+  const tx = X(end);
+  const marks = forecasts.map((f) => ({ ...f, y: Y(f.v) })).concat([{ name: 'Actual', col: '#ffffff', v: actual, y: Y(actual), actual: true }]);
+  for (const m of marks) {
+    if (m.actual) continue;
+    ctx.strokeStyle = m.col; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(tx - 18, m.y); ctx.lineTo(tx + 18, m.y); ctx.stroke();
+  }
+  ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 12; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(tx, Y(actual), 9, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
+  const order = marks.slice().sort((a, b) => a.y - b.y);
+  for (let i = 0; i < order.length; i++) order[i].ly = i ? Math.max(order[i].y, order[i - 1].ly + 32) : order[i].y;
+  const shift = Math.max(0, order[order.length - 1].ly - (B + 8));
+  for (const m of order) m.ly -= shift;
+  ctx.textAlign = 'left';
+  for (const m of order) {
+    const lx = tx + 40;
+    ctx.strokeStyle = 'rgba(125,135,138,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx + 22, m.y); ctx.lineTo(lx - 6, m.ly - 7); ctx.stroke();
+    ctx.fillStyle = m.col; ctx.beginPath(); ctx.arc(lx + 5, m.ly - 7, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.font = (m.actual ? '500 ' : '400 ') + '21px "IBM Plex Mono"'; ctx.fillStyle = m.actual ? '#ffffff' : 'rgba(216,220,216,.95)';
+    ctx.fillText(fmt(m.v), lx + 20, m.ly);
+    ctx.font = (m.actual ? '500 ' : '400 ') + '18px "IBM Plex Sans"'; ctx.fillStyle = m.actual ? '#ffffff' : 'rgba(167,177,180,.95)';
+    ctx.fillText(m.name, lx + 104, m.ly - 1);
+  }
+
+  // header and lockup
+  ctx.textAlign = 'left'; ctx.font = '400 21px "IBM Plex Mono"'; ctx.fillStyle = 'rgba(152,166,168,.95)';
+  ctx.fillText('California ISO demand · 7 Dec 2026 · Pacific time', 26, 42);
+  ctx.fillStyle = 'rgba(239,234,224,.95)'; ctx.font = '500 58px Newsreader'; ctx.textAlign = 'center';
+  ctx.shadowColor = 'rgba(110,223,212,.55)'; ctx.shadowBlur = 18; ctx.fillText('E 5', W / 2, H - 82); ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(110,223,212,.9)'; ctx.font = '400 19px "IBM Plex Mono"'; ctx.fillText('sealed every hour  ·  scored against CAISO', W / 2, H - 54);
+  ctx.strokeStyle = 'rgba(110,223,212,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W / 2 - 120, H - 36); ctx.lineTo(W / 2 + 120, H - 36); ctx.stroke();
+  return { forecasts: forecasts.map((f) => [f.name, Math.round(f.v)]), actual, sealed: v.timestamp, minutes_before_open: (start - sealed) / 60e3 };
+};
+</script></body></html>
