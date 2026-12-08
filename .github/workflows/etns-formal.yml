@@ -1,7 +1,9 @@
 name: ETNS formal module (Lean 4.35)
 # Compiles formal/etns: the finite layer in core Lean 4.35.0 and the operator layer
-# against the pinned Mathlib v4.35.0 environment of formal/e47-concrete. Each file
-# carries `#print axioms` for every theorem; scripts/axiom_ledger.py classifies them.
+# against the pinned Mathlib v4.35.0 environment of formal/e47-concrete, plus the Coq
+# twins of both. Each Lean file carries `#print axioms` for every theorem and
+# scripts/axiom_ledger.py classifies them; each Coq file carries `Print Assumptions`
+# and coq_assumptions_check.py admits only the stdlib real-number axioms.
 on:
   push:
     paths:
@@ -79,6 +81,32 @@ jobs:
         with:
           name: axiom-ledger-etns-operators
           path: axiom-ledger-etns-operators.txt
+
+  coq:
+    name: Coq twins (Coq 8.18, standard library)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Coq
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq coq
+          coqc --version
+      - name: Compile and check assumptions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/etns
+          cp formal/etns/ETNSFinite.v formal/etns/ETNSOperators.v /tmp/etns/
+          (cd /tmp/etns && coqc -q ETNSFinite.v > ETNSFinite.out && coqc -q ETNSOperators.v > ETNSOperators.out)
+          python3 formal/etns/coq_assumptions_check.py /tmp/etns/ETNSFinite.v /tmp/etns/ETNSFinite.out | tee coq-assumptions-etns.txt
+          python3 formal/etns/coq_assumptions_check.py /tmp/etns/ETNSOperators.v /tmp/etns/ETNSOperators.out | tee -a coq-assumptions-etns.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coq-assumptions-etns
+          path: coq-assumptions-etns.txt
 
   numeric:
     name: Numerical companion on the 125-dimensional carrier
