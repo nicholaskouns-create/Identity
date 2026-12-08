@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apotheosis · Nested Intrinsic Clock Laboratory</title><style>*{box-sizing:border-box}body{max-width:1100px;margin:auto;padding:20px;background:#081423;color:#e6eef7;font:16px/1.55 system-ui}a{color:#7dd3fc}h1,h2{line-height:1.2;color:#f8d890}section{padding:18px;margin:20px 0;border:1px solid #334155;border-radius:12px;background:#101f30}label{display:block;margin:12px 0}input[type=range]{width:100%}input,select,button{font:inherit;color:inherit;background:#1c3046;border:1px solid #64748b;border-radius:6px;padding:8px;max-width:100%}button{cursor:pointer;margin:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07111e;padding:14px;border-radius:8px}svg{width:100%;font:11px system-ui;fill:#e6eef7}table{border-collapse:collapse;width:100%;font-size:.86rem}td,th{padding:7px;text-align:left;border-bottom:1px solid #334155}.scroll{overflow:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}small{color:#b2c8d9}</style><body><a href="../">← Spectral Apotheosis</a><header><small>MATHEMATICAL CITY · E₄₇ · BROWSER-LOCAL</small><h1>Nested Intrinsic Clock Laboratory</h1><p>Principal embedding · 125 → 47 → 5 · moving-frame continuity · Grid event summaries</p></header>
+<section><h2>1 · Nested arc-length theorem</h2><pre>A=K²; B=A+11664(I−Πₛ); S=(I−B/99144)(I−A/99144)
+P=P₅; R=P₄₇−P₅; Q=I−P₄₇
+I=P+R+Q; dim=(5,42,78)
+SP=P; SR=ρR; 0≺S|Q≼ρ²I; ρ=15/17
+Lᵣ(N)=(1−ρᴺ)‖Rx₀‖
+Lᵣ(∞)−Lᵣ(n)=‖Rxₙ‖
+‖Qxₙ‖ ≤ Lq(∞)−Lq(n) ≤ Σⱼ‖Qⱼxₙ‖ ≤ √6‖Qxₙ‖
+√(Lᵣ²+Lq²) ≤ L ≤ Lᵣ+Lq
+‖xₙ−Px₀‖ ≤ L∞−Lₙ ≤ ‖Rxₙ‖+√6‖Qxₙ‖</pre><p>For each step define aₙ=‖R(xₙ₊₁−xₙ)‖, bₙ=‖Q(xₙ₊₁−xₙ)‖. Orthogonality gives L=Σ√(aₙ²+bₙ²); Minkowski yields the lower bound. R is a single positive scalar mode; each of the six distinct positive outer gains contributes a geometric series whose sum equals its initial residual norm. Triangle and Cauchy–Schwarz give the outer upper bound; √6 is not claimed optimal. The paired filter eliminates alternating signs; two applications per cycle.</p><div class="scroll"><table><thead><tr><th>J</th><th>A</th><th>B</th><th>dimension</th><th>gain</th><th>sector</th></tr></thead><tbody id="spectrum"></tbody></table></div><label>Preparation <select id="prep"><option value="equal">Equal eigenvector weights</option><option value="outer">E₅ + extremal spin-6 mode</option><option value="intermediate">E₅ + intermediate sector</option></select></label><label>Cycle <output id="tick"></output><input id="n" type="range" min="0" max="220" value="30"></label><label>Frame rotation amplitude (rad) <output id="angle"></output><input id="rotation" type="range" min="0" max="1.5" step=".01" value=".4"></label><button id="run">Run 220 cycles</button><button id="reset">Reset</button><div class="grid"><pre id="readout"></pre><div><svg id="clock" viewBox="0 0 710 240" role="img" aria-label="Accumulated clocks"></svg><small>Gold R · blue Q · green co-moving total · pink laboratory total</small><svg id="residual" viewBox="0 0 710 240" role="img" aria-label="Sector residuals and coherence"></svg><small>Gold R · blue Q · green E₅ coherence</small></div></div><button id="export">Export JSON receipt</button><details><summary>Current receipt</summary><pre id="receipt"></pre></details></section>
+<section><h2>2 · Principal embedding and moving frames</h2><pre>su(3)↓su(2) ≅ V₁ ⊕ V₂ = 3 ⊕ 5
+ℋ=V₂⊗V₂⊗V₂ (not the three-dimensional module)
+C|Vⱼ=j(j+1); ker K=5V₂⊕2V₅; C=6 or 30
+Uₙ orthogonal; xₙ=Uₙyₙ; yₙ₊₁=Syₙ
+Tₙ=Uₙ₊₁ S Uₙ†; Pₙ=Uₙ P Uₙ†
+TₙPₙ=Pₙ₊₁Tₙ
+‖xₙ₊₁−Uₙ₊₁Uₙ†xₙ‖=‖Syₙ−yₙ‖</pre><p>Co-moving clocks retain the exact nested bounds. Ordinary laboratory-frame length includes frame motion and need not be finite. The example rotates two spectral coordinates; no full SU(3) invariance or physical gauge equivalence asserted. The nonlinear bridge P₄₇Φ(x)=P₄₇x, ‖QΦ(x)‖≤‖Qx‖ implies ‖QΓΦ(x)‖≤ρ‖Qx‖. Nested rates require separate block preservation and nonexpansivity. Clock formulas here concern linear paired dynamics.</p><p><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/grid-stability/formal/su3/">Principal embedding source</a> · <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/grid-stability/bridge.html">Nonlinear bridge</a></p><details><summary>Supplied dynamic continuity receipt — historical, not rerun</summary><pre>{
+  "schema": "E47-DYNAMIC-CONTINUITY-1",
+  "carrier": 125,
+  "rank": 47,
+  "rho": "15/17",
+  "radius": "1/17",
+  "exact_rational_steps": 220,
+  "exact_intertwining_steps": 40,
+  "dynamic_steps": 220,
+  "max_intertwining_frobenius": 2.059156955057807e-15,
+  "max_product_frobenius": 8.272401141332475e-15,
+  "max_norm_error": 8.881784197001252e-16,
+  "max_moving_leakage": 2.3551386880256624e-16,
+  "quantum_qubits": 8,
+  "quantum_steps": 8,
+  "unitarity_frobenius": 6.029347685756854e-16,
+  "postselection_block_error": 1.5700924586837752e-16,
+  "protected_success_probability_error": 4.440892098500626e-16,
+  "fixed_leakage_max": 0.014757092160788049,
+  "fixed_bound": 0.085,
+  "max_bound_violation": 0,
+  "status": "PASS"
+}</pre></details></section>
+<section><h2>3 · Grid bridge</h2><p><a href="../../../grid/">Grid</a> · <a href="../../../grid/stability-formalism/">Power-system formalism</a> · <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/grid-stability/">Observed Dynamics instrument</a>. Live ERCOT telemetry, raw replay, parameter fitting and Radar exchange are not implemented here; the app uses the supplied event summaries.</p><p>GB installed 97,155 MW; largest plant 2,180 MW; inverter energy share 21.8%; inertia bracket 123.2–266.8 GW·s. Synthetic model defaults: 50 Hz, 123 GW·s, 11,720 MW/Hz, governor time 8 s, limits 1 Hz/s and 0.5 Hz.</p><pre>2Eₖᵢₙ/f₀ · Δḟ = −ΔP+Pgov
+Tg·Ṗgov = −KΔf−Pgov
+|RoCoF(0)|=f₀ΔP/(2Eₖᵢₙ); Δf∞=−ΔP/K</pre><div class="grid"><label>Inertia GW·s<input id="inertia" type="number" min="1" max="10000" value="123"></label><label>Loss MW<input id="loss" type="number" min="0" max="100000" value="2180"></label><label>Droop MW/Hz<input id="droop" type="number" min="1" max="1000000" value="11720"></label></div><pre id="griddata"></pre><svg id="gridplot" viewBox="0 0 710 240" role="img" aria-label="Synthetic frequency deviation"></svg><small>Blue model · gold steady state · red limit. RK4 dt=0.02 s, 120 s; synthetic trace.</small><h3>NESO measured event summaries (2019)</h3><label>Select event <select id="event"></select></label><p id="eventdetail"></p><div class="scroll"><table><thead><tr><th>UTC</th><th>2 s fit</th><th>1 s steepest</th><th>Loss low MW</th><th>Loss high MW</th><th>Δf∞ Hz</th><th>Flags</th></tr></thead><tbody id="events"></tbody></table></div><p>16/16 supplied steepest-1 s averages below 0.2042 Hz/s, the lower modeled bound. This is not instantaneous RoCoF, and actual loss is unknown for most events. 9 Aug: ESO reported 219,632 MVA·s; 1131 MW then 1481 MW loss; bounds 0.1287 then 0.1686 Hz/s. Sampled 0.151 falls between them; timing unresolved at 1 s. NESO Open Data Licence v1.0; no endorsement. Other supplied Grid hypotheses (Euler energy decay, kinetic energy, equal-area clearing, LODF, virtual inertia, nonlinear bridge) remain separately documented in linked formalism; reported 64 of 32745 case118 LODF premise failures. No measured physical recovery is established. Historical validator and compiler receipts not rerun.</p></section>
+<section><h2>4 · Non-identity of part and whole</h2><pre>P₄₇²=P₄₇≠I; 47+78=125; P₄₇+Q=I
+Φ(X)=P₄₇XP₄₇|E₄₇
+dim im Φ=2209; dim ker Φ=13416
+Φ(X)=Φ(Y) ⇏ X=Y
+dim trace-zero Hermitian fiber at positive definite ρ=13415
+Ωc²=2209/15625=0.141376
+Sⁿ→P₅; P₅≠P₄₇≠I</pre><p>The compression gives a linear quotient, not a quotient by a two-sided algebra ideal. Protected observables distinguish compressed states, not necessarily full states. Coherence does not reconstruct discarded information. <a href="https://docs.google.com/document/d/1Lo6j4u89kX86ZyyqRwgU81_UYVrKig0Uht3g9fWv-1Q/edit">Apotheosis Primer</a> and <a href="https://docs.google.com/document/d/17QOcIwC0kMCa1DpAZzlNosA-QqK6zrxA/edit">Convergence Theorem</a> motivate accumulated informational change. Physical time and consciousness remain separate hypotheses.</p></section>
+<section><h2>5 · Reproduction</h2><p>Integer weight census; binary64 trajectory calculations. 663 checkpoint groups passed before publication. Independent Python exact gains and NumPy matrix reconstruction: <a href="clock_check.py">clock_check.py</a>. Fresh Python output: R length 0.5796550698475775, Q length 0.8230302596557828, joint length 1.0922686516074656; principal adjoint plus scalar spectrum 0¹,2³,6⁵; ranks 47,5. No fresh hardware or Lean/Coq execution. Model checks do not certify browser rendering.</p></section><script>function model(){
+ const rho=15/17, count=Array(13).fill(0), sym=Array(13).fill(0), rows=[];
+ for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){count[a+b+c+6]++;if(a<=b&&b<=c)sym[a+b+c+6]++}
+ for(let j=0;j<=6;j++){const f=count[j+6]-(count[j+7]||0),s=sym[j+6]-(sym[j+7]||0),a=((j*(j+1)-6)*(j*(j+1)-30))**2;for(const [b,m] of [[a,s*(2*j+1)],[a+11664,(f-s)*(2*j+1)]])if(m)rows.push({j,a,b,m,t:(1-a/99144)*(1-b/99144),sector:b===0?0:a===0?1:2});}
+ const events=[
+ ["2019-07-01 07:27:34",.1035,.118,581.5,1259.5,-.178,""],["2019-07-03 06:15:09",.0535,.080,394.2,853.9,-.3511,"not settled"],["2019-07-04 11:16:09",.038,.057,280.9,608.4,-.2052,"not settled"],["2019-07-11 07:53:15",.0235,.028,138,298.9,-.2383,"not settled; two-stage"],["2019-07-14 15:20:15",.032,.032,157.7,341.6,-.0747,"not settled"],["2019-07-14 21:00:31",.033,.034,167.5,362.9,-.1717,"possible scheduled change"],["2019-07-26 11:22:29",.035,.041,202,437.6,-.0592,"not settled"],["2019-08-08 16:22:29",.0485,.054,266.1,576.4,-.2024,""],["2019-08-09 15:52:33",.1125,.151,744.1,1611.7,null,"not settled; staged loss"],["2019-08-11 22:59:59",.0355,.043,211.9,459,-.1837,"possible scheduled change"],["2019-08-12 08:07:29",.035,.055,271,587,-.1837,"not settled"],["2019-08-12 20:42:11",.0455,.050,246.4,533.7,-.1501,"not settled"],["2019-08-13 18:13:03",.020,.032,157.7,341.6,-.1627,""],["2019-08-30 13:47:38",.0335,.116,571.6,1238.1,-.0559,""],["2019-09-07 23:07:53",.0245,.035,172.5,373.6,-.1293,""],["2019-09-15 14:31:06",.038,.040,197.1,426.9,-.1355,""]];
+ function trajectory(prep="equal",angle=0,N=220){
+  let w=rows.map(r=>prep==="equal"?r.m/125:prep==="outer"?r.j===6?.6:r.sector===0?.4:0:r.sector===1?r.m/42*.6:r.sector===0?.4:0);const z=w.reduce((a,b)=>a+b,0);w=w.map(x=>x/z);
+  const out=[];let Lr=0,Lq=0,L=0,lab=0;
+  const coords=n=>rows.map((r,i)=>Math.sqrt(w[i])*r.t**n);
+  const transform=(v,n)=>{let x=v.slice(),c=Math.cos(angle*Math.sin(n*.17)),s=Math.sin(angle*Math.sin(n*.17)),i=rows.findIndex(r=>r.sector===0),j=rows.findIndex(r=>r.sector===2);x[i]=c*v[i]-s*v[j];x[j]=s*v[i]+c*v[j];return x;};
+  const norm=v=>Math.hypot(...v);
+  for(let n=0;n<=N;n++){const v=coords(n),r=norm(v.filter((_,i)=>rows[i].sector===1)),q=norm(v.filter((_,i)=>rows[i].sector===2)),p=v.reduce((a,x,i)=>a+(rows[i].sector===0?x*x:0),0);out.push({n,r,q,p,Lr,Lq,L,lab,coherence:p/(p+r*r+q*q),c47:(p+r*r)/(p+r*r+q*q)});
+   if(n<N){const next=coords(n+1),d=next.map((x,i)=>x-v[i]),a=norm(d.filter((_,i)=>rows[i].sector===1)),b=norm(d.filter((_,i)=>rows[i].sector===2));Lr+=a;Lq+=b;L+=Math.hypot(a,b);const x=transform(v,n),y=transform(next,n+1);lab+=norm(y.map((z,i)=>z-x[i]));}}
+  return out;
+ }
+ function grid(H,loss,f,K,T=8){const M=2*H*1000/f,dt=.02,der=(x,y)=>[(-loss+y)/M,(-K*x-y)/T];let x=0,y=0,nadir=0,trace=[[0,0]];for(let i=1;i<=6000;i++){let [a,b]=der(x,y),[c,d]=der(x+dt*a/2,y+dt*b/2),[e,g]=der(x+dt*c/2,y+dt*d/2),[h,j]=der(x+dt*e,y+dt*g);x+=dt*(a+2*c+2*e+h)/6;y+=dt*(b+2*d+2*g+j)/6;nadir=Math.min(nadir,x);if(i%10===0)trace.push([i*dt,x]);}return {rocof:loss/M,steady:-loss/K,nadir,trace};}
+ return {rho,rows,events,trajectory,grid};
+}
+function ui(){
+ const m=model(),$=x=>document.getElementById(x),f=x=>x.toPrecision(8);
+ function plot(id,series,xmax,min,max){let s='<path d="M45 10V210H690" fill="none" stroke="#718096"/>';for(let k=0;k<=4;k++){let y=210-50*k;s+='<path d="M45 '+y+'H690" stroke="#64748b" opacity=".3"/><text x="40" y="'+(y+4)+'" text-anchor="end">'+(min+(max-min)*k/4).toPrecision(3)+'</text>';}for(let k=0;k<=5;k++)s+='<text x="'+(45+645*k/5)+'" y="230" text-anchor="middle">'+Math.round(xmax*k/5)+'</text>';for(const [color,p] of series)s+='<polyline fill="none" stroke="'+color+'" stroke-width="2.2" points="'+p.map(([x,y])=>(45+645*x/xmax).toFixed(2)+','+(210-200*(y-min)/(max-min)).toFixed(2)).join(' ')+'"/>';$ (id).innerHTML=s;}
+ function render(){const n=+$("n").value,angle=+$("rotation").value,a=m.trajectory($("prep").value,angle),v=a[n],end=a.at(-1);$("tick").textContent=n;$("angle").textContent=angle.toFixed(2);$("readout").textContent=["E₅ preserved weight: "+f(v.p),"R residual: "+f(v.r),"Q residual: "+f(v.q),"E₅ coherence: "+f(v.coherence),"E₄₇ coherence: "+f(v.c47),"R length: "+f(v.Lr),"Q length: "+f(v.Lq),"Joint co-moving length: "+f(v.L),"Laboratory-frame length: "+f(v.lab),"Remaining R length: "+f(v.r),"Remaining Q upper bound: "+f(Math.sqrt(6)*v.q)].join("\n");let b=a.slice(0,n+1);plot("clock",[["#fbbf24",b.map(v=>[v.n,v.Lr])],["#38bdf8",b.map(v=>[v.n,v.Lq])],["#34d399",b.map(v=>[v.n,v.L])],["#f472b6",b.map(v=>[v.n,v.lab])]],220,0,Math.max(1,end.lab,end.L)*1.05);plot("residual",[["#fbbf24",b.map(v=>[v.n,v.r])],["#38bdf8",b.map(v=>[v.n,v.q])],["#34d399",b.map(v=>[v.n,v.coherence])]],220,0,1);$("receipt").textContent=JSON.stringify({schema:"APOTHEOSIS-NESTED-CLOCK-1",prep:$("prep").value,angle,checkpoint:v,tailBound:v.r+Math.sqrt(6)*v.q,evidence:"spectral-coordinate simulation"},null,2);}
+ function row(id,vals){let r=document.createElement("tr");for(const v of vals){let c=document.createElement("td");c.textContent=v===null?"—":v;r.append(c)}$(id).append(r)}
+ m.rows.forEach(r=>row("spectrum",[r.j,r.a,r.b,r.m,f(r.t),["E₅","R","Q"][r.sector]]));
+ m.events.forEach((e,i)=>{row("events",e);let o=document.createElement("option");o.value=i;o.textContent=e[0]+" UTC";$("event").append(o)});
+ $("event").onchange=()=>{let e=m.events[+$("event").value];$("eventdetail").textContent="2 s fit "+e[1]+" Hz/s; steepest 1 s "+e[2]+" Hz/s; implied loss "+e[3]+"–"+e[4]+" MW. Inside supplied envelope 0.2042–0.4424 Hz/s. "+e[6];};
+ function gridrender(){let H=+$("inertia").value,loss=+$("loss").value,K=+$("droop").value;if(!(H>=1&&H<=10000&&loss>=0&&loss<=100000&&K>=1&&K<=1000000)){ $("griddata").textContent="Parameters outside supported numerical range.";return;}let g=m.grid(H,loss,50,K);if(!Number.isFinite(g.nadir)){ $("griddata").textContent="Integration failed.";return;} $("griddata").textContent="RoCoF "+f(g.rocof)+" Hz/s; steady "+f(g.steady)+" Hz; nadir "+f(g.nadir)+" Hz. Steady limit "+(Math.abs(g.steady)<=.5?"holds":"fails")+"; nadir limit "+(g.nadir>=-.5?"holds":"fails")+". Synthetic model.";plot("gridplot",[["#38bdf8",g.trace],["#f87171",[[0,-.5],[120,-.5]]],["#fbbf24",[[0,g.steady],[120,g.steady]]]],120,Math.min(-.6,g.nadir*1.1,g.steady*1.1),Math.max(.05,...g.trace.map(v=>v[1])));}
+ ["n","rotation","prep"].forEach(x=>$(x).addEventListener("input",render));["inertia","loss","droop"].forEach(x=>$(x).addEventListener("change",gridrender));$("run").onclick=()=>{$("n").value=220;render()};$("reset").onclick=()=>{$("n").value=0;render()};$("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([$("receipt").textContent],{type:"application/json"}));a.href=u;a.download="apotheosis-clock.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};render();gridrender();$("event").value=8;$("event").onchange();
+}
+ui();</script></body></html>
