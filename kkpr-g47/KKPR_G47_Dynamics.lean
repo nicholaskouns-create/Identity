@@ -19,16 +19,14 @@ theorem stationary_error (a δ ψ₀ ψstar : ℚ)
   induction n with
   | zero => simp [trajectory]
   | succ n ih =>
+      have hs : a * ψstar + omega * δ = ψstar := h
       simp only [trajectory, step, pow_succ]
-      rw [show a * ψstar + omega * δ = ψstar from h]
-      rw [← h, ih]
-      ring
+      linear_combination a * ih + hs
 
 theorem stationary_abs_bound (a δ ψ₀ ψstar : ℚ)
     (h : step a δ ψstar = ψstar) (n : ℕ) :
     |trajectory a δ ψ₀ n - ψstar| ≤ |a| ^ n * |ψ₀ - ψstar| := by
   rw [stationary_error a δ ψ₀ ψstar h n, abs_mul, abs_pow]
-  exact le_refl _
 
 /-- A scalar defect surrogate; this is not the tensorial divergence itself. -/
 def scalarDefect (coeff grad : ℚ) : ℚ := coeff * grad

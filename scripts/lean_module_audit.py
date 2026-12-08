@@ -146,6 +146,10 @@ def main() -> int:
             fh.write(text)
     print(text)
     bad = [r for r in recs if not r["status"].startswith("PASS")]
+    for r in bad:
+        if r.get("output_tail"):
+            print(f"----- {r['file']}: compiler output (tail) -----")
+            print(r["output_tail"])
     print(f"{len(recs) - len(bad)}/{len(recs)} files PASS")
     return 1 if bad else 0
 

@@ -5,6 +5,7 @@ defaultTargets = ["E47Mathlib"]
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
+rev = "v4.35.0"
 
 [[lean_lib]]
 name = "E47Mathlib"

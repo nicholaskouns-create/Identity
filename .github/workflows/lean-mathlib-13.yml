@@ -15,6 +15,7 @@ on:
       - 'kkpr-g47/*.lean'
       - 'proofs/kkp-r-heron/*.lean'
       - 'research/e47-quantum-energy/*.lean'
+      - 'docs/governance/*.lean'
       - 'scripts/lean_module_audit.py'
       - 'scripts/axiom_ledger.py'
       - '.github/workflows/lean-mathlib-13.yml'
@@ -26,6 +27,7 @@ on:
       - 'kkpr-g47/*.lean'
       - 'proofs/kkp-r-heron/*.lean'
       - 'research/e47-quantum-energy/*.lean'
+      - 'docs/governance/*.lean'
       - 'scripts/lean_module_audit.py'
       - '.github/workflows/lean-mathlib-13.yml'
   workflow_dispatch:
@@ -86,6 +88,58 @@ jobs:
           path: |
             lean-mathlib-13.json
             lean-mathlib-13.md
+
+  core-files-on-runner:
+    name: Core Lean 4.35.0 files that need a larger machine or changed here
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.35.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit every theorem
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/lean_module_audit.py --out lean-core-runner.json --timeout 3000 --workers 1 \
+            formal/e47/E47MatrixProjector.lean \
+            docs/governance/E47UnverifiedSuite.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-core-runner
+          path: |
+            lean-core-runner.json
+            lean-core-runner.md
+
+  mathlib-project-pin:
+    name: formal/mathlib-project resolves Mathlib v4.35.0 and builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.35.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve, fetch cache, check toolchains agree, build
+        working-directory: formal/mathlib-project
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          lake exe cache get
+          echo "project: $(cat lean-toolchain)   mathlib: $(cat .lake/packages/mathlib/lean-toolchain)"
+          diff lean-toolchain .lake/packages/mathlib/lean-toolchain
+          lake build
 
   heron-recorded-pin:
     name: Heron on its recorded pin (Lean 4.19.0, Mathlib v4.19.0)
