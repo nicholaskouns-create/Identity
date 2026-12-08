@@ -20,7 +20,7 @@ Theorem halmos_involution : forall i x y, 0 <= i < 64 ->
  q27 i * (p27 i * x + q27 i * y) - p27 i * (q27 i * x - p27 i * y) = y.
 Proof.
  intros i x y hi.
- destruct (p27_boolean i hi) as [h|h]; unfold q27; rewrite h; simpl; lia.
+ destruct (p27_boolean i hi) as [h|h]; unfold q27; rewrite h; split; ring.
 Qed.
 Theorem contraction_denominator : 2^40 = 1099511627776.
 Proof. reflexivity. Qed.
