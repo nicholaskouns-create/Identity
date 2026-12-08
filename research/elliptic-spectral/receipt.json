@@ -1,0 +1,90 @@
+{
+  "schema": "aims-elliptic-spectral-v1",
+  "date": "2026-12-08",
+  "evidence": {
+    "exact": "local Python rerun passed; arbitrary-precision integer Casimir and projector",
+    "simulation": "NumPy statevector, not hardware",
+    "provers": "not run"
+  },
+  "curve": {
+    "p": 7,
+    "a": 1,
+    "b": 1,
+    "G": [
+      0,
+      1
+    ],
+    "points": [
+      null,
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        6
+      ]
+    ],
+    "addition_checks": 25,
+    "associativity_checks": 125
+  },
+  "spectrum": [
+    0,
+    1.381966011250105,
+    3.618033988749895,
+    3.618033988749895,
+    1.381966011250105
+  ],
+  "rank": 47,
+  "complement": 78,
+  "characters": [
+    11,
+    9,
+    9,
+    9,
+    9
+  ],
+  "complement_characters": [
+    14,
+    16,
+    16,
+    16,
+    16
+  ],
+  "fourier_residual": 1.3056926080711269e-15,
+  "dilation_unitarity_residual": 1.916619666984417e-15,
+  "steps": 20,
+  "contraction_error": 9.158934435859222e-8,
+  "theoretical_error": 9.158934435839138e-8,
+  "cumulative_postselection_probability": 0.20000000000000898,
+  "projector_idempotence_residual": 7.601456254794976e-15,
+  "commutator_residual": 2.145060259062862e-14,
+  "projected_basis_norm_squared": 0.01714285714285715,
+  "browser_engine_code_mode_checks": [
+    "Nonsingular curve; complete order-five group",
+    "25 group sums",
+    "125 associativity triples",
+    "U⁵=I",
+    "J²=5J; LJ=0",
+    "L(L²−5L+5I)=0",
+    "B²=5I+4J",
+    "Casimir annihilator",
+    "Exact projector numerator T²=DT",
+    "K T=0",
+    "Trace=47D; character ranks 11,9,9,9,9",
+    "Diagonal elliptic translation commutes",
+    "Orthonormal projector symmetric (numeric)",
+    "4-qubit dilation unitary (numeric)",
+    "Seven-qubit group-origin projection probability",
+    "20-step postselection witness"
+  ],
+  "browser_engine_unitarity": 6.559365438638928e-16
+}
