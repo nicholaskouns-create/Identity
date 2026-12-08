@@ -1,0 +1,81 @@
+name: ETNS formal module (Lean 4.35)
+# Compiles formal/etns: the finite layer in core Lean 4.35.0 and the operator layer
+# against the pinned Mathlib v4.35.0 environment of formal/e47-concrete. Each file
+# carries `#print axioms` for every theorem; scripts/axiom_ledger.py classifies them.
+on:
+  push:
+    paths:
+      - 'formal/etns/**'
+      - '.github/workflows/etns-formal.yml'
+  pull_request:
+    paths:
+      - 'formal/etns/**'
+      - '.github/workflows/etns-formal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finite:
+    name: ETNSFinite.lean (core Lean 4.35.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.35.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile
+        run: lean formal/etns/ETNSFinite.lean
+      - name: Axiom ledger
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/axiom_ledger.py formal/etns/ETNSFinite.lean | tee axiom-ledger-etns-finite.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axiom-ledger-etns-finite
+          path: axiom-ledger-etns-finite.txt
+
+  operators:
+    name: ETNSOperators.lean (Lean 4.35.0, Mathlib v4.35.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.35.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib v4.35.0
+        working-directory: formal/e47-concrete
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          diff lean-toolchain .lake/packages/mathlib/lean-toolchain
+      - name: Retrieve Mathlib compilation cache
+        working-directory: formal/e47-concrete
+        run: lake exe cache get
+      - name: Compile
+        working-directory: formal/e47-concrete
+        run: lake env lean ../etns/ETNSOperators.lean
+      - name: Axiom ledger
+        working-directory: formal/e47-concrete
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ../../scripts/axiom_ledger.py --lean-cmd "lake env lean" \
+            ../etns/ETNSOperators.lean | tee ../../axiom-ledger-etns-operators.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axiom-ledger-etns-operators
+          path: axiom-ledger-etns-operators.txt
