@@ -50,3 +50,66 @@ jobs:
             /tmp/runtime-pack/ExactCertificate.lean
             /tmp/runtime-pack/ExactCertificate.v
             /tmp/runtime-pack/latent-exact-results.json
+
+  local-archive-export:
+    name: Local proof corpus and runtime export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export pinned first-party proof sources and existing receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/latent-corpus/repos /tmp/latent-corpus-export
+          for name in Identity E47-Kartekeya E47-Electroweak-Identities E47-Foundry-Lifetime-Intersection bi-a7-semimetal-proofs Kiliani kkp-r-skills Time Genesis Radar tower auth-kernel nicholaskouns-create.github.io; do
+            if [ "$name" = Identity ]; then
+              src="$GITHUB_WORKSPACE"
+            else
+              src="/tmp/latent-clone-$name"
+              git clone --quiet --depth 1 "https://github.com/nicholaskouns-create/$name.git" "$src" || { echo "$name: checkout failed" >> /tmp/latent-corpus/IMPORT-FAILURES.txt; continue; }
+            fi
+            python3 - "$src" "$name" <<'PY'
+          import subprocess, pathlib, sys, re, json, hashlib
+          root=pathlib.Path(sys.argv[1]); name=sys.argv[2]
+          dest=pathlib.Path('/tmp/latent-corpus/repos')/name
+          dest.mkdir(parents=True,exist_ok=True)
+          ref=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
+          paths=subprocess.check_output(['git','-C',str(root),'ls-tree','-rz','--name-only',ref]).decode().split('\0')
+          skip={'upstream','vendor','vendored','.lake','node_modules','mathlib','mathcomp-analysis','aesop','.git'}
+          records=[]
+          for path in paths:
+              p=pathlib.PurePosixPath(path)
+              if not path or set(p.parts)&skip: continue
+              proof=p.suffix in {'.lean','.v'}
+              evidence=p.suffix in {'.md','.json','.txt','.log'} and bool(re.search(r'(?i)(receipt|certificate|verification|modules\.json|proof.*audit|formal_proof_atlas)',path))
+              related=p.suffix in {'.py','.toml','.sh','.yml','.yaml'} and bool(re.search(r'(?i)(formal|proof|lean|coq|validat)',path))
+              config=p.name in {'lean-toolchain','_CoqProject','lakefile.lean','lakefile.toml','lake-manifest.json'}
+              if not (proof or evidence or related or config): continue
+              source=root/path
+              if not source.is_file() or source.is_symlink() or source.stat().st_size>10_000_000: continue
+              data=source.read_bytes()
+              if proof and p.suffix=='.v' and re.search(rb'(?m)^\s*(?:module\s+\w+\s*\(|endmodule\b|`timescale\b)',data):continue
+              target=dest/path; target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+              records.append({'path':path,'sha256':hashlib.sha256(data).hexdigest(),'git_blob':hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest(),'kind':'proof' if proof else 'evidence' if evidence else 'support'})
+          (dest/'SOURCE-MANIFEST.json').write_text(json.dumps({'repository':name,'commit':ref,'files':records},indent=2)+'\n')
+          print(name,ref,len(records),'files')
+          PY
+          done
+          tar -czf /tmp/latent-corpus-export/latent-proof-corpus.tar.gz -C /tmp latent-corpus
+          sha256sum /tmp/latent-corpus-export/latent-proof-corpus.tar.gz > /tmp/latent-corpus-export/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latent-local-proof-corpus
+          path: /tmp/latent-corpus-export/
+      - name: Export existing offline runtime without changing it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download dynamic-proof-runtimes-7ceef8f21034 -p dynamic-proof-runtimes.tar.gz -D /tmp
+          echo 'c1aa054879d7fbb0029867d619fa122627469f06595edd5f4b051b738e77ab33  /tmp/dynamic-proof-runtimes.tar.gz' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latent-local-runtime
+          path: /tmp/dynamic-proof-runtimes.tar.gz
+          compression-level: 0
