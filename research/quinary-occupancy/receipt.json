@@ -1,0 +1,28 @@
+{
+  "schema": "E47-QVM-OCCUPANCY-1",
+  "date": "2026-12-07",
+  "evidence": "Independent local SymPy exact rational matrix evaluation and NumPy orthonormal Casimir eigendecomposition; numeric modular-sum state constructed directly for this receipt.",
+  "dimension": 125,
+  "rank": 47,
+  "active_states": 25,
+  "exact_projector_idempotent": true,
+  "weighted_self_adjoint": true,
+  "exact_probability": "(953 + 42*sqrt(6))/2625",
+  "numeric_probability": 0.40223945493214996,
+  "phase_rad": 1.816295608262593,
+  "complement_norm": 1.2976742894759858e-15,
+  "final_occupancy": 0.9999999999999991,
+  "lean_coq": "not compiled",
+  "hardware": "not executed",
+  "sector_counts": {
+    "0": 1,
+    "2": 2,
+    "4": 3,
+    "5": 4,
+    "6": 4,
+    "7": 3,
+    "8": 5,
+    "9": 2,
+    "11": 1
+  }
+}
