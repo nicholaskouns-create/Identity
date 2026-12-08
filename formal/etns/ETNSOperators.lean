@@ -226,7 +226,7 @@ theorem kraus_completeness {P : Matrix n n ℂ} (α : ℝ) (hP : P * P = P) (hPh
 /-! ## Lindblad protection of the coherent block -/
 
 /-- GKSL dissipator for one jump operator `L`: `LρLᴴ − ½{LᴴL, ρ}`. -/
-def dissipator (L ρ : Matrix n n ℂ) : Matrix n n ℂ :=
+noncomputable def dissipator (L ρ : Matrix n n ℂ) : Matrix n n ℂ :=
   L * ρ * Lᴴ - (1 / 2 : ℂ) • (Lᴴ * L * ρ + ρ * (Lᴴ * L))
 
 /-- With jump operator `K` (Hermitian, `KP = 0`), the coherent block is
@@ -240,8 +240,8 @@ theorem dissipator_kernel_block {P K ρ : Matrix n n ℂ} (hK : Kᴴ = K) (hKP :
     rw [← Matrix.mul_assoc, hKP, Matrix.zero_mul]
   have hPK' : ∀ X : Matrix n n ℂ, P * (K * X) = 0 := fun X => by
     rw [← Matrix.mul_assoc, hPK, Matrix.zero_mul]
-  simp only [dissipator, hK, Matrix.mul_assoc, hKP', hPK', hPK, Matrix.mul_zero, add_zero,
-    smul_zero, sub_zero]
+  simp only [dissipator, hK, Matrix.mul_assoc, hKP', hPK', Matrix.mul_zero, Matrix.zero_mul,
+    add_zero, smul_zero, sub_zero]
 
 /-- The cross block `PρH` evolves as `D(PρH) = −½ PρH K²`: it decays at rate `½μ` on
 each eigenvalue `μ` of `K²` on `im H`, at least `5832` for the Casimir filter
@@ -250,7 +250,8 @@ theorem dissipator_cross_block {P K ρ : Matrix n n ℂ} (hK : Kᴴ = K) (hKP : 
     dissipator K (P * ρ * etns P) = -((1 / 2 : ℂ) • (P * ρ * etns P * (K * K))) := by
   have hKP' : ∀ X : Matrix n n ℂ, K * (P * X) = 0 := fun X => by
     rw [← Matrix.mul_assoc, hKP, Matrix.zero_mul]
-  simp only [dissipator, hK, Matrix.mul_assoc, hKP', Matrix.mul_zero, zero_add, zero_sub]
+  simp only [dissipator, hK, Matrix.mul_assoc, hKP', Matrix.mul_zero, Matrix.zero_mul, zero_add,
+    zero_sub]
 
 /-! ## Convergence window of T_ε = I − εK² on the ETNS complement -/
 
