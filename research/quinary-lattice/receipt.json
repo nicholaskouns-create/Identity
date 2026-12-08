@@ -1,0 +1,105 @@
+{
+  "schema": "quinary-lattice-fourier-v1",
+  "date": "2026-12-08",
+  "q": 8380417,
+  "q4": "4932448014057230772457144321",
+  "zeta256": 8380416,
+  "zeta512": 1,
+  "inv5": 3352167,
+  "inv256": 8347681,
+  "field_element_tests": 640,
+  "quinary_roundtrips": 128,
+  "quinary_convolutions": 128,
+  "ntt_roundtrips": 12,
+  "ntt_fips_order_checks": 12,
+  "ntt_schoolbook_products": 12,
+  "tensor_dimensions": [
+    5,
+    256
+  ],
+  "tensor_full_extension_roundtrip": true,
+  "tensor_axis_commutation": true,
+  "tensor_sparse_multiplication": true,
+  "frobenius_descent_checks": 1280,
+  "quantum_unitarity_residual": 4.0014943609766406e-16,
+  "quantum_shift_diagonalization_residual": 6.732710304364027e-16,
+  "quantum_laplacian_residual": 1.3983935545688571e-15,
+  "quantum_basis_probabilities": [
+    0.19999999999999998,
+    0.19999999999999993,
+    0.19999999999999993,
+    0.19999999999999998,
+    0.20000000000000004,
+    0,
+    0,
+    0
+  ],
+  "packed_7qubit_unitarity_residual": 1.1974268359682952e-14,
+  "E47_character_ranks": [
+    11,
+    9,
+    9,
+    9,
+    9
+  ],
+  "finite_field_laplacian_eigenvalues": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      1,
+      1
+    ],
+    [
+      2,
+      0,
+      8380416,
+      8380416
+    ],
+    [
+      2,
+      0,
+      8380416,
+      8380416
+    ],
+    [
+      3,
+      0,
+      1,
+      1
+    ]
+  ],
+  "independent_js": {
+    "checks": [
+      "Prime modulus (trial division)",
+      "Minimal extension degree 4",
+      "Primitive fifth root and cyclotomic relation",
+      "Primitive 512th root",
+      "Frobenius orbit",
+      "Fourier orthogonality",
+      "32 dense extension Fourier round trips and convolution witnesses",
+      "FIPS-order NTT round trip",
+      "FIPS-order NTT versus direct evaluation",
+      "Negacyclic NTT multiplication equals schoolbook",
+      "Laplacian eigenvalue polynomial and quadratic descent",
+      "Dense 1280-coordinate extension round trip",
+      "Tensor axis commutation",
+      "Tensor product equals pointwise multiplication",
+      "1280 Frobenius descent relations",
+      "Modular Casimir annihilator and projector idempotence",
+      "Modular Casimir kernel inclusion",
+      "Modular trace ranks 11,9,9,9,9 and character commutation",
+      "Direct modular ranks rank(P)=47 and rank(K)=78",
+      "Three-qubit padded QFT unitarity"
+    ],
+    "unitarity_residual": 5.150697524018875e-16,
+    "modular_rank_P": 47,
+    "modular_rank_K": 78
+  },
+  "scope": "Python rerun and independent JavaScript engine execution; no production ML-DSA conformance, hardware or Lean/Coq claim."
+}
