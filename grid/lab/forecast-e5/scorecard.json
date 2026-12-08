@@ -1,0 +1,88 @@
+{
+  "as_of_utc": "2026-12-08T05:19:26.400025+00:00",
+  "blocked": 0,
+  "commitments": 1,
+  "ledger": "runs.jsonl",
+  "metrics": {
+    "candidate": null,
+    "e47_memory": null,
+    "persistence": null,
+    "temporal_linear": null
+  },
+  "missing": 0,
+  "paired_mae": [
+    {
+      "a": "candidate",
+      "b": "temporal_linear",
+      "cases": 0,
+      "ci95": null,
+      "days": 0,
+      "mean": null
+    },
+    {
+      "a": "candidate",
+      "b": "persistence",
+      "cases": 0,
+      "ci95": null,
+      "days": 0,
+      "mean": null
+    },
+    {
+      "a": "candidate",
+      "b": "e47_memory",
+      "cases": 0,
+      "ci95": null,
+      "days": 0,
+      "mean": null
+    },
+    {
+      "a": "e47_memory",
+      "b": "persistence",
+      "cases": 0,
+      "ci95": null,
+      "days": 0,
+      "mean": null
+    },
+    {
+      "a": "e47_memory",
+      "b": "temporal_linear",
+      "cases": 0,
+      "ci95": null,
+      "days": 0,
+      "mean": null
+    },
+    {
+      "a": "temporal_linear",
+      "b": "persistence",
+      "cases": 0,
+      "ci95": null,
+      "days": 0,
+      "mean": null
+    }
+  ],
+  "protocol": "protocol.json",
+  "recent": [
+    {
+      "actual": null,
+      "candidate": "26040.916",
+      "e47_memory": "26736.140",
+      "issued": "2026-12-08T05:19:26.161421+00:00",
+      "persistence": "27249.000",
+      "status": "pending",
+      "target": "2026-12-08T06:05:00+00:00",
+      "temporal_linear": "26730.118",
+      "tick": "0bd421943894fe3046f31658cf582a29bb37569fbab2d5209c84019f0e77ffb0"
+    }
+  ],
+  "runs": 1,
+  "schema": "GRID-E5-scorecard-v1",
+  "scored": 0,
+  "secondary_alerts": {
+    "calm_cases": 0,
+    "candidate_mae_calm": null,
+    "candidate_mae_severe": null,
+    "severe_cases": 0
+  },
+  "target": 2000,
+  "verified": 1
+}
