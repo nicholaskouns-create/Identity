@@ -1,7 +1,7 @@
 {
-  "as_of_utc": "2026-12-09T17:23:26.207583+00:00",
+  "as_of_utc": "2026-12-09T17:41:24.297125+00:00",
   "blocked": 0,
-  "commitments": 22,
+  "commitments": 23,
   "ledger": "runs.jsonl",
   "metrics": {
     "candidate": {
@@ -86,6 +86,17 @@
   ],
   "protocol": "protocol.json",
   "recent": [
+    {
+      "actual": null,
+      "candidate": "20977.620",
+      "e47_memory": "21645.786",
+      "issued": "2026-12-09T17:41:23.964861+00:00",
+      "persistence": "24018.000",
+      "status": "pending",
+      "target": "2026-12-09T19:05:00+00:00",
+      "temporal_linear": "20718.742",
+      "tick": "e24b82854e2097bf8bc16efc4459828eeb3b534957eb4b34284105a06c0ca2c9"
+    },
     {
       "actual": null,
       "candidate": "22613.337",
@@ -329,7 +340,7 @@
       "tick": "0bd421943894fe3046f31658cf582a29bb37569fbab2d5209c84019f0e77ffb0"
     }
   ],
-  "runs": 23,
+  "runs": 24,
   "schema": "GRID-E5-scorecard-v1",
   "scored": 21,
   "secondary_alerts": {
@@ -339,5 +350,5 @@
     "severe_cases": 1
   },
   "target": 2000,
-  "verified": 22
+  "verified": 23
 }
