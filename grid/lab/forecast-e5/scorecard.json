@@ -1,36 +1,36 @@
 {
-  "as_of_utc": "2026-12-09T05:41:31.296795+00:00",
+  "as_of_utc": "2026-12-09T06:41:19.404603+00:00",
   "blocked": 0,
-  "commitments": 11,
+  "commitments": 12,
   "ledger": "runs.jsonl",
   "metrics": {
     "candidate": {
-      "cases": 9,
+      "cases": 10,
       "directional_accuracy": 1,
-      "mae": 434.6714378791896,
-      "rmse": 544.7310007027046,
-      "tolerance_hit_rate": 0.3333333333333333
+      "mae": 422.8191421245967,
+      "rmse": 526.3588728003128,
+      "tolerance_hit_rate": 0.3
     },
     "e47_memory": {
-      "cases": 9,
-      "directional_accuracy": 0.8888888888888888,
-      "mae": 544.2297757311426,
-      "rmse": 672.0665503309165,
-      "tolerance_hit_rate": 0.2222222222222222
+      "cases": 10,
+      "directional_accuracy": 0.9,
+      "mae": 536.0688501830998,
+      "rmse": 654.1466791492812,
+      "tolerance_hit_rate": 0.2
     },
     "persistence": {
-      "cases": 9,
+      "cases": 10,
       "directional_accuracy": 0,
-      "mae": 1530.0,
-      "rmse": 1948.8207260346505,
-      "tolerance_hit_rate": 0.1111111111111111
+      "mae": 1494.5,
+      "rmse": 1885.7821984524087,
+      "tolerance_hit_rate": 0.1
     },
     "temporal_linear": {
-      "cases": 9,
-      "directional_accuracy": 0.7777777777777778,
-      "mae": 758.4804454804455,
-      "rmse": 910.1325257218027,
-      "tolerance_hit_rate": 0.2222222222222222
+      "cases": 10,
+      "directional_accuracy": 0.8,
+      "mae": 729.8835664335663,
+      "rmse": 876.2612734517362,
+      "tolerance_hit_rate": 0.2
     }
   },
   "missing": 0,
@@ -38,54 +38,65 @@
     {
       "a": "candidate",
       "b": "temporal_linear",
-      "cases": 9,
+      "cases": 10,
       "ci95": null,
       "days": 2,
-      "mean": -323.80900760125587
+      "mean": -307.0644243089697
     },
     {
       "a": "candidate",
       "b": "persistence",
-      "cases": 9,
+      "cases": 10,
       "ci95": null,
       "days": 2,
-      "mean": -1095.3285621208104
+      "mean": -1071.6808578754033
     },
     {
       "a": "candidate",
       "b": "e47_memory",
-      "cases": 9,
+      "cases": 10,
       "ci95": null,
       "days": 2,
-      "mean": -109.55833785195298
+      "mean": -113.24970805850316
     },
     {
       "a": "e47_memory",
       "b": "persistence",
-      "cases": 9,
+      "cases": 10,
       "ci95": null,
       "days": 2,
-      "mean": -985.7702242688574
+      "mean": -958.4311498169002
     },
     {
       "a": "e47_memory",
       "b": "temporal_linear",
-      "cases": 9,
+      "cases": 10,
       "ci95": null,
       "days": 2,
-      "mean": -214.2506697493029
+      "mean": -193.81471625046652
     },
     {
       "a": "temporal_linear",
       "b": "persistence",
-      "cases": 9,
+      "cases": 10,
       "ci95": null,
       "days": 2,
-      "mean": -771.5195545195545
+      "mean": -764.6164335664337
     }
   ],
   "protocol": "protocol.json",
   "recent": [
+    {
+      "actual": null,
+      "candidate": "24203.790",
+      "e47_memory": "23217.633",
+      "issued": "2026-12-09T06:41:19.149229+00:00",
+      "persistence": "25726.000",
+      "status": "pending",
+      "target": "2026-12-09T08:05:00+00:00",
+      "temporal_linear": "23511.445",
+      "tick": "c3b91155c17d797f3b5274955fc48ab9ba4da0a30477b5fbc635440ca66ad7ec"
+    },
     {
       "actual": null,
       "candidate": "25178.148",
@@ -98,12 +109,12 @@
       "tick": "fdd85ddfd2413fa15eac1af3e996a3f42a35482b2d509120283f26a42fd53561"
     },
     {
-      "actual": null,
+      "actual": "26404.000",
       "candidate": "26087.852",
       "e47_memory": "25941.379",
       "issued": "2026-12-09T04:41:22.684180+00:00",
       "persistence": "27579.000",
-      "status": "pending",
+      "status": "scored",
       "target": "2026-12-09T06:05:00+00:00",
       "temporal_linear": "26876.512",
       "tick": "fa520db7f4aa44406f4efca4805ba31eda9f1d46886d5d166b9aa7ac14fc8ec4"
@@ -208,15 +219,15 @@
       "tick": "0bd421943894fe3046f31658cf582a29bb37569fbab2d5209c84019f0e77ffb0"
     }
   ],
-  "runs": 11,
+  "runs": 12,
   "schema": "GRID-E5-scorecard-v1",
-  "scored": 9,
+  "scored": 10,
   "secondary_alerts": {
-    "calm_cases": 8,
-    "candidate_mae_calm": 472.619875697048,
+    "calm_cases": 9,
+    "candidate_mae_calm": 455.2341651010716,
     "candidate_mae_severe": 131.0839353363226,
     "severe_cases": 1
   },
   "target": 2000,
-  "verified": 11
+  "verified": 12
 }
