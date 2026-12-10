@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-10",
+  "status": "Python calculations executed in local session; source replay scripts supplied. Fresh compiler acceptance not available.",
+  "exact": {
+    "projector_values": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "polynomial_remainders": [
+      0,
+      0
+    ],
+    "ranks": [
+      47,
+      190,
+      886,
+      3940,
+      17745,
+      79980
+    ],
+    "rate": "15/17",
+    "residual220": 1.099801452787981e-12,
+    "boolean_cases": 4,
+    "gcd_cases": 10100,
+    "ntt": true,
+    "conditional_tower": true
+  },
+  "numeric": {
+    "projector": 2.0311660956902365e-15,
+    "annihilation": 7.782642357677314e-13,
+    "isometry": 2.3243345931925347e-15,
+    "mixed_recovery": 3.741019691233694e-16,
+    "reference_recovery": 3.478411611848322e-17,
+    "rank_one_failure": 1.0000000000000009,
+    "graph": 0,
+    "graph_limit": 1.2412670766236366e-16,
+    "fourier": 1.1465404693981153e-15,
+    "hodge": 0,
+    "hodge_limit": 1.323386893172321e-13,
+    "markov": 0,
+    "markov_limit": 1.864381496268959e-15
+  },
+  "limitations": [
+    "reference experiment in block basis in 128-dimensional embedding, 3-dimensional reference",
+    "no quantum hardware",
+    "no new Lean/Coq compilation; scripts are source candidates"
+  ]
+}
