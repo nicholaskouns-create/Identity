@@ -31,3 +31,7 @@ secrets, or user-specific account data.
 To expand sources, add independent public adapters and tests. Preserve
 provenance, evidence classes, and source autonomy. No data is promoted to a
 proof certificate or live instrument-health assertion by this feed.
+
+
+## Invariant Truth — consensus
+For a connected undirected graph, P=11ᵀ/N and T=I−εL give PTⁿ=P and Tⁿ→P. This is a conditional model, not proof of the empirical swarm dynamics. [Local executable demonstration](invariant-truth/index.html) · [Full proof](https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/invariant-truth/).
