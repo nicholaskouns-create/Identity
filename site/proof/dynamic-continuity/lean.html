@@ -1,4 +1,15 @@
-<!doctype html><meta charset="utf-8"><title>Local Lean runner</title><h1>Local Lean 4 kernel</h1><p>Requires the downloaded runtime pack and cross-origin isolation. Compiler version is shown by the run diagnostics if requested.</p><textarea id="code" rows="24" cols="85"></textarea><br><button id="run">Check proof</button><pre id="out"></pre><script type="importmap">{"imports":{"fflate":"./node_modules/fflate/esm/browser.js"}}</script><script type="module">
+<!doctype html><meta charset="utf-8"><title>Local Lean runner</title>
+<!-- AIMS local share metadata -->
+<link rel="icon" type="image/svg+xml" href="../../../assets/share/favicon.svg">
+<meta property="og:title" content="Local Lean runner">
+<meta property="og:description" content="Local Lean runner · AIMS Research Institute · Mathematical City">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/site/proof/dynamic-continuity/lean.html">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/bb52ab63876fbdee3a4a.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<h1>Local Lean 4 kernel</h1><p>Requires the downloaded runtime pack and cross-origin isolation. Compiler version is shown by the run diagnostics if requested.</p><textarea id="code" rows="24" cols="85"></textarea><br><button id="run">Check proof</button><pre id="out"></pre><script type="importmap">{"imports":{"fflate":"./node_modules/fflate/esm/browser.js"}}</script><script type="module">
 const code=document.querySelector('#code'),out=document.querySelector('#out'),btn=document.querySelector('#run');code.value=await (await fetch('./DynamicContinuity.lean')).text();let lean;
 btn.onclick=async()=>{btn.disabled=true;try{if(!crossOriginIsolated)throw Error('Use serve.py from the runtime pack.');if(!lean){const {Lean4}=await import('./node_modules/lean4.js/src/lean4.js');lean=new Lean4({basePath:new URL('./lean-wasm',location.href).href,onProgress:m=>out.textContent=m});await lean.init();}const r=await lean.run(code.value);out.textContent=JSON.stringify(r,null,2);}catch(e){out.textContent=String(e);if(lean){lean.dispose();lean=null;}}finally{btn.disabled=false;}};
 </script>
