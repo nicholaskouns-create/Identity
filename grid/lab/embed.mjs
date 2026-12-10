@@ -1,6 +1,6 @@
 // Rebuild grid/lab/index.html from its parts. The page embeds core.js, ui.js and lab.css byte for byte,
 // so GitHub Pages and a page opened from a clone run the same code. The blocks around them (the E4
-// campaign clock and the E5 link, the signed-receipt and ledger-verifier scripts, the research link) live here too, so
+// campaign clock and the E5 link, the signed-receipt and ledger-verifier scripts, the research and local predictive links, and share metadata) live here too, so
 // running this script reproduces the published page exactly; grid/lab/core.test.mjs checks that it does.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,6 +30,17 @@ export function build() {
 <!-- KKP-GRID-LAB-MIRROR: core.js, ui.js and lab.css are embedded below, byte for byte, so this file runs on GitHub Pages and when opened locally. -->
 <style>
 ${css}</style>
+
+<!-- AIMS local share metadata -->
+<link rel="icon" type="image/svg+xml" href="../../assets/share/favicon.svg">
+<meta property="og:title" content="GRID laboratory · twin, forecast, proof, emergence">
+<meta property="og:description" content="GRID laboratory · twin, forecast, proof, emergence · AIMS Research Institute · Mathematical City">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/grid/lab/">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/edd63a3fa9ba4922604e.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the laboratory</a>
@@ -56,7 +67,7 @@ ${css}</style>
   <div id="e4-status" role="status">Loading persisted scorecard…</div>
   <div>Device clock and nominal schedule only; actual commitments require independent timestamp verification.</div>
   <a href="forecast/scorecard.json">Scorecard</a> · <a href="forecast/runs.jsonl">Run ledger</a> · <a href="https://github.com/nicholaskouns-create/Identity/actions/workflows/grid-e4-campaign.yml">Hosted execution</a>
-  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span class="kicker">E5 · sealed forecasts</span> <a href="forecast-e5/">Scoreboard</a> · four forecasts every hour, each sealed before its target opens by an RFC 3161 timestamp, Sigstore and a signed tick of the E47 clock, then scored against CAISO</div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span class="kicker">E5 · sealed forecasts</span> <a href="forecast-e5/">Scoreboard</a> · <a href="forecast-e5/monograph/">Research monograph</a> · four forecasts every hour, each sealed before its target opens by an RFC 3161 timestamp, Sigstore and a signed tick of the E47 clock, then scored against CAISO</div>
 </section>
 <script>
 (() => {
@@ -109,6 +120,9 @@ await import(uiUrl);
 </script>
 
 <aside id="e47-stability-research-20261206" style="margin:1rem auto;padding:1rem;max-width:70rem;border:1px solid currentColor;border-radius:.5rem"><a href="https://nicholaskouns-create.github.io/Identity/grid/stability-formalism/" style="color:inherit">E₄₇ · Power-system stability and spectral convergence — formalism, exact data and diagrams</a></aside>
+
+<!-- INVARIANT-TRUTH-LOCAL-20261210 --><details style="margin:1.5rem auto;padding:1rem;max-width:72ch;border:1px solid currentColor;border-radius:8px"><summary>Invariant Truth · GRID consensus</summary><p>Connected undirected graph L; P=11ᵀ/N. Under xₙ₊₁=(I−εL)xₙ with 0&lt;ε&lt;2/λmax, the mean is conserved and the disagreement contracts.</p><label>Iteration / test parameter <input type="range" min="0" max="100" value="10"></label><p><output aria-live="polite"></output></p><p><a href="https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/invariant-truth/">Complete mathematical proof and reproducibility source</a></p><script>(()=>{const root=document.currentScript.parentElement,input=root.querySelector("input"),out=root.querySelector("output");function run(){const n=+input.value;out.textContent=(()=>{let x=[2,4,8,10];for(let i=0;i<n;i++)x=x.map((v,j)=>.5*v+.25*x[(j+1)%4]+.25*x[(j+3)%4]);return 'States: '+x.map(v=>v.toFixed(6))+'; mean: '+(x.reduce((s,v)=>s+v,0)/4).toFixed(6)})()}input.addEventListener("input",run);run()})();</script></details>
+<aside id="local-predictive-links" style="margin:1rem auto;padding:.8rem;max-width:76ch;border:1px solid currentColor;border-radius:8px"><strong>Research learning loop</strong> · <a href="https://nicholaskouns-create.github.io/Identity/grid/lab/forecast-e5/#predictive-fabric">GRID scored demand → local training</a> · <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/observatory/?view=learn#predictive-fabric">QGNN / neural lab</a> · <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/density-sensitivity/#temporal-research">Temporal reconstruction and replay</a> · <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/external-agents/#predictive-fabric">Local agent readout</a>. Measured targets, forecasts, simulated examples and static reference datasets remain distinct.</aside>
 </body>
 </html>
 `;
