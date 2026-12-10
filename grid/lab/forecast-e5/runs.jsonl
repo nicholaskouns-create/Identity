@@ -37,3 +37,4 @@
 {"id": "actions-48489334197-1", "utc": "2026-12-10T06:41:16.149963+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-48493033448-1", "utc": "2026-12-10T07:08:08.089295+00:00", "status": "duplicate", "committed": 0, "scored": 0, "reason": "target already sealed by an earlier run"}
 {"id": "actions-48497743374-1", "utc": "2026-12-10T07:41:28.470172+00:00", "status": "pending", "committed": 1, "scored": 1}
+{"id": "actions-48506932075-1", "utc": "2026-12-10T08:41:19.874217+00:00", "status": "blocked", "committed": 0, "scored": 1, "reason": "fetch https://api.open-meteo.com/v1/forecast?latitude=34.0522,37.7749,38.5816,32.7157,36.7378&longitude=-118.2437,-122.4194,-121.4944,-117.1611,-119.7871&hourly=temperature_2m,precipitation&past_days=8&forecast_days=2&timezone=GMT: <urlopen error _ssl.c:994: The handshake operation timed out>"}

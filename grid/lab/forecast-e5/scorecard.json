@@ -1,36 +1,36 @@
 {
-  "as_of_utc": "2026-12-10T07:41:30.169666+00:00",
-  "blocked": 1,
+  "as_of_utc": "2026-12-10T08:41:50.781523+00:00",
+  "blocked": 2,
   "commitments": 36,
   "ledger": "runs.jsonl",
   "metrics": {
     "candidate": {
-      "cases": 34,
-      "directional_accuracy": 0.9117647058823529,
-      "mae": 562.8694190056688,
-      "rmse": 731.5437176611819,
-      "tolerance_hit_rate": 0.3235294117647059
+      "cases": 35,
+      "directional_accuracy": 0.9142857142857143,
+      "mae": 563.1560022472661,
+      "rmse": 727.491293750928,
+      "tolerance_hit_rate": 0.3142857142857143
     },
     "e47_memory": {
-      "cases": 34,
-      "directional_accuracy": 0.9411764705882353,
-      "mae": 666.198692495184,
-      "rmse": 808.5327600055768,
-      "tolerance_hit_rate": 0.17647058823529413
+      "cases": 35,
+      "directional_accuracy": 0.9428571428571428,
+      "mae": 650.7821604556902,
+      "rmse": 797.1859481681199,
+      "tolerance_hit_rate": 0.2
     },
     "persistence": {
-      "cases": 34,
+      "cases": 35,
       "directional_accuracy": 0,
-      "mae": 1497.3529411764705,
-      "rmse": 1804.7756582109002,
-      "tolerance_hit_rate": 0.08823529411764706
+      "mae": 1518.2571428571428,
+      "rmse": 1818.2704262174927,
+      "tolerance_hit_rate": 0.08571428571428572
     },
     "temporal_linear": {
-      "cases": 34,
-      "directional_accuracy": 0.8235294117647058,
-      "mae": 1128.916083916084,
-      "rmse": 1436.338882116898,
-      "tolerance_hit_rate": 0.14705882352941177
+      "cases": 35,
+      "directional_accuracy": 0.8285714285714286,
+      "mae": 1096.8939726939727,
+      "rmse": 1415.6717270895467,
+      "tolerance_hit_rate": 0.17142857142857143
     }
   },
   "missing": 0,
@@ -38,50 +38,50 @@
     {
       "a": "candidate",
       "b": "temporal_linear",
-      "cases": 34,
+      "cases": 35,
       "ci95": null,
       "days": 3,
-      "mean": -566.0466649104153
+      "mean": -533.7379704467066
     },
     {
       "a": "candidate",
       "b": "persistence",
-      "cases": 34,
+      "cases": 35,
       "ci95": null,
       "days": 3,
-      "mean": -934.4835221708018
+      "mean": -955.1011406098768
     },
     {
       "a": "candidate",
       "b": "e47_memory",
-      "cases": 34,
+      "cases": 35,
       "ci95": null,
       "days": 3,
-      "mean": -103.32927348951522
+      "mean": -87.62615820842423
     },
     {
       "a": "e47_memory",
       "b": "persistence",
-      "cases": 34,
+      "cases": 35,
       "ci95": null,
       "days": 3,
-      "mean": -831.1542486812866
+      "mean": -867.4749824014525
     },
     {
       "a": "e47_memory",
       "b": "temporal_linear",
-      "cases": 34,
+      "cases": 35,
       "ci95": null,
       "days": 3,
-      "mean": -462.71739142090007
+      "mean": -446.1118122382824
     },
     {
       "a": "temporal_linear",
       "b": "persistence",
-      "cases": 34,
+      "cases": 35,
       "ci95": null,
       "days": 3,
-      "mean": -368.4368572603866
+      "mean": -421.36317016317014
     }
   ],
   "protocol": "protocol.json",
@@ -98,12 +98,12 @@
       "tick": "ca6aebb6e468af5cb2f11a35720702bab77377e5c72fb3201040fcae9b0d4a6d"
     },
     {
-      "actual": null,
+      "actual": "23356.000",
       "candidate": "23928.900",
       "e47_memory": "23229.380",
       "issued": "2026-12-10T06:41:18.132669+00:00",
       "persistence": "25585.000",
-      "status": "pending",
+      "status": "scored",
       "target": "2026-12-10T08:05:00+00:00",
       "temporal_linear": "23364.142",
       "tick": "338bbe068ea90e666126caee1578a512f4ef735b0816a6dfc3a45df939463252"
@@ -483,12 +483,12 @@
       "tick": "0bd421943894fe3046f31658cf582a29bb37569fbab2d5209c84019f0e77ffb0"
     }
   ],
-  "runs": 39,
+  "runs": 40,
   "schema": "GRID-E5-scorecard-v1",
-  "scored": 34,
+  "scored": 35,
   "secondary_alerts": {
-    "calm_cases": 33,
-    "candidate_mae_calm": 575.9538276017096,
+    "calm_cases": 34,
+    "candidate_mae_calm": 575.864004215235,
     "candidate_mae_severe": 131.0839353363226,
     "severe_cases": 1
   },
