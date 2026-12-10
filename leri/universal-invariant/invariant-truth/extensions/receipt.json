@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-10",
+  "exact": {
+    "prime": 1009,
+    "rank": 125,
+    "det_sum_Q_mod_p": 163,
+    "group_order": 24,
+    "selector_denominator_mod_p": 218,
+    "common_invariant_dimension": 0,
+    "syndrome_packing_bound": 2
+  },
+  "numeric": {
+    "coordinate_quarter_trace": 5,
+    "spin_quarter_trace_real": -1,
+    "coordinate_commutator_norm": 1.000000000000001,
+    "spin_commutator_norm": 9.87277909290424e-15,
+    "geometric_fixed_dimension": 10,
+    "min_positive_eig_average_Q": 0.2053420103372777
+  },
+  "status": "Exact modular calculation and separate numerical spin diagnostics executed locally. Analytic syndrome bound."
+}
