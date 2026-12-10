@@ -1,0 +1,17 @@
+{
+  "name": "The Invariant Truth of Recursive Transformation",
+  "short_name": "Invariant Truth",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#122337",
+  "theme_color": "#172b40",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
