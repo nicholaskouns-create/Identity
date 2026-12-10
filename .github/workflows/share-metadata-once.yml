@@ -1,0 +1,30 @@
+name: Add missing local link-share metadata
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/share_metadata.py'
+      - '.github/workflows/share-metadata-once.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fill-missing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - run: python scripts/share_metadata.py --root '.' --base 'https://nicholaskouns-create.github.io/Identity/'
+      - run: python scripts/share_metadata.py --root '.' --base 'https://nicholaskouns-create.github.io/Identity/' --dry-run
+      - name: Commit only generated metadata and assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m 'Fill absent local favicon and social-card metadata'
+            git push origin HEAD:main
+          fi

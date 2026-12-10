@@ -1,0 +1,37 @@
+name: Invariant Truth reproducibility
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'leri/universal-invariant/invariant-truth/**'
+      - '.github/workflows/invariant-truth.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy sympy
+      - name: Replay exact and quantum numerical evidence
+        working-directory: leri/universal-invariant/invariant-truth
+        run: |
+          sha256sum -c SHA256SUMS
+          python verify.py
+          python quantum_recovery.py
+      - name: Install Coq and Lean
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y coq
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile local algebraic lemmas
+        working-directory: leri/universal-invariant/invariant-truth
+        run: |
+          lean InvariantTruth.lean
+          coqc InvariantTruth.v
