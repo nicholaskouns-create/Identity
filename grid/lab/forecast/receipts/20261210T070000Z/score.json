@@ -1,0 +1,7 @@
+{
+  "actual": 24477.0,
+  "baseline": 26876.0,
+  "candidate": 26412.368298368296,
+  "source": "https://www.caiso.com/outlook/current/demand.csv",
+  "target": "2026-12-10T07:05:00+00:00"
+}
