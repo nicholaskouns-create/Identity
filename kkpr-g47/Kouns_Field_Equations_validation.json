@@ -1,0 +1,220 @@
+{
+  "spectral": {
+    "multiplicities": {
+      "0": 1,
+      "2": 9,
+      "6": 25,
+      "12": 28,
+      "20": 27,
+      "30": 22,
+      "42": 13
+    },
+    "rank": 47,
+    "occupancy": 0.376,
+    "gap": 11664,
+    "max": 186624,
+    "epsilon": 1.0086339062373921e-05,
+    "rate": 0.8823529411764706,
+    "bound_220": 1.0998014527879737e-12,
+    "trace_C": 2250.0,
+    "trace_C2": 58500.0
+  },
+  "quantum": {
+    "qubits_system": 7,
+    "qubits_dilation": 8,
+    "input_core_population": 0.4390604940654282,
+    "success_probability_one_step": 0.8469941839392611,
+    "residual_220": 5.865438664798232e-13,
+    "bound_for_input_220": 8.237061391956386e-13,
+    "channel_core_population_220": 1.0000000000000002,
+    "complement_weight_220_spectral": 3.4393297826304195e-25
+  },
+  "FLRW": {
+    "parameters": {
+      "kappa": 1,
+      "xi": 0.2,
+      "mass": 0.7,
+      "V0": 0.1
+    },
+    "constraint_max_fine": 1.4181308037597429e-12,
+    "constraint_max_coarse": 3.524216177024607e-09,
+    "final_state_difference": 2.4492298702970615e-09
+  },
+  "Dirac": {
+    "mass_eff": 1.3399999999999999,
+    "eigenvalues": [
+      -1.3525901079040907,
+      -1.3525901079040907,
+      1.3525901079040907,
+      1.3525901079040914
+    ],
+    "NR_error_ratios": [
+      15.766123866706764,
+      15.940390936489644,
+      15.985024602290855
+    ]
+  },
+  "Schrodinger_Poisson": {
+    "norm_drift": 9.325873406851315e-15,
+    "energy_drift": 4.6781736928735995e-08,
+    "energy_drift_coarse": 7.485284246322443e-07,
+    "poisson_residual": 2.441935542663032e-13,
+    "refinement_ratio": 4.000040297994486
+  },
+  "checks": {
+    "projector polynomial exact": {
+      "residual": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "normalization exact": {
+      "residual": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "metric trace exact": {
+      "residual": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "FLRW constraint propagation exact": {
+      "residual": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "Casimir integer spectrum": {
+      "residual": 6.394884621840902e-14,
+      "tolerance": 1e-10,
+      "pass": true
+    },
+    "projector idempotence": {
+      "residual": 2.3726375206132406e-14,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "selector annihilation relative": {
+      "residual": 1.380040408060971e-15,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "polynomial projector": {
+      "residual": 1.1918774883465399e-13,
+      "tolerance": 1e-10,
+      "pass": true
+    },
+    "collective symmetry": {
+      "residual": 7.656440500603596e-14,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "contraction spectral radius": {
+      "residual": 9.992007221626409e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "8-qubit dilation unitarity Frobenius": {
+      "residual": 9.311594260277501e-14,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "ancilla zero branch vs contraction": {
+      "residual": 3.3765327849104035e-15,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "unused code leakage": {
+      "residual": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "220-step contraction inequality excess": {
+      "residual": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "Kraus completeness": {
+      "residual": 0.0,
+      "tolerance": 1e-14,
+      "pass": true
+    },
+    "channel positivity negative part": {
+      "residual": 5.629760971903097e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "channel trace drift": {
+      "residual": 4.440892098500626e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "channel occupation identity": {
+      "residual": 5.551115123125783e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "moving idempotence": {
+      "residual": 2.3933762221710162e-14,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "Kato derivative identity": {
+      "residual": 4.80960793018086e-15,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "transport intertwining": {
+      "residual": 3.5553828850501945e-15,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "protected transport leakage": {
+      "residual": 2.3879781477150095e-14,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "FLRW constraint max absolute": {
+      "residual": 1.4181308037597429e-12,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    "Dirac dispersion matrix": {
+      "residual": 8.88475570381772e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "Dirac unitary": {
+      "residual": 7.066659595579662e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "Dirac NR fourth order ratio deviation": {
+      "residual": 0.23387613329323642,
+      "tolerance": 0.5,
+      "pass": true
+    },
+    "Schrodinger-Poisson norm drift": {
+      "residual": 9.325873406851315e-15,
+      "tolerance": 1e-11,
+      "pass": true
+    },
+    "Poisson residual": {
+      "residual": 2.441935542663032e-13,
+      "tolerance": 1e-10,
+      "pass": true
+    },
+    "split-step refinement ratio deviation": {
+      "residual": 4.0297994486238053e-05,
+      "tolerance": 0.1,
+      "pass": true
+    }
+  },
+  "summary": {
+    "passed": 29,
+    "total": 29,
+    "seed": 47125,
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "sympy": "1.14.0"
+  }
+}
