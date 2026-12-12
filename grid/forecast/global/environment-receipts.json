@@ -1,0 +1,46 @@
+{
+  "schema": "GRID-GLOBAL-ENVIRONMENT-RECEIPTS-1",
+  "note": "Native scope environmental snapshots; no country assignment or causal inference. Counts are not outage counts.",
+  "receipts": [
+    {
+      "path": "grid/data/observations/eonet.json",
+      "blob_sha": "6666ca0a7c3afdbc6ce6a80bb61df4d1e427b96c",
+      "status": "ok",
+      "retrieved_at": "2026-12-12T01:25:40.208606+00:00",
+      "records": 145,
+      "source": "https://eonet.gsfc.nasa.gov/api/v3/events/geojson?status=open&limit=100"
+    },
+    {
+      "path": "grid/data/observations/gdacs.json",
+      "blob_sha": "11b0bc0679f91af563fcfe949fca885d5b62d0fe",
+      "status": "ok",
+      "retrieved_at": "2026-12-12T01:25:40.208606+00:00",
+      "records": 375,
+      "source": "https://www.gdacs.org/contentdata/xml/gdacsAPP_Home.geojson"
+    },
+    {
+      "path": "grid/data/observations/swpc-alerts.json",
+      "blob_sha": "7727f8f44433520dca06d3b6dc991206a49009a2",
+      "status": "ok",
+      "retrieved_at": "2026-12-12T01:25:40.208606+00:00",
+      "records": 41,
+      "source": "https://services.swpc.noaa.gov/products/alerts.json"
+    },
+    {
+      "path": "grid/data/earth-feeds/oisst.json",
+      "blob_sha": "8594b7c49fe56066281e80481b31dff6a759dc81",
+      "status": "ok",
+      "retrieved_at": null,
+      "records": null,
+      "source": null
+    },
+    {
+      "path": "grid/data/earth-feeds/glm.json",
+      "blob_sha": "e9f6f6d83038856c3be446fda220c98c2f620b9a",
+      "status": "ok",
+      "retrieved_at": null,
+      "records": null,
+      "source": null
+    }
+  ]
+}
