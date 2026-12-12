@@ -1,0 +1,54 @@
+name: GRID QGNN public browser verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/grid-qgnn-browser.yml'
+      - 'grid/lab/qgnn-lolp/prospective-view.js'
+      - 'grid/lab/qgnn-lolp/view.js'
+      - 'grid/forecast/global/index.html'
+      - 'grid/lab/forecast-e5/index.html'
+  workflow_dispatch:
+  schedule:
+    - cron: '15 */6 * * *'
+permissions:
+  contents: read
+jobs:
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual public Pages, without mocking network responses
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          const urls=['https://nicholaskouns-create.github.io/Identity/grid/forecast/global/','https://nicholaskouns-create.github.io/Identity/grid/lab/forecast-e5/'];
+          const results=[];
+          for(const url of urls){
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            try{
+              const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
+              if(!response?.ok())throw Error('document HTTP '+response?.status());
+              await page.locator('#qgnn-adequacy').waitFor({timeout:20000});
+              await page.locator('#prospective-race').waitFor({timeout:20000});
+              await page.waitForFunction(()=>document.querySelector('[data-q-status]')?.textContent.includes('Published research state')||document.querySelector('[data-q-status]')?.textContent.includes('last accepted state retained'),{},{timeout:40000});
+              await page.waitForFunction(()=>document.querySelector('[data-p-status]')?.textContent.includes('Timestamp-verified prospective receipt'),{},{timeout:40000});
+              const rows=await page.locator('[data-q-rows] tr').count(),race=await page.locator('[data-p-scores] tr').count();
+              if(rows!==7||race!==3)throw Error('unexpected rendered row counts '+rows+'/'+race);
+              if(url.includes('/global/')){
+                const opts=await page.locator('#country option').count();if(opts!==195)throw Error('country count '+opts);
+                await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Archived publisher observations'),{},{timeout:40000});
+              }
+              results.push({url,status:'passed',rows,race,viewport:'390x844'});
+            }catch(e){results.push({url,status:'failed',error:String(e)})}
+            finally{await page.close()}
+          }
+          await browser.close();console.log(JSON.stringify(results,null,2));
+          if(results.some(x=>x.status!=='passed'))process.exitCode=1;
+          JS
