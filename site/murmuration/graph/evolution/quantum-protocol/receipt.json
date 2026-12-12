@@ -1,0 +1,82 @@
+{
+  "schema": "mc.e47.protocol/1",
+  "scope": "CPU statevector; ideal reset; abstract RY RZ CX; no hardware",
+  "a": 0.8823529411764706,
+  "gates": [
+    {
+      "ry": 128,
+      "cx": 129
+    },
+    {
+      "ry": 70,
+      "cx": 158,
+      "rz": 27
+    }
+  ],
+  "depths": [
+    257,
+    238
+  ],
+  "basis_max_errors": [
+    7.771561172376096e-15,
+    3.1563349657991453e-15
+  ],
+  "noise": [
+    {
+      "cx_error": 0,
+      "single_error": 0,
+      "shots": 256,
+      "occupancy": 1,
+      "logical_fidelity": 1,
+      "fidelity_se": 0
+    },
+    {
+      "cx_error": 0.0001,
+      "single_error": 0.00001,
+      "shots": 256,
+      "occupancy": 0.9765625,
+      "logical_fidelity": 0.97265625,
+      "fidelity_se": 0.010212654460096235
+    },
+    {
+      "cx_error": 0.001,
+      "single_error": 0.0001,
+      "shots": 256,
+      "occupancy": 0.859375,
+      "logical_fidelity": 0.7812500253756691,
+      "fidelity_se": 0.02588802417127608
+    },
+    {
+      "cx_error": 0.002,
+      "single_error": 0.0002,
+      "shots": 256,
+      "occupancy": 0.7099609375,
+      "logical_fidelity": 0.6113281577057379,
+      "fidelity_se": 0.030462413102580226
+    }
+  ],
+  "auth": {
+    "weyl_residual": 1.1134674840504855e-16,
+    "nonidentity_paulis": 1023,
+    "counts": {
+      "bad_accept": 48,
+      "harmless_accept": 15,
+      "reject": 960
+    },
+    "bad_accept_bound": 0.0469208211143695,
+    "any_nonidentity_accept_bound": 0.06158357771260997
+  },
+  "molecular": {
+    "exchange_angle": 0.4,
+    "initial_excited": 0.7,
+    "final_excited": 0.5938473482715079,
+    "energy_commutator": 0,
+    "channel_residual": 2.7755575615628914e-17,
+    "phase_code_bell_errors": [
+      8.881848028635985e-16,
+      8.881848028635985e-16,
+      8.881848028635985e-16,
+      8.881848028635985e-16
+    ]
+  }
+}

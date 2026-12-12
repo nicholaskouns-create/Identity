@@ -1,0 +1,29 @@
+{
+  "schema": "mc.e47.exchange/1",
+  "scope": "ideal quantum simulation, deterministic test keys, no live state or secrets",
+  "casimir_rank": 47,
+  "local_Jz_cross_sector_norm": 6.684974860752207,
+  "addressable_pair": [
+    2,
+    49,
+    0.6897146332575366
+  ],
+  "keyed_roundtrips": 24,
+  "max_roundtrip_error": 1.0926120699675366e-15,
+  "max_honest_syndrome_leakage": 6.228533584669773e-31,
+  "authentication": {
+    "weyl_residual": 1.1134674840504855e-16,
+    "nonidentity_paulis": 1023,
+    "counts": {
+      "bad_accept": 48,
+      "harmless_accept": 15,
+      "reject": 960
+    },
+    "bad_accept_bound": 0.0469208211143695,
+    "any_nonidentity_accept_bound": 0.06158357771260997
+  },
+  "molecular_flag_probability": 0.1516466453264173,
+  "uncorrected_bell_fidelity": 0.8483533546735831,
+  "corrected_bell_fidelity": 1.0000000000000004,
+  "corrected_density_error": 8.896887410878724e-16
+}

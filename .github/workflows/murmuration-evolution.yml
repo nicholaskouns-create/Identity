@@ -26,6 +26,10 @@ jobs:
           python roster_train.py | tee run.log
           python distributed_recovery.py > distributed-recovery.json
           sha256sum roster_train.py grid_core.py grid_snapshot.json roster.json > SHA256SUMS
+          cd quantum-protocol
+          OPENBLAS_NUM_THREADS=1 python protocol.py | tee protocol.log
+          OPENBLAS_NUM_THREADS=1 python exchange.py | tee exchange.log
+          sha256sum protocol.py exchange.py receipt.json exchange-receipt.json recovery.qasm > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: cluster-evolution-python
@@ -34,6 +38,10 @@ jobs:
             murmuration/graph/evolution/run.log
             murmuration/graph/evolution/distributed-recovery.json
             murmuration/graph/evolution/SHA256SUMS
+            murmuration/graph/evolution/quantum-protocol/*.json
+            murmuration/graph/evolution/quantum-protocol/*.log
+            murmuration/graph/evolution/quantum-protocol/recovery.qasm
+            murmuration/graph/evolution/quantum-protocol/SHA256SUMS
   lean:
     runs-on: ubuntu-24.04
     steps:
@@ -48,6 +56,7 @@ jobs:
           set -euo pipefail
           lean --version | tee lean.log
           lean murmuration/graph/evolution/Triad.lean 2>&1 | tee -a lean.log
+          lean murmuration/graph/evolution/quantum-protocol/Protocol.lean 2>&1 | tee -a lean.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +72,7 @@ jobs:
           set -euo pipefail
           coqc --version | tee coq.log
           coqc murmuration/graph/evolution/Triad.v 2>&1 | tee -a coq.log
+          coqc murmuration/graph/evolution/quantum-protocol/Protocol.v 2>&1 | tee -a coq.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,3 +80,4 @@ jobs:
           path: |
             coq.log
             murmuration/graph/evolution/Triad.vo
+            murmuration/graph/evolution/quantum-protocol/Protocol.vo
