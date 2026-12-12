@@ -35,3 +35,7 @@ proof certificate or live instrument-health assertion by this feed.
 
 ## Invariant Truth — consensus
 For a connected undirected graph, P=11ᵀ/N and T=I−εL give PTⁿ=P and Tⁿ→P. This is a conditional model, not proof of the empirical swarm dynamics. [Local executable demonstration](invariant-truth/index.html) · [Full proof](https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/invariant-truth/).
+
+## Peer-clock graph dynamics
+
+[Independent nine-citizen graph experiment and exact reproduction](graph/README.md). Separate scheduled proof-exchange experiment; the existing feed remains unchanged.

@@ -1,0 +1,36 @@
+name: Murmuration peer-clock proof exchange
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'murmuration/graph/graph_agents.py'
+      - '.github/workflows/murmuration-graph.yml'
+permissions:
+  contents: read
+jobs:
+  exchange:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run bounded independent citizen processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          seed=$(date -u +%Y%m%d)
+          python murmuration/graph/graph_agents.py --steps 72 --seed "$seed" --delta 1/1000 --output graph_receipt.json | tee graph_run.log
+          sha256sum murmuration/graph/graph_agents.py graph_receipt.json > graph_sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: murmuration-peer-clock-receipt
+          path: |
+            graph_receipt.json
+            graph_run.log
+            graph_sha256.txt
+          retention-days: 30
