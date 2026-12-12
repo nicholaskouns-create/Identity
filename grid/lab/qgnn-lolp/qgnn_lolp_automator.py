@@ -131,6 +131,18 @@ def replay(rows):
             metrics[name]={"mae_mw":float(np.mean(abs(arr[:,i]))),"rmse_mw":float(np.sqrt(np.mean(arr[:,i]**2)))}
     return theta,{"paired_cases":len(arr),"online_updates":train_count,"accepted_updates":sum(ok for _,ok in updates),"minimum_update_coherence":min((c for c,_ in updates),default=None),"metrics":metrics,"max_statevector_norm_error":maxnorm,"mean_projected_energy_fraction":float(np.mean(etas)) if etas else None}
 
+def adequacy(demand,available,weights,dt_hours=1.):
+    """Finite joint-scenario LOLP and EENS. No independence assumption.
+    Caller must supply calibrated, scope-aligned demand and available supply samples.
+    """
+    d,a,w=map(lambda v:np.asarray(v,dtype=float),(demand,available,weights))
+    if d.ndim!=1 or not len(d) or d.shape!=a.shape or d.shape!=w.shape:
+        raise ValueError("joint scenario shapes must agree")
+    if not all(np.all(np.isfinite(v)) for v in (d,a,w)) or np.any(d<0) or np.any(a<0) or np.any(w<0) or not np.isclose(w.sum(),1,rtol=0,atol=1e-12) or not math.isfinite(dt_hours) or dt_hours<=0:
+        raise ValueError("invalid joint scenario distribution")
+    short=np.maximum(d-a,0)
+    return {"lolp":float(w@(short>0)),"eens_mwh":float(dt_hours*(w@short)),"duration_hours":float(dt_hours)}
+
 def validate_chain(ledger,state):
     prev="0"*64
     for entry in ledger:
@@ -153,8 +165,12 @@ def main():
         except ValueError:pass
         else:raise AssertionError("tamper accepted")
         # Exact adequacy definitions on a synthetic three-outcome distribution.
-        short=np.maximum(np.array([8.,10.,14.])-10.,0);w=np.array([.2,.5,.3])
-        assert abs(w@(short>0)-.3)<1e-12 and abs(w@short-1.2)<1e-12
+        test=adequacy([8,10,14],[10,10,10],[.2,.5,.3])
+        assert abs(test["lolp"]-.3)<1e-12 and abs(test["eens_mwh"]-1.2)<1e-12
+        assert adequacy([10],[10],[1])["lolp"]==0
+        try:adequacy([10],[10],[.5])
+        except ValueError:pass
+        else:raise AssertionError("invalid scenario weights accepted")
         print(json.dumps({"tests":"passed","spectral":SPECTRAL,"quantum_edge_readout":"sensitive","synthetic_lolp":.3,"synthetic_eens_mwh_one_hour":1.2}));return
     root=a.main.resolve();rel=a.relay.resolve();out=a.out.resolve();out.mkdir(parents=True,exist_ok=True)
     mrev=git(root,"rev-parse","HEAD").decode().strip();rrev=git(rel,"rev-parse","HEAD").decode().strip()
@@ -169,8 +185,9 @@ def main():
     old=json.loads(st.read_text()) if st.exists() else None
     ledger=json.loads(lg.read_text()) if lg.exists() else []
     parent=validate_chain(ledger,old)
-    inputs={"e5":er,"relay":lr,"raster":rr,"scored_manifest_sha256":sha(manifest)}
-    if old and all(old["body"]["inputs"][k]["sha256"]==inputs[k]["sha256"] for k in ("e5","relay","raster")) and old["body"]["inputs"]["scored_manifest_sha256"]==inputs["scored_manifest_sha256"]:
+    _, runner = (None, {"path":"grid/lab/qgnn-lolp/qgnn_lolp_automator.py","commit":mrev,"sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest()})
+    inputs={"e5":er,"relay":lr,"raster":rr,"runner":runner,"scored_manifest_sha256":sha([{k:v for k,v in r.items() if k!="commit"} for r in manifest])}
+    if old and all(old["body"]["inputs"][k]["sha256"]==inputs[k]["sha256"] for k in ("e5","relay","raster")) and old["body"]["inputs"]["scored_manifest_sha256"]==inputs["scored_manifest_sha256"] and old["body"]["inputs"].get("runner",{}).get("sha256")==runner["sha256"]:
         print("unchanged input bytes; no new state");return
     c=coherence(theta,np.array(old["body"]["theta"])) if old else 1.
     if c<OMEGA:
