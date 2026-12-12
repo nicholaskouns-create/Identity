@@ -1,0 +1,263 @@
+{
+  "schema": "GRID-GLOBAL-STREAM-INVENTORY-1",
+  "retrieved_utc": "2026-12-12T02:25:47.235938+00:00",
+  "note": "Inventory of existing Grid/Radar JSON archives, not a fresh upstream fetch or country-level hazard association.",
+  "files": [
+    {
+      "path": "data/observations/coast-stations.json",
+      "sha256": "56542c8ab7f7bf017df1fe461cf368762400e464f159bfe6a123470630324272",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 303,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/eonet.json",
+      "sha256": "7d5f56eb1be7944c72723b5aee60d0c7dcbcbe5912e205a302515a4884eceef2",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 145,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/gdacs.json",
+      "sha256": "80d112e954599e0afba0135e962d6539c2e4c7b5b85e7a6694f450101edd31ce",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 375,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/gibs.json",
+      "sha256": "c20234b576c82e9af027306b83755883c873f13f6acf04d9049fce7170a07f73",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 1614,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/nhc.json",
+      "sha256": "0bb204527638b53ddb6f8a0b414933e1cc90455af86d2039ee754004359045f6",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 0,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/nz-quakes.json",
+      "sha256": "a61cf639ebd25f7a68f0d1f0e95ba9c6a186b83a3c41eef4513afa2a3d52917b",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 100,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/nz-volcano.json",
+      "sha256": "8759f9bf284afe87be8dc710009ca6cb90963a6745bad4684d8df2bb247cd94f",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 12,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/swpc-alerts.json",
+      "sha256": "379bfc0ae85a0d3e307d6427da3c8ee79714f01e1e329a2a4358551d85b1bd08",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 41,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/us-volcano.json",
+      "sha256": "e27c7b51ae7dc68d06ef9f6ca7e96facda5379021f91d7b1a05f55b9b475ebf5",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 161,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/observations/us-water.json",
+      "sha256": "5881b0e34ce623a33f185facd1a3701c1dbdeba3353024db3834e95dffa37029",
+      "status": "ok",
+      "native_time": "2026-12-12T01:25:40.208606+00:00",
+      "publisher_record_count": 100,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/dem.json",
+      "sha256": "82bfe1960e54cd22486a91643e9a0a0b8d5026a4f27dea11e5192d611ba36090",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/gedi.json",
+      "sha256": "a0c519ce108b29337598434f96ddef85ba2f8c945460e06e77debc8d697eb56f",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/glm.json",
+      "sha256": "94f799630be775b9ab37c6ca28ddc3247ce82aadfff055e6429c706e257c1755",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/grace.json",
+      "sha256": "55ae2c91c8c1aec72b28d90a0e0da7743ab6f78ab8894a5e2e6dec6bc9e58a72",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/hrrr.json",
+      "sha256": "187dcfa7fa2fa499672e9b9a11b540aec59e9a236f93609547dbe8f93c9fe3f2",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/icesat.json",
+      "sha256": "a4fe086d28703c460f19a32eeb4852b393244c60854df4c2d4e6773e7b0458c8",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/landsat.json",
+      "sha256": "5cf683cb19de91e4d354497f1dacac8c9c5e3de40536fc62a30c78e7be41aca4",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/oisst.json",
+      "sha256": "f1a477597ac5097ae36298571f1edc6c422b9543ccfb90a83e5b33eb672dba4c",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/sar.json",
+      "sha256": "bef643cc4215f3e493e96ff9b055b4eaf811f7ee86e6305a1315802271d338c6",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/earth-feeds/smap.json",
+      "sha256": "48e56b4fc5b9611f8b8391acb73825cd769724de63e484713decce22527bcaeb",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/coops.json",
+      "sha256": "31ca881534e10151b27eff8fd77d5781e470d99b069ad7e4720f00f74026aa3c",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/donki.json",
+      "sha256": "3e835e5df19cd94e26a3513b035aefab840f2f6baea22c80fc46b931cb0a578d",
+      "status": "not_configured",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/eia.json",
+      "sha256": "ad6290c0e6a1046e1ef92e927d1c56d5160944fd234b52266803fdad61644666",
+      "status": "unavailable",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/firms.json",
+      "sha256": "47881862e080d5b7342a0cffd8fb915cfb749f8820ec7885986041f04c88befc",
+      "status": "not_configured",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/goes.json",
+      "sha256": "6024ad0532ec5882bb64b189d435a6363af199dbebbd32e7fee49e08bf146ac9",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/metar.json",
+      "sha256": "eb62bd375a12f1cae96c3b997d8e5964fe8b6881dded451adb4ad34e904743ca",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/ndbc.json",
+      "sha256": "492ac4a2d5a7334be04b03d92eeba478978ea40d722e5e933dac6eb45be25fe3",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/smoke.json",
+      "sha256": "ecceab2c70096701cbf5a8b3a4e97003cef0ce6d9d4f27cf6a6a8d1af28b2b60",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/sensors/water.json",
+      "sha256": "65b90ecc860115e9de900b813be18d478de1609b28d0517852effb672d2ccf2e",
+      "status": "ok",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/cameras/finland.json",
+      "sha256": "fc5908e6f0132a5e9008a7d8ad7a6355bec8bdd2bdf3098f09c23c45d57ed484",
+      "status": "archived",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/raster-analysis/texas-pair.json",
+      "sha256": "78293a197ca4c186ddeeecb171e37b3e9f67875360624fdc56ae7bfe3110469a",
+      "status": "archived",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    },
+    {
+      "path": "data/raster-analysis/texas-validation.json",
+      "sha256": "a0b09d35e16d570d451240d8048f04b041b83c01f5b7bad99c800377f3b25eab",
+      "status": "archived",
+      "native_time": null,
+      "publisher_record_count": null,
+      "scope": "source-native; see linked original"
+    }
+  ]
+}
