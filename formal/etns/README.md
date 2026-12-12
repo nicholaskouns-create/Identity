@@ -2,7 +2,11 @@
 
 ETNS on the carrier V = V₂ ⊗ V₂ ⊗ V₂ (dimension 125), formalized from the *Accordant Algebra* primer (2026-11-14) and the *OmniState* compiler (2026-09-10). The Casimir filter is K = (C − 6I)(C − 30I), the coherent kernel is E₄₇ = ker K with projector P = P_E, and the ETNS complement is H := I − P (OmniState's name). The ETNS space is im H = E₄₇^⊥.
 
-Both Lean files compile on Lean 4.35.0; the operator file uses Mathlib v4.35.0. Every theorem carries `#print axioms`. `.github/workflows/etns-formal.yml` compiles both files, runs `scripts/axiom_ledger.py` on each, and runs the numerical companion. The result is 49 theorems: 11 use no axioms and 38 use only Lean's standard three. None uses `sorry` or `native_decide`.
+Both Lean files compile on Lean 4.35.0; the operator file uses Mathlib v4.35.0. Every theorem carries `#print axioms`, and the Lean side has 49 theorems: 11 use no axioms and 38 use only Lean's standard three. None uses `sorry` or `native_decide`.
+
+Each Lean file has a Coq twin (Coq 8.18, standard library only), with 45 theorems: 35 closed under the global context and 10 resting only on the standard library's real-number axioms. None is `Admitted`, and no axiom is declared.
+
+`.github/workflows/etns-formal.yml` compiles all four files, audits every theorem, and runs the numerical companion.
 
 ## ETNSFinite.lean — finite layer (core Lean, 22 theorems)
 
@@ -32,6 +36,16 @@ These are stated for any finite dimension, so they apply to the carrier with P =
 - **Identifiability.** A state in E is uniquely recovered from Π_obs exactly when ker Π_obs ∩ E = {0}. Equivalently dim Π_obs(E) = dim E, and in projector form rank(Π_obs P) = rank P, which is 47 for P_E.
 - **The Babylonian fixed point is not Ω_c.** φ^{-5/2} < 47/125 (`heron_root_lt_omega_c`), so the §IV fixed point is not Ω_c.
 
+## Coq twins (`ETNSFinite.v`, `ETNSOperators.v`)
+
+- **`ETNSFinite.v`** (22 theorems, all closed) restates the finite layer, computed by `vm_compute`.
+- **`ETNSOperators.v`** (23 theorems) proves the operator algebra abstractly, in the style of `formal/p27/P27.v`. A is a *-algebra over the reals with a trace that is linear, cyclic and faithful: tr(y*y) = 0 forces y = 0. Complex matrices with tr = Re Tr form such an algebra, and a state is an element b*b.
+  - **Same as Lean:** the projector algebra, absence as signal, the kernel form, and the recovery channel (trace, leakage (1−α)ⁿ, fixed states, Kraus completeness).
+  - **Also the same:** the decoherence-free block and cross block, the window and optimal ratio over ℚ, and φ^{-5/2} < 47/125.
+  - **Identifiability:** proved in its uniqueness form only.
+  - **Lean only:** positivity preservation of the channel and the rank form of identifiability.
+- **Axioms:** `coq_assumptions_check.py` fails if any theorem rests on an axiom other than the three standard-library real-number axioms.
+
 ## Numerical companion (`etns_numeric_check.py`)
 
 This script rebuilds C, K, P_E and H from the spin-2 matrices and checks the statements above on the actual carrier. It also covers two facts the Lean files do not prove:
@@ -51,5 +65,6 @@ This script rebuilds C, K, P_E and H from the spin-2 matrices and checks the sta
 ```
 lean formal/etns/ETNSFinite.lean
 cd formal/e47-concrete && lake update && lake exe cache get && lake env lean ../etns/ETNSOperators.lean
+coqc -q formal/etns/ETNSFinite.v && coqc -q formal/etns/ETNSOperators.v
 python3 formal/etns/etns_numeric_check.py
 ```
