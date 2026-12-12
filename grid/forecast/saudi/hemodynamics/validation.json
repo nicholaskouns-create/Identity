@@ -1,0 +1,46 @@
+{
+  "evidence": "synthetic; independent Python run, December 12 2026",
+  "parameters": {
+    "f0_Hz": 60,
+    "loss_MW": 500,
+    "C_MWs_per_Hz": 1000,
+    "K_MW_per_Hz": 200,
+    "R_Hz_per_MW": 0.005,
+    "T_s": 5,
+    "power_MW": 300,
+    "ramp_MW_per_s": 150,
+    "energy_MWh": 4,
+    "dt_s": 0.01,
+    "horizon_s": 40
+  },
+  "fast": {
+    "nadir_Hz": 59.00019469838101,
+    "time_s": 40,
+    "delivered_MWh": 3.233333333333529,
+    "final_Hz": 59.00019469838101,
+    "fit_C_K": [
+      1000.0003333333163,
+      200.00000000000009
+    ]
+  },
+  "slow": {
+    "nadir_Hz": 58.32252066281786,
+    "time_s": 6.1,
+    "delivered_MWh": 2.833333333333541,
+    "final_Hz": 58.99915683323917,
+    "fit_C_K": [
+      1000.000333333326,
+      200.00000000000128
+    ]
+  },
+  "delta_Hz": 0.6776740355631503,
+  "refined_slow_Hz": 58.32252009444138,
+  "checks": {
+    "delay_worsens_nadir": true,
+    "equilibrium": true,
+    "energy_cap": true,
+    "no_storage_analytic": true,
+    "refinement": true,
+    "parameter_recovery": true
+  }
+}

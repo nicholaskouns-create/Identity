@@ -8,3 +8,5 @@ Original supplied Word monograph, preserved byte for byte.
 - CSV: transcribed table, 2025–2035.
 
 [Research page](../index.html)
+
+[Grid Hemodynamics · bilingual interactive companion](hemodynamics/README.md). Synthetic frequency-response and storage latency experiment; original monograph unchanged.
