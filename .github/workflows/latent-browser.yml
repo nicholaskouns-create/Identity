@@ -6,6 +6,7 @@ on:
       - 'site/proof/dynamic-continuity/latent-browser-test.cjs'
       - 'site/proof/dynamic-continuity/latent-exact.py'
       - 'site/proof/dynamic-continuity/DynamicContinuity.*'
+      - 'site/proof/dynamic-continuity/Triad.*'
       - 'site/proof/dynamic-continuity/serve.py'
       - '.github/workflows/latent-browser.yml'
   workflow_dispatch:
@@ -28,6 +29,7 @@ jobs:
           echo 'c1aa054879d7fbb0029867d619fa122627469f06595edd5f4b051b738e77ab33  /tmp/dynamic-proof-runtimes.tar.gz' | sha256sum -c -
           tar -xzf /tmp/dynamic-proof-runtimes.tar.gz -C /tmp
           cp site/proof/dynamic-continuity/latent*.html site/proof/dynamic-continuity/DynamicContinuity.lean site/proof/dynamic-continuity/DynamicContinuity.v site/proof/dynamic-continuity/serve.py /tmp/runtime-pack/
+          cp site/proof/dynamic-continuity/Triad.lean site/proof/dynamic-continuity/Triad.v /tmp/runtime-pack/
           cp site/proof/dynamic-continuity/latent-browser-test.cjs /tmp/
           cp site/proof/dynamic-continuity/latent-exact.py /tmp/runtime-pack/
           python3 /tmp/runtime-pack/latent-exact.py | tee /tmp/latent-exact.log
@@ -47,6 +49,8 @@ jobs:
           path: |
             /tmp/latent-*.log
             /tmp/latent-browser-receipt.json
+            /tmp/runtime-pack/Triad.lean
+            /tmp/runtime-pack/Triad.v
             /tmp/runtime-pack/ExactCertificate.lean
             /tmp/runtime-pack/ExactCertificate.v
             /tmp/runtime-pack/latent-exact-results.json

@@ -65,6 +65,24 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex');
         assert.deepEqual(r.omittedNativeAuditCommands,[]);
       }catch(e){report.failures.push({engine,stage:'exact',message:String(e)});console.error(e);}
     }
+    report.triads=[];
+    for(const engine of ['lean','coq']){
+      try{
+        await p.selectOption('#engine',engine);
+        await p.click('#load-triad');
+        await p.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Loaded Triad'));
+        const source=await p.locator('#source').inputValue();
+        const filename=engine==='lean'?'Triad.lean':'Triad.v';
+        assert.equal(source,fs.readFileSync('/tmp/runtime-pack/'+filename,'utf8'));
+        await p.click('#run');
+        await p.waitForFunction(()=>['ACCEPTED','REJECTED','ERROR'].includes(document.querySelector('#status').textContent),{},{timeout:300000});
+        const r=JSON.parse(await p.locator('#output').innerText());report.triads.push(r);
+        console.log(JSON.stringify(r,null,2));assert.equal(r.outcome,'accepted');
+        assert.equal(r.sourceSha256,hash(source));assert.equal(r.executedSourceSha256,r.sourceSha256);
+        assert.deepEqual(r.omittedNativeAuditCommands,[]);
+      }catch(e){report.failures.push({engine,stage:'triad',message:String(e)});console.error(e);}
+    }
+    assert.equal(report.triads.length,2);
     assert.equal(report.exact.length,2);
     assert.equal(report.failures.length,0);
     assert.equal(report.full.length,2);
