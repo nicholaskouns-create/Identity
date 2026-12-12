@@ -22,7 +22,7 @@ Proof.
  reflexivity.
 Qed.
 End Operator.
-Theorem dimensions : (26+1=27 /\\ 64-27=37 /\\ 64+37=101)%Z.
+Theorem dimensions : (26+1=27 /\ 64-27=37 /\ 64+37=101)%Z.
 Proof. lia. Qed.
 Theorem contraction_denominator : (2^40=1099511627776)%Z.
 Proof. reflexivity. Qed.
