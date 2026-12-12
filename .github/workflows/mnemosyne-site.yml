@@ -7,6 +7,8 @@ on:
       - 'grid/**'
       - 'experiments/e47_ablation_results.json'
       - 'tools/**'
+      - 'scripts/publish_city_style.py'
+      - 'assets/share/**'
       - 'simulation/**'
       - 'infra/ingestion/**'
       - '.github/workflows/mnemosyne-site.yml'
@@ -27,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install numpy==2.2.6
+      - run: python -m pip install numpy==2.2.6 Pillow==11.3.0
       - run: npm install --prefix /tmp/identity-test-deps fake-indexeddb@6.2.4
       - run: python simulation/validate_e47.py
       - run: python simulation/e47_tqgnn/run.py
@@ -52,6 +54,21 @@ jobs:
           NODE_PATH: /tmp/identity-browser-deps/node_modules
       - run: python -m unittest discover -s tools/tests -v
       - run: python tools/check_site.py
+      - name: Prepare local City share assets and coherent presentation
+        run: |
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf
+          python scripts/publish_city_style.py --source . --output "$RUNNER_TEMP/identity-pages"
+      - name: Verify Murmuration link previews and mobile/desktop instruments
+        run: node tools/test-city-style.cjs "$RUNNER_TEMP/identity-pages" "$RUNNER_TEMP/city-style-report"
+        env:
+          NODE_PATH: /tmp/identity-browser-deps/node_modules
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: city-share-audit
+          path: |
+            ${{ runner.temp }}/identity-pages/assets/share/publication-audit.json
+            ${{ runner.temp }}/city-style-report/
   deploy:
     needs: verify
     if: github.ref == 'refs/heads/main'
@@ -76,14 +93,18 @@ jobs:
       - if: steps.pages.outcome == 'success'
         uses: actions/configure-pages@v5
       - if: steps.pages.outcome == 'success'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: steps.pages.outcome == 'success'
         run: |
-          mkdir -p site/grid
-          cp -a grid/. site/grid/
-          test -f site/grid/radar/index.html
+          python -m pip install Pillow==11.3.0
+          python scripts/publish_city_style.py --source . --output "$RUNNER_TEMP/identity-pages"
+          test -f "$RUNNER_TEMP/identity-pages/grid/radar/index.html"
       - if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ runner.temp }}/identity-pages
       - if: steps.pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
