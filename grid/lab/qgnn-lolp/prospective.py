@@ -64,13 +64,13 @@ def main():
         if not p.endswith("/commitment.json") or p.rsplit("/",1)[0]+"/verified.json" not in present:continue
         c,receipt=q.read_pinned(ROOT,rev,p)
         if c.get("e47_memory") is None or c["end"] in actuals:continue
-        if q.utc(c["start"])-issue>=timedelta(minutes=32):candidates.append((q.utc(c["start"]),c,receipt))
+        if q.utc(c["start"])-issue>=timedelta(minutes=32) and not (OUT/q.utc(c["start"]).strftime("%Y%m%dT%H%M%SZ")).exists():candidates.append((q.utc(c["start"]),c,receipt))
     for _,c,receipt in sorted(candidates,key=lambda a:a[0])[:1]:
         d=OUT/q.utc(c["start"]).strftime("%Y%m%dT%H%M%SZ")
         if d.exists() or len(prior)<9:continue
         theta,metrics=q.replay(prior)
         x,eta=q.encode(prior);y,norm=q.pred(x,theta)
-        # Bounded model correction, preregistered; not a capacity or dispatch signal.
+        # Frozen model correction; not a capacity or dispatch signal.
         base=float(Fraction(str(c["e47_memory"])))
         bias=float(np.mean([r["error"] for r in prior[-7:]]))
         body={"schema":"GRID-QGNN-PROSPECTIVE-1","issued":issue.isoformat(),"start":c["start"],"target":c["end"],"training_cutoff":cut.isoformat(),"source":receipt,"training_rows":len(prior),"training_sha256":q.sha(prior),"theta":theta.tolist(),"projection_energy":eta,"norm_error":norm,"forecasts":{"e47_memory":base,"mean_bias":base+bias,"qgnn":base+1000*y},"protocol_sha256":digest((HERE/"prospective-protocol.json").read_bytes()),"runner_sha256":digest(Path(__file__).read_bytes()),"qgnn_source_sha256":digest(Path(q.__file__).read_bytes())}
