@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install numpy==2.3.5 sympy==1.14.0
       - name: Reproduce pinned CAISO transfer and GHZ cut witnesses
         working-directory: murmuration/graph/evolution
         run: |
@@ -29,7 +29,8 @@ jobs:
           cd quantum-protocol
           OPENBLAS_NUM_THREADS=1 python protocol.py | tee protocol.log
           OPENBLAS_NUM_THREADS=1 python exchange.py | tee exchange.log
-          sha256sum protocol.py exchange.py receipt.json exchange-receipt.json recovery.qasm > SHA256SUMS
+          OPENBLAS_NUM_THREADS=1 python verify.py | tee verify.log
+          sha256sum protocol.py exchange.py verify.py receipt.json exchange-receipt.json exhaustive-receipt.json recovery.qasm > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: cluster-evolution-python

@@ -1,0 +1,15 @@
+{
+  "schema": "mc.e47.exchange.exhaustive/1",
+  "exact_gram_entries": 128,
+  "symbolic_recombination": "PASS",
+  "tag_bell_cases": 16368,
+  "counts": {
+    "bad_accept": 768,
+    "reject": 15360,
+    "harmless_accept": 240
+  },
+  "max_probability_error": 4.440892098500626e-16,
+  "sampled_clifford_conjugates": 256,
+  "distinct_sampled_nonidentity_paulis": 226,
+  "scope": "CPU exhaustive Pauli/tag witness and seeded Clifford sample; not a composable security experiment"
+}
