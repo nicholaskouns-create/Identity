@@ -1,0 +1,33 @@
+name: GRID global national snapshot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'grid/forecast/global/acquire.py'
+      - '.github/workflows/grid-global-national.yml'
+permissions:
+  contents: write
+concurrency:
+  group: grid-global-national
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Test and acquire public national aggregates
+        run: |
+          python3 grid/forecast/global/acquire.py --self-test
+          python3 grid/forecast/global/acquire.py
+      - name: Archive successful observations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add grid/forecast/global/national-snapshot.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'GRID: archive national annual observations and provenance'
+          git pull --rebase origin main
+          git push origin HEAD:main
