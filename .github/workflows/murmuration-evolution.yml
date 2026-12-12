@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: python -m pip install numpy==2.3.5 sympy==1.14.0
+      - run: python -m pip install numpy==2.3.5 sympy==1.14.0 scipy==1.16.3
       - name: Reproduce pinned CAISO transfer and GHZ cut witnesses
         working-directory: murmuration/graph/evolution
         run: |
@@ -31,6 +31,17 @@ jobs:
           OPENBLAS_NUM_THREADS=1 python exchange.py | tee exchange.log
           OPENBLAS_NUM_THREADS=1 python verify.py | tee verify.log
           sha256sum protocol.py exchange.py verify.py receipt.json exchange-receipt.json exhaustive-receipt.json recovery.qasm > SHA256SUMS
+      - name: Replay both preserved research archives
+        working-directory: murmuration/graph/evolution/quantum-protocol
+        run: |
+          set -euo pipefail
+          echo "a7d10c4af4698a7ceb175ff4c21c518bd95e5c0eef38572a08630d8ecfaffc99  E47_Babylonian_QEC.zip" | sha256sum -c -
+          echo "2effb2af9604a86c22d6688356577e2d0f727451f48c93b843dcade3b8394112  E47_reference_recovery_investigation.zip" | sha256sum -c -
+          mkdir -p replay/babylonian replay/reference
+          unzip -q E47_Babylonian_QEC.zip -d replay/babylonian
+          unzip -q E47_reference_recovery_investigation.zip -d replay/reference
+          (cd replay/babylonian && OPENBLAS_NUM_THREADS=1 python validate.py > replay.log)
+          (cd replay/reference && OPENBLAS_NUM_THREADS=1 python investigate.py > replay.log)
       - uses: actions/upload-artifact@v4
         with:
           name: cluster-evolution-python
@@ -43,6 +54,8 @@ jobs:
             murmuration/graph/evolution/quantum-protocol/*.log
             murmuration/graph/evolution/quantum-protocol/recovery.qasm
             murmuration/graph/evolution/quantum-protocol/SHA256SUMS
+            murmuration/graph/evolution/quantum-protocol/replay/*/*.json
+            murmuration/graph/evolution/quantum-protocol/replay/*/replay.log
   lean:
     runs-on: ubuntu-24.04
     steps:

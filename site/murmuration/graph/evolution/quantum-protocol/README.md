@@ -44,3 +44,7 @@ Each independent instrument can publish receipt.json or exchange-receipt.json to
 ## Ⅳ · Exact and exhaustive extension
 
 Run `python verify.py` (NumPy + SymPy). All 128 diagonal Gram entries equal 1 in exact Fraction arithmetic; partial-isometry destinations are injective and inside P; symbolic branch recombination vanishes. All 16,368 Bell-reference tag/Pauli cases (16 tags × 1,023 labels) match the predicted counts: 15,360 reject, 768 harmful accept, 240 harmless accept; maximum probability rounding error 4.44e−16. 256 sampled Clifford conjugates of one fixed Pauli each had unit overlap with a nonidentity Pauli (226 distinct observed). This is a sampler witness, not a statistical proof of uniformity. Native [Python, Lean 4.19.0 and Coq 8.18.0 CI](https://github.com/nicholaskouns-create/Identity/actions/runs/48939530024) passed. Browser proof loader added separately; check its own run status.
+
+## V · Reference recovery and Babylonian schedule (2026-12-12)
+
+[Reference recovery archive](E47_reference_recovery_investigation.zip) · [Babylonian QEC archive](E47_Babylonian_QEC.zip). Both complete, byte-preserved ZIPs include the exact executed source, README, original circuit and numerical evidence. See [retained histories](index.html#reference-recovery) and [recursive recovery](index.html#babylonian-recovery). For multiple Pauli flags the jump stage AND final carrier coordinate identify the error. Occupancy and logical fidelity remain separate. No new physical or formal-compiler validation claim.
