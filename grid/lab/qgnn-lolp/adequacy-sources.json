@@ -1,0 +1,58 @@
+{
+  "schema": "GRID-ADEQUACY-SOURCE-REGISTRY-1",
+  "sources": [
+    {
+      "publisher": "CAISO",
+      "url": "https://www.caiso.com/library/seasonal-assessments",
+      "scope": "California seasonal planning",
+      "evidence": "public 2026 stochastic model listed (195 MB); not imported or calibrated"
+    },
+    {
+      "publisher": "CAISO",
+      "url": "https://www.caiso.com/generation-transmission/resource-adequacy/2026-summer-loads-and-resources-assessment",
+      "scope": "2026 seasonal planning",
+      "evidence": "published probabilistic methodology; planning criterion distinct from instantaneous LOLP"
+    },
+    {
+      "publisher": "NERC",
+      "url": "https://www.nerc.com/programs/reliability-assessment--performance-analysis/generating-availability-data-system/gads-conventional/generating-unit-statistical-brochures",
+      "scope": "fleet statistical aggregates",
+      "evidence": "historical availability statistics; not a joint regional supply distribution"
+    },
+    {
+      "publisher": "CPUC",
+      "url": "https://www.cpuc.ca.gov/industries-and-topics/electrical-energy/electric-power-procurement/resource-adequacy-homepage/resource-adequacy-history",
+      "scope": "California planning",
+      "evidence": "LOLE study archive"
+    },
+    {
+      "publisher": "ENTSO-E",
+      "url": "https://www.entsoe.eu/eraa/2025/reports%26results/",
+      "scope": "European planning",
+      "evidence": "ERAA 2025 methods and aggregate adequacy outputs"
+    },
+    {
+      "publisher": "EIA",
+      "url": "https://www.eia.gov/electricity/930-content/about.html",
+      "scope": "US regional reporting",
+      "evidence": "BA reporting definitions, interchange observations; not validated physical topology"
+    },
+    {
+      "publisher": "EIA",
+      "url": "https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php",
+      "scope": "US interconnections",
+      "evidence": "Eastern, Western, Texas broad structure; no inferred edge weights"
+    }
+  ],
+  "region_codes": {
+    "CAISO": "CISO",
+    "ERCOT": "ERCO",
+    "MISO": "MISO",
+    "SPP": "SWPP",
+    "NYISO": "NYIS",
+    "ISONE": "ISNE",
+    "PJM": "PJM"
+  },
+  "code_source": "https://www.eia.gov/todayinenergy/detail.php?id=40993",
+  "status": "Source discovery complete; empirical supply calibration and network topology not established."
+}
