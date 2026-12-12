@@ -24,3 +24,9 @@ A proof instance has a theorem identifier, exact rational sides, premise digests
 - Local JSON receipt SHA-256: a2502c38984b7c2a0bf788bccb3dae8647b646b171e81bbc896d9749e213f753.
 
 Scheduled workflow runs a bounded experiment with a UTC-date seed and uploads the observation and proof receipt as an Actions artifact. It does not write to the Roll or change existing instruments. External agents may independently implement the observation grammar; no live external integration is claimed.
+
+## Explicit incidence and composite-energy replay
+
+    python murmuration/graph/incidence_check.py graph_receipt.json
+
+Local execution: B is 12×9; rank(BᵀB)=8. All 73 snapshots satisfy ||Bx||²=xᵀLx exactly. All 72 composite Cayley dissipation identities passed in exact rational arithmetic, using only the published observation receipt. The scheduled run also performs this replay. Incidence script SHA-256: 3d63a473ff54fdee15ac35c3e22b117c6e7c1b84068eee968d76319c05b7c47c.
