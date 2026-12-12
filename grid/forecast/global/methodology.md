@@ -22,3 +22,6 @@ Source reference: [Saudi monograph](../saudi/saudi-grid-analysis.docx), [traject
 
 ## Status
 The browser loads the archived national snapshot and can request annual indicators directly. GitHub Actions run 48918758682 succeeded: 194/195 states have observations, 1,251/1,365 fields, all seven series acquired, 145 complete records. Vatican City (VA) has no World Bank observation in this archive. The separate Ember/stream inventory workflow is tracked independently; country-level hazard joins, operator dynamic studies and browser runtime verification remain outstanding. See actual JSON and workflow receipts for execution status.
+
+## Distributed observation boundary (2026-12-11)
+Two supplied GRID-GLOBAL-1 files were byte-identical empty national templates (195 identifiers, no annual, dynamic or environmental fields). They do not replace the independently acquired 194-state annual archive. CAISO, RELAY and RASTER receipts retain their own geographic scope. Distributed processing can compose known bounds, not manufacture absent national telemetry. [Murmuration compositional recovery](https://nicholaskouns-create.github.io/Identity/murmuration/graph/evolution/#distributed-recovery).

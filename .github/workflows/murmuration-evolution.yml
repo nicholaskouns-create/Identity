@@ -24,6 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           python roster_train.py | tee run.log
+          python distributed_recovery.py > distributed-recovery.json
           sha256sum roster_train.py grid_core.py grid_snapshot.json roster.json > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
@@ -31,6 +32,7 @@ jobs:
           path: |
             murmuration/graph/evolution/roster.json
             murmuration/graph/evolution/run.log
+            murmuration/graph/evolution/distributed-recovery.json
             murmuration/graph/evolution/SHA256SUMS
   lean:
     runs-on: ubuntu-24.04
