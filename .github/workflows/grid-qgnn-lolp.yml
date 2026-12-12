@@ -1,0 +1,53 @@
+name: GRID QGNN adequacy research
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'grid/lab/qgnn-lolp/qgnn_lolp_automator.py'
+      - '.github/workflows/grid-qgnn-lolp.yml'
+  workflow_run:
+    workflows: ["GRID E5 prospective campaign", "Grid live relay"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '53 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: grid-live
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: grid-live
+          path: relay
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - name: Validate statevector, rank, lineage and adequacy identities
+        run: python src/grid/lab/qgnn-lolp/qgnn_lolp_automator.py --self-test
+      - name: Replay verified E5 history and append research state
+        run: python src/grid/lab/qgnn-lolp/qgnn_lolp_automator.py --main src --relay relay --out relay/data/qgnn-lolp
+      - name: Publish without rewriting relay history
+        working-directory: relay
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/qgnn-lolp
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'GRID: update recursive QGNN research state'
+          git push origin HEAD:refs/heads/grid-live
