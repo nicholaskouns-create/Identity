@@ -1,0 +1,70 @@
+name: Murmuration cluster evolution
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'murmuration/graph/evolution/**'
+      - '.github/workflows/murmuration-evolution.yml'
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5
+      - name: Reproduce pinned CAISO transfer and GHZ cut witnesses
+        working-directory: murmuration/graph/evolution
+        run: |
+          set -euo pipefail
+          python roster_train.py | tee run.log
+          sha256sum roster_train.py grid_core.py grid_snapshot.json roster.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cluster-evolution-python
+          path: |
+            murmuration/graph/evolution/roster.json
+            murmuration/graph/evolution/run.log
+            murmuration/graph/evolution/SHA256SUMS
+  lean:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.19.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile scalar minor and orbit witnesses
+        run: |
+          set -euo pipefail
+          lean --version | tee lean.log
+          lean murmuration/graph/evolution/Triad.lean 2>&1 | tee -a lean.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cluster-evolution-lean
+          path: lean.log
+  coq:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y coq
+      - name: Compile scalar minor and orbit witnesses
+        run: |
+          set -euo pipefail
+          coqc --version | tee coq.log
+          coqc murmuration/graph/evolution/Triad.v 2>&1 | tee -a coq.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cluster-evolution-coq
+          path: |
+            coq.log
+            murmuration/graph/evolution/Triad.vo

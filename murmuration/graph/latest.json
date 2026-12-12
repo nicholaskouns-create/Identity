@@ -1,0 +1,43 @@
+{
+  "checks": {
+    "distinct_proof_instances": 648,
+    "edge_sector_identities": 5256,
+    "independent_dissipation_checks": 648,
+    "lineage_checks": 648,
+    "observations": 657,
+    "peer_transition_sectors": 3888
+  },
+  "delta": "1/1000",
+  "first": {
+    "graph_dirichlet": 12.796875,
+    "outer_frozen_stop_count": 0,
+    "protected_fraction_mean": 0.08349166377429344,
+    "sector_effective_count_mean": 5.105173971923212,
+    "tick": 0
+  },
+  "incidence": {
+    "exact_joint_cayley_dissipation_checks": 72,
+    "incidence_shape": [
+      12,
+      9
+    ],
+    "laplacian_rank": 8,
+    "snapshots": 73,
+    "status": "PASS"
+  },
+  "last": {
+    "graph_dirichlet": 2.033352182484302e-24,
+    "joint_remaining_upper_at_previous_tick": 0.0006604517606368542,
+    "joint_stop_at_previous_tick": true,
+    "outer_frozen_stop_count": 9,
+    "protected_fraction_mean": 0.9999999231232061,
+    "sector_effective_count_mean": 1.0000001537536047,
+    "tick": 72
+  },
+  "receipt_sha256": "a2502c38984b7c2a0bf788bccb3dae8647b646b171e81bbc896d9749e213f753",
+  "run_url": null,
+  "schema": "mc.murmuration.summary/1",
+  "scope": "synthetic local multiprocess exact simulation",
+  "seed": 47,
+  "source": "Local seed-47 exact reproduction"
+}
