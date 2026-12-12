@@ -48,6 +48,7 @@ ${css}</style>
   <div>
     <a class="kicker" href="../">◇ Grid · live monitor</a>
     <a class="kicker" href="../../network-observatory/" style="display:inline-block;margin-left:14px">Network Observatory ↗</a>
+    <a class="kicker" href="../forecast/" style="display:inline-block;margin-left:14px">Grid Forecast ↗</a>
     <h1>GRID</h1>
     <span class="tagline">Observation, then a twin, then a proof. The kernel dimension is computed.</span>
   </div>
