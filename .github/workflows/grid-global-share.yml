@@ -1,0 +1,49 @@
+name: GRID global share assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'grid/forecast/global/og-global.svg'
+      - 'grid/forecast/global/favicon.svg'
+      - '.github/workflows/grid-global-share.yml'
+permissions:
+  contents: write
+concurrency:
+  group: grid-global-share
+  cancel-in-progress: false
+jobs:
+  rasterize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Render and verify PNG assets
+        run: |
+          python -m pip install cairosvg pillow
+          python - <<'PY'
+          import cairosvg
+          from PIL import Image
+          from pathlib import Path
+          p=Path('grid/forecast/global')
+          for src,dst,w,h in [('og-global.svg','og-global.png',1200,630),('favicon.svg','apple-touch-icon.png',180,180)]:
+              cairosvg.svg2png(url=str(p/src),write_to=str(p/dst),output_width=w,output_height=h)
+              with Image.open(p/dst) as im:
+                  assert im.size==(w,h) and im.format=='PNG'
+                  im.verify()
+              print(dst,w,h)
+          PY
+      - name: Publish raster assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add grid/forecast/global/og-global.png grid/forecast/global/apple-touch-icon.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'GRID: render dedicated global share and touch icons'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
