@@ -36,6 +36,15 @@ jobs:
           mkdir -p out
           git clone --quiet --depth 1 --branch grid-live "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" prev 2>/dev/null || true
           cp prev/live.json out/previous.json 2>/dev/null || true
+          # Preserve the independently maintained QGNN lineage across relay snapshots.
+          if [ -d prev/data/qgnn-lolp ]; then
+            mkdir -p out/data
+            cp -a prev/data/qgnn-lolp out/data/
+          fi
+          if [ ! -d prev/.git ] && git ls-remote --exit-code "https://github.com/${{ github.repository }}" refs/heads/grid-live >/dev/null 2>&1; then
+            echo "Existing relay branch could not be cloned; refusing to overwrite it."
+            exit 1
+          fi
       - name: Relay
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
@@ -48,5 +57,7 @@ jobs:
           git init --quiet
           git checkout --quiet -b grid-live
           git add live.json door.json README.md
+          if [ -d data/qgnn-lolp ]; then git add data/qgnn-lolp; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "grid: live snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push --quiet --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" grid-live
+          expected=$(git -C ../prev rev-parse HEAD 2>/dev/null || true)
+          git push --quiet --force-with-lease=refs/heads/grid-live:"$expected" "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" grid-live
