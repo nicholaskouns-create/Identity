@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
  const report=[];
  try{
   for(const width of [390,1280]){
-   for(const route of ['murmuration/graph/','murmuration/graph/evolution/','murmuration/invariant-truth/']){
+   for(const route of ['murmuration/graph/','murmuration/graph/evolution/','murmuration/graph/evolution/quantum-protocol/','murmuration/invariant-truth/']){
     const page=await browser.newPage({viewport:{width,height:900}});
     await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     await page.goto(base+route,{waitUntil:'domcontentloaded'});
@@ -42,6 +42,22 @@ const server=http.createServer((req,res)=>{
     if(route==='murmuration/invariant-truth/'){
      await page.locator('#n').evaluate(e=>{e.value='20';e.dispatchEvent(new Event('input',{bubbles:true}));});
      assert.ok((await page.locator('#out').innerText()).length>0);
+    }
+    if(route==='murmuration/graph/evolution/quantum-protocol/'){
+     assert.ok((await page.locator('#qec-output').innerText()).includes('1.376563e-14'));
+     await page.locator('#qec-n').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}));});
+     assert.ok((await page.locator('#qec-output').innerText()).includes('recursive 1.000000e+0'));
+     await page.locator('#qec-q').evaluate(e=>{e.value='.5';e.dispatchEvent(new Event('input',{bubbles:true}));});
+     await page.locator('#qec-n').evaluate(e=>{e.value='3';e.dispatchEvent(new Event('input',{bubbles:true}));});
+     assert.ok((await page.locator('#qec-output').innerText()).includes('7.812500e-3'));
+     await page.locator('#qec-reset').click();
+     assert.ok((await page.locator('#qec-output').innerText()).includes('1.376563e-14'));
+     assert.equal(await page.locator('#qec-chart polyline').count(),2);
+     const crypto=require('node:crypto');
+     for(const [file,sha] of [['E47_Babylonian_QEC.zip','a7d10c4af4698a7ceb175ff4c21c518bd95e5c0eef38572a08630d8ecfaffc99'],['E47_reference_recovery_investigation.zip','2effb2af9604a86c22d6688356577e2d0f727451f48c93b843dcade3b8394112']]){
+      const res=await page.request.get(base+route+file);assert.ok(res.ok());assert.equal(crypto.createHash('sha256').update(await res.body()).digest('hex'),sha);
+     }
+     await page.locator('#babylonian-recovery').scrollIntoViewIfNeeded();
     }
     await page.screenshot({path:path.join(out,route.replaceAll('/','-')+width+'.png'),fullPage:false});
     report.push({route,width,...data});await page.close();
