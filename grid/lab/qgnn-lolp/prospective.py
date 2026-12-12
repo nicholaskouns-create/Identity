@@ -10,7 +10,7 @@ import qgnn_lolp_automator as q
 ROOT=Path(__file__).resolve().parents[3]
 HERE=Path(__file__).resolve().parent
 OUT=HERE/"prospective"
-TSA="https://timestamp.digicert.com"
+TSA="http://timestamp.digicert.com"
 CA="/etc/ssl/certs/ca-certificates.crt"
 def now(): return datetime.now(timezone.utc)
 def cmd(*args): return subprocess.check_output(args,stderr=subprocess.STDOUT)
