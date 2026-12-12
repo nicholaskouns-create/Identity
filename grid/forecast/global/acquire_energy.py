@@ -58,5 +58,15 @@ def main():
     n=sum(bool(r["annual"]) for r in records.values())
     if n<100:raise ValueError("unexpectedly low country coverage")
     atomic("energy-snapshot.json",{"schema":"GRID-GLOBAL-EMBER-1","source":URL,"attribution":"Ember, Yearly Electricity Data, CC BY 4.0, https://ember-energy.org/data/yearly-electricity-data/","retrieved_utc":now(),"source_sha256":hashlib.sha256(data).hexdigest(),"mapping_sha256":hashlib.sha256(meta).hexdigest(),"countries_with_data":n,"note":"Source labels and calendar years preserved. Aggregates overlap components and must not be summed. Annual data may include publisher estimates.","records":list(records.values())})
+    latest={}
+    for c,r in records.items():
+        years=r["annual"]
+        if not years:continue
+        selected={}
+        for y,series in sorted(years.items(),reverse=True):
+            for source,metrics in series.items():
+                if source not in selected:selected[source]={"year":int(y),**metrics}
+        latest[c]=selected
+    atomic("energy-summary.json",{"schema":"GRID-GLOBAL-EMBER-SUMMARY-1","countries_with_data":n,"indexed_stream_files":len(manifest),"retrieved_utc":now(),"records":latest,"source":URL,"source_sha256":hashlib.sha256(data).hexdigest(),"attribution":"Ember, CC BY 4.0"})
     print(n,"national energy histories;",len(manifest),"local stream files indexed")
 if __name__=="__main__":main()
