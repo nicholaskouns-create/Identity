@@ -1,0 +1,16 @@
+{
+  "schema": "GRID-QGNN-PROSPECTIVE-1",
+  "scope": "CAISO aggregate demand forecasting only",
+  "registered": "2026-12-11",
+  "target": "Existing verified E5 target; freeze a separate correction at least 30 minutes before target start. Never modify E5.",
+  "training": "Pin main commit at issuance; only scored and verified E5 records in pinned tree whose target end is at least one hour before issuance. Deterministic replay from fixed initialization. No future score files.",
+  "comparators": [
+    "original E47 memory forecast",
+    "mean of last seven eligible residuals added to E47 memory",
+    "QGNN residual correction added to E47 memory"
+  ],
+  "evaluation": "Same eligible targets, MAE and RMSE; descriptive until 200 scored commitments; no tuning from prospective outcomes without new protocol version.",
+  "timestamp": "RFC3161 DigiCert token, verify data and query, genTime within issuance to target start minus 30 minutes. Persist original bytes and verify again before scoring.",
+  "supply": "Planning reference only; no calibrated operational joint distribution or actual LOLP values.",
+  "topology": "Public BA reporting regions and interconnection context only. No inferred transmission paths, weights, bottlenecks or dispatch model."
+}
