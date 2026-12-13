@@ -9,6 +9,9 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/grid/q78_transfer.py', 'tools/grid/test_q78_transfer.py', '.github/workflows/grid-live.yml']
 
 permissions:
   contents: write
@@ -41,6 +44,10 @@ jobs:
             mkdir -p out/data
             cp -a prev/data/qgnn-lolp out/data/
           fi
+          if [ -d prev/data/q78-transfer ]; then
+            mkdir -p out/data
+            cp -a prev/data/q78-transfer out/data/
+          fi
           if [ ! -d prev/.git ] && git ls-remote --exit-code "https://github.com/${{ github.repository }}" refs/heads/grid-live >/dev/null 2>&1; then
             echo "Existing relay branch could not be cloned; refusing to overwrite it."
             exit 1
@@ -50,6 +57,11 @@ jobs:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           PJM_API_KEY: ${{ secrets.PJM_API_KEY }}
         run: python src/tools/grid/relay.py --previous out/previous.json --out out
+      - name: Retain public longitudinal observations and evaluate matched transfer
+        run: |
+          python -m unittest discover -s src/tools/grid -p test_q78_transfer.py
+          curl --fail --location --retry 2 --max-time 30 'https://raw.githubusercontent.com/nicholaskouns-create/Identity/main/grid/lab/forecast-e5/scorecard.json' -o /tmp/q78-scorecard.json || rm -f /tmp/q78-scorecard.json
+          python src/tools/grid/q78_transfer.py --relay out/live.json --scorecard /tmp/q78-scorecard.json --dir out/data/q78-transfer
       - name: Publish snapshot to grid-live
         run: |
           cd out
@@ -58,6 +70,7 @@ jobs:
           git checkout --quiet -b grid-live
           git add live.json door.json README.md
           if [ -d data/qgnn-lolp ]; then git add data/qgnn-lolp; fi
+          if [ -d data/q78-transfer ]; then git add data/q78-transfer; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "grid: live snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           expected=$(git -C ../prev rev-parse HEAD 2>/dev/null || true)
           git push --quiet --force-with-lease=refs/heads/grid-live:"$expected" "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" grid-live
