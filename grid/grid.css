@@ -560,3 +560,20 @@ details.dcmethod summary { color: #624084; }
 details.dcmethod p { font-size: 11.5px; }
 details.dcmethod code { font-size: 10.5px; color: var(--fg); }
 #palette-res .k-data { color: #624084; }
+
+/* Keep the county controls in view while a selection expands the detail card. */
+.rail-right {overflow-anchor:none}
+.rail-right > .panel {flex-shrink:0}
+#p-dc .seg.dcseg {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:5px}
+#p-dc .seg.dcseg button {white-space:normal;min-width:0;line-height:1.25;min-height:32px;font-size:11px}
+#p-dc .seg.dcseg button[aria-pressed=true] {background:#103b3c;color:#99f4cc}
+#p-dc .seg.dcseg button[data-metric=off][aria-pressed=true] {background:#e3e8df;color:#152727}
+.maplibregl-ctrl-attrib a {color:#103b3c}
+.app {grid-template-columns:minmax(0,1fr)}
+.app > .bar,.app > main {min-width:0}
+.bar .brand {min-width:0}
+.bar .tabs {justify-content:safe center}
+@media(min-width:901px) and (max-width:1660px) {
+ .bar .tagline {display:none}
+ .bar .status {min-width:0;overflow-x:auto;justify-content:safe end}
+}

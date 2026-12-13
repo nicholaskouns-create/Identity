@@ -73,3 +73,7 @@
   }
 }
 @media screen {html:root:not([data-theme="dark"]) body>.topbar:has(.navlinks){background:#f6f4ed!important;color:#152727}body .status a[href*="forecast"]{color:#07605c!important}}
+@media screen and (max-width:640px) {
+  body textarea {max-width:100%;box-sizing:border-box}
+  body :is(.table-wrap,.scroll,div)>table:not([role=grid]) {display:block;max-width:100%;overflow:auto}
+}
