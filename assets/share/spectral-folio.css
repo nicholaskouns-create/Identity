@@ -77,3 +77,8 @@
   body textarea {max-width:100%;box-sizing:border-box}
   body :is(.table-wrap,.scroll,div)>table:not([role=grid]) {display:block;max-width:100%;overflow:auto}
 }
+
+@media screen {
+  body button.secondary,body .action.secondary,body .plate :is(.fixed,.shrinking){color:#fff}
+  @media(max-width:640px){body>table {display:block;overflow-x:auto;max-width:100%}}
+}
