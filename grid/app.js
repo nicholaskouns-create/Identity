@@ -15,6 +15,7 @@ import { loadCounties, countyAt, unionBbox } from './live/counties.js';
 import * as AL from './live/alerts.js';
 import * as W from './live/water.js';
 import * as DC from './live/datacenters.js';
+import { failedState } from './ui/stale.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ORIGIN = location.origin;
@@ -477,7 +478,7 @@ async function pollErcot() {
     setStatus('ercot-rt', 'ok', `${d.frequency.toFixed(3)} Hz · time error ${d.timeError} s${d.stale ? ' · cached' : ''}`);
     const dev = (d.frequency - 60) * 1000;
     if (Math.abs(dev) >= 50) pushTicker(t, `<b style="color:#ff9f43">ERCOT ${d.frequency.toFixed(3)} Hz</b> ${dev > 0 ? '+' : '−'}${Math.abs(dev).toFixed(0)} mHz from 60`, 'ercot-' + Math.round(t / 120000));
-  } catch (e) { st.ercot = { hist: [], ...(st.ercot || {}), error: String(e.message || e) }; setStatus('ercot-rt', 'error', st.ercot.error); }
+  } catch (e) { st.ercot = failedState({ hist: [], ...(st.ercot || {}) }, e); setStatus('ercot-rt', 'error', st.ercot.error); }
   renderFreqPanel();
 }
 function renderFreqPanel() {
@@ -499,7 +500,7 @@ async function pollOutages() {
     }
     if (local.county) { const r = outageByFips.get(local.county.id); if (r && r[1] >= 10) notify('out-' + r[0] + '-' + Math.round(r[1] / 500), `Power outage in ${local.county.properties.label}`, `${r[1].toLocaleString()} customers out (${P.utilName(r[3])}).`); }
     focusPending();
-  } catch (e) { st.outages = { ...(st.outages || {}), error: String(e.message || e) }; setStatus('odin', 'error', st.outages.error); }
+  } catch (e) { st.outages = failedState(st.outages, e); setStatus('odin', 'error', st.outages.error); }
   renderOutagePanel(); renderWaterPanel();
 }
 function buildOutageGeo() {
