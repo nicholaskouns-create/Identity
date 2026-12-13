@@ -1,0 +1,75 @@
+/* Spectral Folio · Nicholas Kouns
+   Local edition. Plot coordinates, palette keys and data layers stay with each instrument. */
+:root {
+  --sf-paper:#f6f4ed; --sf-ink:#152727; --sf-teal:#103b3c;
+  --sf-mint:#99f4cc; --sf-apricot:#ffad68; --sf-rule:#b5c0b7;
+  --sf-serif:Georgia,"Times New Roman",serif;
+  --sf-sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sf-mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media screen {
+  html:not([data-theme="dark"]):not(.dark),
+  html:not([data-theme="dark"]):not(.dark) body:not(.dark):not([data-theme="dark"]) {
+    background-color:var(--sf-paper)!important; color:var(--sf-ink)!important;
+    background-image:none!important; color-scheme:light;
+  }
+  html body { font-family:var(--sf-sans)!important; accent-color:#10645c; }
+  body :is(h1,h2,h3,h4,.display-title,.hero-title,.page-title,.door strong) {
+    font-family:var(--sf-serif)!important; font-weight:400!important;
+    letter-spacing:-.028em!important; text-shadow:none!important;
+  }
+  body :is(h1,h2,h3) {text-wrap:balance}
+  body :is(h1,h2,h3) :is(span,em,strong,a) {font-family:inherit}
+  body :is(.kicker,.eyebrow,.overline,.edition,.count,.metric-value,code,pre,kbd,samp) {
+    font-family:var(--sf-mono)!important; font-variant-numeric:tabular-nums;
+  }
+  body :is(.brand,.wordmark,.mast-name) {font-family:var(--sf-serif)!important;font-style:italic;letter-spacing:-.015em}
+  body :is(.panel,.card,.tile,.box,.sheet,.door,.hero,.toolbar,.topbar,header,nav,article) {
+    box-shadow:none!important; text-shadow:none;
+  }
+  body :is(.panel,.card,.tile,.box,.sheet,.door,.toolbar,button,select,textarea,input:not([type=range]):not([type=radio]):not([type=checkbox])) {
+    border-radius:5px; box-shadow:none;
+  }
+  body :is(button,select,textarea,input) {font-family:var(--sf-sans)}
+  body :is(pre,code,kbd,samp) {tab-size:4}
+  body a {text-underline-offset:.2em;text-decoration-thickness:.06em}
+  body a:hover {text-decoration:underline}
+  body :focus-visible {outline:2px solid currentColor;outline-offset:3px}
+  body :is(.lede,.lead,.intro-copy,.prose p,article>p,.door p) {font-family:var(--sf-sans);line-height:1.56}
+  body :is(.prose p,.door p) {font-size:1rem}
+  body ::selection {background:var(--sf-mint);color:var(--sf-teal)}
+  .sf-imprint {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;width:min(1180px,calc(100% - 36px));margin:0 auto;
+    padding:19px 0 12px;border-bottom:1px solid currentColor;position:relative;
+    color:inherit;font:italic 22px/1.2 var(--sf-serif);letter-spacing:-.025em}
+  .sf-imprint a {font:12px/1.5 var(--sf-mono);letter-spacing:.045em;color:inherit;text-decoration:none}
+  .sf-imprint a:hover {text-decoration:underline}
+  .sf-imprint a:focus-visible {outline-offset:2px}
+  @media(max-width:460px){.sf-imprint{font-size:19px}.sf-imprint a{font-size:11px}}
+}
+@media screen {
+  .sf-imprint a {margin:0;padding:0;border:0;background:none}
+  .markdown-body {color:var(--sf-ink);font:16px/1.6 var(--sf-sans)}
+  .markdown-body a {color:#0a5a55}
+  .markdown-body :is(h1,h2) {border-color:var(--sf-rule)}
+  .markdown-body :is(pre,code) {background-color:#e9ece3}
+}
+@media screen {
+  :root:not([data-theme="dark"]) .sf-imprint {color:#152727}
+  body .play-card .play-copy, body .play-card .play-copy :is(p,h3,strong,a) {color:#f6f4ed!important}
+  body .play-card .play-copy .play-label {color:#99f4cc!important}
+  body .play-card .play-copy {background:linear-gradient(transparent,#103b3cf5 28%);padding-top:48px}
+  body :is(button,.action).secondary {color:inherit}
+  body :is(.panel,.tile,.card) {min-width:0}
+  body :is(.kkp-grid-lead-t,.kkp-grid-lead-d,.kkp-grid-lead-k) {text-shadow:none}
+  body :is(.kkp-grid-lead-t) {font:400 2rem/1.1 var(--sf-serif)}
+  body :is(.sf-imprint,.sf-imprint a) {text-transform:none}
+  @media(max-width:640px) {
+    body :is(p,h1,h2,h3,li,dd,figcaption,a) {overflow-wrap:anywhere}
+    body :is(pre,.table-wrap,.formula,.equation,.math-block) {max-width:100%;overflow-x:auto}
+    body :is(main,article,section,aside,header,footer,.wrap,.grid) {min-width:0}
+    body table:not([role=grid]) {max-width:100%}
+    body :is(article,section,main)>table:not([role=grid]) {display:block;overflow-x:auto}
+  }
+}
+@media screen {html:root:not([data-theme="dark"]) body>.topbar:has(.navlinks){background:#f6f4ed!important;color:#152727}body .status a[href*="forecast"]{color:#07605c!important}}

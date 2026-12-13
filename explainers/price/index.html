@@ -22,12 +22,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--g:#050f0e;--g2:#0b1b1a;--panel:#0e2220;--line:rgba(127,232,214,.17);
- --ink:#e9f6f5;--dim:#8fb3b0;--key:#7fe8d6;--mint:#b8f5d8;--cop:#d9955b;
+:root{--g:#f6f4ed;--g2:#eeeee5;--panel:#eeeee5;--line:rgba(7,96,92,.17);
+ --ink:#152727;--dim:#07605c;--key:#07605c;--mint:#07605c;--cop:#8c471c;
  --mono:'IBM Plex Mono',ui-monospace,monospace;--serif:'Newsreader',Georgia,serif}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(1200px 700px at 50% -10%,rgba(127,232,214,.10),transparent 70%),
- radial-gradient(800px 500px at 90% 110%,rgba(217,149,91,.08),transparent 70%),var(--g);
+body{background:radial-gradient(1200px 700px at 50% -10%,rgba(7,96,92,.10),transparent 70%),
+ radial-gradient(800px 500px at 90% 110%,rgba(140,71,28,.08),transparent 70%),var(--g);
  color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;line-height:1.55}
 .wrap{max-width:900px;margin:0 auto;padding:46px 20px 80px}
 header{text-align:center;padding-bottom:30px;border-bottom:1px solid var(--line);margin-bottom:44px}
@@ -38,17 +38,17 @@ h1 em{font-style:italic;color:var(--mint)}
 h2{font-family:var(--mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--cop);margin-bottom:6px;font-weight:500}
 .sec{margin-bottom:54px}
 .sect{font-size:clamp(22px,5vw,30px);font-weight:300;margin-bottom:12px;letter-spacing:-.01em}
-p.body{font-size:16.5px;color:#b5cfcc;font-weight:300;margin-bottom:14px}
+p.body{font-size:16.5px;color:#344c48;font-weight:300;margin-bottom:14px}
 p.body b{color:var(--mint);font-weight:400}
 .card{background:linear-gradient(170deg,var(--panel),var(--g2));border:1px solid var(--line);border-radius:16px;padding:24px 22px;margin-top:18px}
 button{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;
- background:rgba(127,232,214,.1);color:var(--key);border:1px solid rgba(127,232,214,.42);
+ background:rgba(7,96,92,.1);color:var(--key);border:1px solid rgba(7,96,92,.42);
  border-radius:9px;padding:13px 20px;cursor:pointer;transition:.18s}
-button:hover{background:rgba(127,232,214,.2);border-color:var(--key)}
+button:hover{background:rgba(7,96,92,.2);border-color:var(--key)}
 button:active{transform:translateY(1px)}
 .readout{display:grid;gap:12px;margin-top:18px}
 @media(min-width:560px){.readout.three{grid-template-columns:repeat(3,1fr)}.readout.two{grid-template-columns:1fr 1fr}}
-.ro{background:rgba(5,15,14,.6);border:1px solid var(--line);border-radius:11px;padding:14px 15px}
+.ro{background:rgba(246,244,237,.6);border:1px solid var(--line);border-radius:11px;padding:14px 15px}
 .ro .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .ro .v{font-family:var(--mono);font-size:clamp(19px,4.6vw,26px);color:var(--key);letter-spacing:-.01em;line-height:1.1}
 .ro .v.locked{color:var(--mint)}
@@ -56,9 +56,9 @@ button:active{transform:translateY(1px)}
 label.sl{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--dim);margin:20px 0 10px}
 label.sl span{color:var(--mint);float:right;letter-spacing:.02em;text-transform:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
- background:linear-gradient(90deg,var(--key) var(--p,50%),rgba(127,232,214,.16) var(--p,50%));outline:none}
+ background:linear-gradient(90deg,var(--key) var(--p,50%),rgba(7,96,92,.16) var(--p,50%));outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
- background:var(--mint);cursor:pointer;box-shadow:0 0 16px rgba(127,232,214,.6)}
+ background:var(--mint);cursor:pointer;box-shadow:0 0 16px rgba(7,96,92,.6)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--mint);cursor:pointer}
 canvas{width:100%;display:block;border-radius:12px;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
@@ -66,16 +66,16 @@ canvas:active{cursor:grabbing}
 .jq{font-size:clamp(18px,4.4vw,23px);font-weight:300;min-height:2.6em;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
 .jq .punch{color:var(--mint);font-style:italic}
 .parses{display:flex;gap:10px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
-.parse{border:1px solid rgba(127,232,214,.3);border-radius:9px;padding:9px 13px;font-family:var(--mono);
+.parse{border:1px solid rgba(7,96,92,.3);border-radius:9px;padding:9px 13px;font-family:var(--mono);
  font-size:13px;color:var(--mint);transition:.5s;min-width:130px}
 .parse small{display:block;font-size:10.5px;color:var(--dim);margin-top:3px}
 .parse.dead{opacity:.2;border-style:dashed;transform:scale(.94)}
 .hint{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim);opacity:.75;margin-top:12px;text-align:center}
 .mark{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .mark b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:6px 11px;border-radius:7px;
- border:1px solid rgba(217,149,91,.4);color:var(--cop);cursor:pointer;font-weight:400;transition:.16s}
-.mark b:hover{background:rgba(217,149,91,.14)}
-.mark b.on{background:rgba(217,149,91,.2);border-color:var(--cop)}
+ border:1px solid rgba(140,71,28,.4);color:var(--cop);cursor:pointer;font-weight:400;transition:.16s}
+.mark b:hover{background:rgba(140,71,28,.14)}
+.mark b.on{background:rgba(140,71,28,.2);border-color:var(--cop)}
 .puff{position:absolute;pointer-events:none;font-family:var(--mono);font-size:12px;color:var(--cop);
  animation:rise 1.5s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translateY(0) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translateY(-62px) scale(1.1)}}
@@ -85,17 +85,19 @@ canvas:active{cursor:grabbing}
 .links{display:grid;gap:9px}
 @media(min-width:620px){.links{grid-template-columns:1fr 1fr}}
 .links a{display:block;text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:13.5px;
- border:1px solid var(--line);border-radius:10px;padding:12px 14px;transition:.16s;background:rgba(5,15,14,.4)}
-.links a:hover{border-color:rgba(127,232,214,.5);background:rgba(127,232,214,.07);transform:translateY(-1px)}
+ border:1px solid var(--line);border-radius:10px;padding:12px 14px;transition:.16s;background:rgba(246,244,237,.4)}
+.links a:hover{border-color:rgba(7,96,92,.5);background:rgba(7,96,92,.07);transform:translateY(-1px)}
 .links a small{display:block;font-size:11.5px;color:var(--dim);margin-top:4px;letter-spacing:.02em}
 footer{margin-top:60px;padding-top:28px;border-top:1px solid var(--line);text-align:center}
 footer p{font-size:15px;color:var(--dim);font-weight:300;margin-bottom:10px}
-footer a{color:var(--key);text-decoration:none;border-bottom:1px solid rgba(127,232,214,.3)}
-.sig{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(143,179,176,.55);margin-top:16px}
+footer a{color:var(--key);text-decoration:none;border-bottom:1px solid rgba(7,96,92,.3)}
+.sig{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(7,96,92,.55);margin-top:16px}
 </style>
 
 <!-- AIMS local share metadata -->
 <link rel="icon" type="image/svg+xml" href="../../assets/share/favicon.svg">
+
+<link rel="stylesheet" href="../../assets/share/spectral-folio.css">
 </head>
 <body>
 <div class="wrap">

@@ -18,10 +18,10 @@
 <style>
 
 :root {
-  color-scheme: dark;
-  --bg: #090b0d; --surface: #12161b; --surface-2: #181e24; --line: #2a3438; --grid: #232c31; --axis: #3d4a50;
-  --text: #e7ecea; --muted: #9aaba6; --accent: #9de7d9; --brass: #d4b483;
-  --s-candidate: #00a888; --s-e4: #e76624; --s-e47: #338ced; --s-persist: #d28e05;
+  color-scheme: light;
+  --bg: #f6f4ed; --surface: #eeeee5; --surface-2: #eeeee5; --line: #e3e8df; --grid: #e3e8df; --axis: #c3ccc0;
+  --text: #152727; --muted: #344c48; --accent: #07605c; --brass: #8c471c;
+  --s-candidate: #24603f; --s-e4: #8c471c; --s-e47: #235582; --s-persist: #8c471c;
   --sans: "IBM Plex Sans", system-ui, sans-serif; --serif: Newsreader, Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
@@ -34,7 +34,7 @@ header { padding: 28px 0 22px; border-bottom: 1px solid var(--line); }
 .kicker { font: 500 11px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
 h1 { font: 400 clamp(38px, 6.4vw, 64px)/0.95 var(--serif); letter-spacing: -0.025em; margin: 10px 0 12px; }
 h1 em { color: var(--accent); }
-.lede { max-width: 62ch; color: #cdd6d3; margin: 0; font-size: 17px; }
+.lede { max-width: 62ch; color: #152727; margin: 0; font-size: 17px; }
 h2 { font: 400 28px/1.15 var(--serif); margin: 44px 0 6px; letter-spacing: -0.01em; }
 .sub { color: var(--muted); margin: 0 0 16px; max-width: 70ch; font-size: 15px; }
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 22px; }
@@ -58,7 +58,7 @@ td.name { font-family: var(--sans); }
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-.tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; min-width: 190px; box-shadow: 0 12px 28px rgba(0,0,0,.35); opacity: 0; transition: opacity .12s; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; min-width: 190px; box-shadow: 0 12px 28px rgba(246,244,237,.35); opacity: 0; transition: opacity .12s; }
 .tip .when { color: var(--muted); font: 11px var(--mono); margin-bottom: 5px; }
 .tip .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .tip .row b { font: 500 13px var(--mono); color: var(--text); }
@@ -71,7 +71,7 @@ td.name { font-family: var(--sans); }
 .st { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .st.scored { color: var(--accent); }
 .st.pending { color: var(--brass); }
-.st.missing, .st.unverified { color: #e7a097; }
+.st.missing, .st.unverified { color: #a03240; }
 .seal { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .seal li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14.5px; }
 .seal li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 14px; top: 12px; font: 500 12px var(--mono); color: var(--accent); }
@@ -95,7 +95,7 @@ article h2 {scroll-margin-top:20px; margin-top:42px; border-top:1px solid var(--
 article h3 {font:400 22px/1.2 var(--serif); margin:25px 0 8px}
 .byline {font:12px/1.6 var(--mono);color:var(--muted);margin-top:18px}
 .toc {display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:6px 20px;margin:0;padding-left:24px;font-size:14px}
-.eq {background:#0c1014;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;font:400 19px/1.55 var(--serif);overflow-x:auto}
+.eq {background:#f6f4ed;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;font:400 19px/1.55 var(--serif);overflow-x:auto}
 .eq div+div {margin-top:6px}
 .label {display:block;color:var(--accent);font:500 11px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
 .proposition {border-left:2px solid var(--accent);padding:12px 16px;background:var(--surface);margin:20px 0;border-radius:0 9px 9px 0}
@@ -111,7 +111,7 @@ article ul, article ol {padding-left:24px}
 article li {margin:6px 0}
 .refs li {overflow-wrap:anywhere}
 @media(max-width:620px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.eq{font-size:17px}.wrap{padding:0 16px 40px}}
-@media print { :root{color-scheme:light;--bg:white;--surface:#f5f5f5;--surface-2:#eee;--text:#111;--muted:#444;--line:#bbb;--grid:#ddd;--accent:#065c52;--brass:#694919} .wrap{max-width:none;padding:0} article{max-width:none} .eq{background:#f5f5f5} .lede{color:#222} .card,.eq,.proposition,.flow{break-inside:avoid} a{color:#065c52} header,footer{border-color:#bbb} h2,h3{break-after:avoid} }
+@media print { :root{color-scheme:light;--bg:#152727;--surface:#152727;--surface-2:#152727;--text:#f6f4ed;--muted:#c3ccc0;--line:#344c48;--grid:#152727;--accent:#c3ccc0;--brass:#a2afa9} .wrap{max-width:none;padding:0} article{max-width:none} .eq{background:#152727} .lede{color:#e3e8df} .card,.eq,.proposition,.flow{break-inside:avoid} a{color:#c3ccc0} header,footer{border-color:#344c48} h2,h3{break-after:avoid} }
 </style>
 
 <!-- AIMS local share metadata -->
@@ -120,6 +120,8 @@ article li {margin:6px 0}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="../../../../assets/share/spectral-folio.css">
 </head>
 <body><div class="wrap">
 <header>
