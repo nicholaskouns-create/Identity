@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-13T11:17:09.482409+00:00",
+  "as_of_utc": "2026-12-13T12:17:11.872705+00:00",
   "blocked": 13,
   "coverage": "Historical timestamps partly unknown; inaccessible history not excluded. Serial dependence; uncertainty not yet estimated.",
   "intermediate_reached": false,
@@ -7,26 +7,26 @@
   "ledger": "runs.jsonl",
   "metrics": {
     "baseline": {
-      "directional_accuracy": 0.008333333333333333,
-      "mae": 897.5083333333333,
-      "rmse": 1126.5113958589145,
-      "tolerance_hit_rate": 0.18333333333333332
+      "directional_accuracy": 0.008264462809917356,
+      "mae": 891.7272727272727,
+      "rmse": 1121.991127821023,
+      "tolerance_hit_rate": 0.19008264462809918
     },
     "candidate": {
-      "directional_accuracy": 0.8083333333333333,
-      "mae": 634.2476398601399,
-      "rmse": 832.9207790342148,
-      "tolerance_hit_rate": 0.24166666666666667
+      "directional_accuracy": 0.8099173553719008,
+      "mae": 631.1376254599395,
+      "rmse": 829.8031919649504,
+      "tolerance_hit_rate": 0.2396694214876033
     },
-    "paired_mae_difference": -263.26069347319344
+    "paired_mae_difference": -260.5896472673332
   },
   "missing": 0,
   "pending": 1,
   "protocol": "protocol.json",
-  "recoverable_runs": 133,
+  "recoverable_runs": 134,
   "schema": "GRID-E4-scorecard-v1",
   "spectral_iterations_per_run": 1000,
   "target": 2000,
-  "verified_e4_receipts": 121,
-  "verified_scored_cases": 120
+  "verified_e4_receipts": 122,
+  "verified_scored_cases": 121
 }
