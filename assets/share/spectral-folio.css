@@ -82,3 +82,11 @@
   body button.secondary,body .action.secondary,body .plate :is(.fixed,.shrinking){color:#fff}
   @media(max-width:640px){body>table {display:block;overflow-x:auto;max-width:100%}}
 }
+body button.secondary {background:#103b3c!important;color:#f6f4ed!important}
+body .maplibregl-ctrl-attrib-inner {background:#f6f4ed;color:#152727}
+body details summary[style*="9de7d9"] {color:#075f58!important}
+@media screen and (max-width:640px) {
+ body .panels .panel {overflow-wrap:anywhere;overflow-x:auto}
+}
+body #kkp-global-electricity {--surface:#f6f4ed;--text:#152727;--line:#b5c0b7}
+body #kkp-global-electricity summary {color:#075f58!important}
