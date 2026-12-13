@@ -865,6 +865,7 @@ async function pollEia() {
 async function pollRelay() {
   try {
     const d = await SRC.fetchRelay(settings.relayUrl); st.relay = { data: d, at: new Date() };
+    void import('https://nicholaskouns-create.github.io/latent/circuit.mjs').then(m=>{m.mountCircuit($('#p-iso'),'RELAY');m.publish('RELAY',d)}).catch(()=>{});
     const live = Object.values(d.isos).filter((x) => Number.isFinite(x.load_mw)).length;
     setStatus('relay', live ? 'ok' : 'error', `${live} operators live · snapshot ${P.ago(d.generated_utc)}${d.eia ? ' · EIA-930 included' : ''}`);
   } catch (e) { st.relay = { ...(st.relay || {}), error: String(e.message || e) }; setStatus('relay', 'error', st.relay.error); }
