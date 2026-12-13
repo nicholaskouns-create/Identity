@@ -1,36 +1,36 @@
 {
-  "as_of_utc": "2026-12-13T20:41:20.238150+00:00",
+  "as_of_utc": "2026-12-13T21:41:19.918213+00:00",
   "blocked": 3,
-  "commitments": 119,
+  "commitments": 120,
   "ledger": "runs.jsonl",
   "metrics": {
     "candidate": {
-      "cases": 117,
-      "directional_accuracy": 0.8632478632478633,
-      "mae": 796.0938726007053,
-      "rmse": 1049.2708272234422,
-      "tolerance_hit_rate": 0.24786324786324787
+      "cases": 118,
+      "directional_accuracy": 0.864406779661017,
+      "mae": 803.3781694251329,
+      "rmse": 1055.873609056424,
+      "tolerance_hit_rate": 0.2457627118644068
     },
     "e47_memory": {
-      "cases": 117,
-      "directional_accuracy": 0.9316239316239316,
-      "mae": 694.6013600371717,
-      "rmse": 893.896772766731,
-      "tolerance_hit_rate": 0.23076923076923078
+      "cases": 118,
+      "directional_accuracy": 0.9322033898305084,
+      "mae": 694.2617558045199,
+      "rmse": 892.1380978479006,
+      "tolerance_hit_rate": 0.2288135593220339
     },
     "persistence": {
-      "cases": 117,
+      "cases": 118,
       "directional_accuracy": 0,
-      "mae": 1424.7606837606838,
-      "rmse": 1720.9606664257656,
-      "tolerance_hit_rate": 0.10256410256410256
+      "mae": 1414.6610169491526,
+      "rmse": 1713.7871780140683,
+      "tolerance_hit_rate": 0.11016949152542373
     },
     "temporal_linear": {
-      "cases": 117,
-      "directional_accuracy": 0.7863247863247863,
-      "mae": 1177.6014185244956,
-      "rmse": 1464.7400920580965,
-      "tolerance_hit_rate": 0.13675213675213677
+      "cases": 118,
+      "directional_accuracy": 0.7796610169491526,
+      "mae": 1185.9938860574455,
+      "rmse": 1472.1110140545895,
+      "tolerance_hit_rate": 0.13559322033898305
     }
   },
   "missing": 0,
@@ -38,54 +38,65 @@
     {
       "a": "candidate",
       "b": "temporal_linear",
-      "cases": 117,
+      "cases": 118,
       "ci95": null,
       "days": 6,
-      "mean": -381.5075459237903
+      "mean": -382.61571663231257
     },
     {
       "a": "candidate",
       "b": "persistence",
-      "cases": 117,
+      "cases": 118,
       "ci95": null,
       "days": 6,
-      "mean": -628.6668111599785
+      "mean": -611.2828475240195
     },
     {
       "a": "candidate",
       "b": "e47_memory",
-      "cases": 117,
+      "cases": 118,
       "ci95": null,
       "days": 6,
-      "mean": 101.49251256353361
+      "mean": 109.11641362061309
     },
     {
       "a": "e47_memory",
       "b": "persistence",
-      "cases": 117,
+      "cases": 118,
       "ci95": null,
       "days": 6,
-      "mean": -730.1593237235121
+      "mean": -720.3992611446326
     },
     {
       "a": "e47_memory",
       "b": "temporal_linear",
-      "cases": 117,
+      "cases": 118,
       "ci95": null,
       "days": 6,
-      "mean": -483.0000584873239
+      "mean": -491.7321302529257
     },
     {
       "a": "temporal_linear",
       "b": "persistence",
-      "cases": 117,
+      "cases": 118,
       "ci95": null,
       "days": 6,
-      "mean": -247.15926523618816
+      "mean": -228.66713089170702
     }
   ],
   "protocol": "protocol.json",
   "recent": [
+    {
+      "actual": null,
+      "candidate": "21189.509",
+      "e47_memory": "20237.872",
+      "issued": "2026-12-13T21:41:19.719796+00:00",
+      "persistence": "16846.000",
+      "status": "pending",
+      "target": "2026-12-13T23:05:00+00:00",
+      "temporal_linear": "18117.397",
+      "tick": "bb52e1ee16e6061e6f8f202e1e068b3b11422bde265a991bedca95863412e714"
+    },
     {
       "actual": null,
       "candidate": "19134.758",
@@ -98,12 +109,12 @@
       "tick": "a082fc07cdda074203c352bc8070880b719f78827f6799fea6ec187050749219"
     },
     {
-      "actual": null,
+      "actual": "16210.000",
       "candidate": "17865.641",
       "e47_memory": "16864.528",
       "issued": "2026-12-13T19:41:27.515727+00:00",
       "persistence": "15977.000",
-      "status": "pending",
+      "status": "scored",
       "target": "2026-12-13T21:05:00+00:00",
       "temporal_linear": "14042.087",
       "tick": "886daed508e2a103018162315bcd1ab038dd63d75065cced258db71b6471610e"
@@ -602,28 +613,17 @@
       "target": "2026-12-12T00:05:00+00:00",
       "temporal_linear": "24803.467",
       "tick": "4ec6c0b9266f8f8336cc0c4f3061fd5a62a9a2305666d6367a796053c045d63b"
-    },
-    {
-      "actual": "23702.000",
-      "candidate": "23601.130",
-      "e47_memory": "22671.200",
-      "issued": "2026-12-11T21:41:32.422486+00:00",
-      "persistence": "21435.000",
-      "status": "scored",
-      "target": "2026-12-11T23:05:00+00:00",
-      "temporal_linear": "21997.737",
-      "tick": "d772d047ffe633415a572775918f66a040196d1c0daa5bfc9c7e19d846077d07"
     }
   ],
-  "runs": 128,
+  "runs": 129,
   "schema": "GRID-E5-scorecard-v1",
-  "scored": 117,
+  "scored": 118,
   "secondary_alerts": {
     "calm_cases": 47,
     "candidate_mae_calm": 725.7471690298471,
-    "candidate_mae_severe": 843.3266592839958,
-    "severe_cases": 70
+    "candidate_mae_severe": 854.7677048980687,
+    "severe_cases": 71
   },
   "target": 2000,
-  "verified": 119
+  "verified": 120
 }
