@@ -5,12 +5,17 @@
 </style>
 <!-- AIMS local share metadata -->
 <link rel="icon" type="image/svg+xml" href="../../assets/share/favicon.svg">
-<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/9a63ec95b43f7564cf03.png">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-9a63ec95b43f7564cf03.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="stylesheet" href="../assets/share/spectral-folio.css">
+
+<!-- AIMS local share metadata -->
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-9a63ec95b43f7564cf03.png">
+<meta property="og:image:alt" content="Fun With Einstein · E₄₇ Quantum &amp; Gravity Lab · Spectral Folio schematic">
 </head><body><div class="wrap"><header class="top"><a class="brand" href="https://nicholaskouns-create.github.io/">THE MATHEMATICAL CITY / RESEARCH LABS</a><nav class="topnav"><a href="#fivefold">Fivefold</a><a href="#quantum">Quantum</a><a href="#einstein">Einstein</a><a href="#proofs">Proofs & source</a></nav></header>
 <main><div class="hero"><div class="eyebrow">A scientific playground · Eigenvalues without the headache</div><h1>Fun With<br><i>Einstein.</i></h1><p>What happens if you start with five positions, build a 125-state universe, select 47 modes, and ask a quantum question? Explore the exact mathematics—and see where Einstein's equations enter.</p><div class="hero-math formula">5³ = 125 <span>→</span> E₄₇ <span>→</span> φ⁻² <span>→</span> α = 0.1436192202…</div><div class="pills"><span class="pill">Python · 21/21 PASS</span><span class="pill">250D quantum simulation · PASS</span><span class="pill">Lean / Coq · source, compilation pending</span><span class="pill">GR recovery · conditional</span></div></div>
 <section class="section" id="fivefold"><h2 class="section-title">01 / Five positions, a golden-ratio surprise</h2><p class="lead">The five-cycle graph has two distinct nonzero Laplacian eigenvalues. Their ratio is exactly φ⁻². Drag the mode selector to watch the waves move around the ring.</p><div class="grid"><div class="panel"><div class="eyebrow">The C₅ ring · live browser model</div><div class="canvaswrap"><canvas id="ringCanvas" aria-label="Five-cycle Fourier mode visualization" role="img"></canvas></div><div class="controls"><label>Fourier mode <output id="modeText">k = 1</output><input id="mode" type="range" min="0" max="4" step="1" value="1"></label><label>Phase <output id="phaseText">0.00</output><input id="phase" type="range" min="0" max="628" value="0"></label></div><div class="readout formula" id="modeValue">λ₁ = 1.381966011…</div></div><div class="panel"><div class="eyebrow">Exact certificate · symbolic identity</div><div class="flow"><span>λ₋ = (5−√5)/2</span><b>÷</b><span>λ₊ = (5+√5)/2</span></div><div class="stat"><small>Exact low/high ratio</small><strong>(3 − √5)/2 = φ⁻²</strong></div><div class="stat" style="margin-top:12px"><small>Golden ratio</small><strong>φ = (1 + √5)/2</strong></div><p class="note">The graph is a five-cycle, not a geometric model of Einstein's closed S³ cosmology. With three cyclic coordinates the 125-vertex carrier has periodic toroidal topology.</p><div class="readout formula">L₅ = 2I − S − S⁻¹<br>spec(L₅) = {0¹, λ₋², λ₊²}</div></div></div></section>
