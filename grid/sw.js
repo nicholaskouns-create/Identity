@@ -5,18 +5,19 @@
 // generation time and may be cached.
 // It also shows Grid's background alerts (Web Push from the grid-alerts edge function)
 // and opens Grid at the county a notification is about.
-const VERSION = 'grid-2026-11-29-layout-restore-3';
+const VERSION = 'grid-2026-12-13-global-shell-1';
 const PREFS = 'grid-prefs';
 const ALERTS_URL = 'https://gpkjvihkyectnenvnbng.supabase.co/functions/v1/grid-alerts';
 // The City project's public anon key: it names the project and grants only public access.
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdwa2p2aWhreWVjdG5lbnZuYm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNzYwOTYsImV4cCI6MjEwMDc1MjA5Nn0.WLsj1N9akCxpNVAIPj43fO9InCTHRuNz1WTPDNyuOVM';
 const SHELL = [
   './', 'index.html', 'grid.css', 'app.js', 'manifest.webmanifest', 'door.js',
-  'live/radar.js', 'live/multimodal.js', 'radar/index.html', 'map/map.js', 'map/fly.js', 'live/sources.js', 'live/pulse.js', 'live/alerts.js', 'live/water.js', 'live/datacenters.js', 'live/counties.js', 'live/enf.js', 'live/enf-worklet.js', 'ui/charts.js', 'ui/panels.js', 'ui/pages.js',
+  'live/radar.js', 'live/multimodal.js', 'radar/index.html', 'map/map.js', 'map/fly.js', 'live/sources.js', 'live/pulse.js', 'live/alerts.js', 'live/water.js', 'live/datacenters.js', 'live/counties.js', 'live/enf.js', 'live/enf-worklet.js', 'ui/charts.js', 'ui/panels.js', 'ui/pages.js', 'ui/stale.js',
   'engine/prng.js', 'engine/linalg.js', 'engine/monitor.js', 'engine/rational.js', 'engine/certificate.js', 'engine/e47.js', 'engine/worker.js', 'engine/pins.js',
   'lib/maplibre/maplibre-gl.mjs', 'lib/maplibre/maplibre-gl-worker.mjs', 'lib/maplibre/maplibre-gl.css',
   'data/topology-ieee14.json', 'data/topology-ieee118.json', 'data/certificate-ieee14.json', 'data/certificate-ieee118.json',
   'data/cm2-survey-ieee14.json', 'data/cm2-survey-ieee118.json', 'data/reference-acceptance.json',
+  'global-data.js', 'data/global/manifest.json', 'data/global/capacity-manifest.json',
   'data/plants-us.json', 'data/us-states.json', 'data/us-counties-10m.json', 'data/ba-meta.json', 'data/county-power.json', 'data/datacenter-reference.json',
   'fonts/newsreader-latin-400-normal.woff2', 'fonts/newsreader-latin-400-italic.woff2', 'fonts/newsreader-latin-500-normal.woff2', 'fonts/newsreader-latin-500-italic.woff2',
   'fonts/ibm-plex-sans-latin-400-normal.woff2', 'fonts/ibm-plex-sans-latin-500-normal.woff2', 'fonts/ibm-plex-sans-latin-600-normal.woff2',
@@ -42,6 +43,18 @@ async function trimTiles() {
 self.addEventListener('fetch', (e) => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Global electricity shards: network first, so a data update is never hidden behind an old copy. When the network is
+  // unreachable the last copy answers with x-grid-from-cache, and global-data.js labels it "cached copy".
+  if (url.origin === self.location.origin && url.pathname.includes('/grid/data/global/')) {
+    e.respondWith(fetch(req).then(async (r) => { if (r.ok) { const c = await caches.open(VERSION); c.put(req, r.clone()).catch(() => {}); } return r; })
+      .catch(async () => {
+        const hit = await caches.match(req, { ignoreSearch: true });
+        if (!hit) return Response.error();
+        const h = new Headers(hit.headers); h.set('x-grid-from-cache', '1');
+        return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers: h });
+      }));
+    return;
+  }
   if (url.origin === self.location.origin && url.pathname.includes('/grid/')) {
     e.respondWith(caches.open(VERSION).then(async (c) => {
       const hit = await c.match(req, { ignoreSearch: true }) || await caches.match(req, {ignoreSearch:true});

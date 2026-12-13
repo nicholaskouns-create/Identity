@@ -7,6 +7,7 @@ import { detect as detectDisturbance } from '../engine/disturbance.js';
 import { tally as massTally, scaleMass } from '../engine/massenergy.js';
 import * as W from '../live/water.js';
 import * as DC from '../live/datacenters.js';
+import { staleBanner, staleWrapOpen } from './stale.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const evg = (k) => `<span class="ev ev-${k}" title="${esc(EVIDENCE[k]?.label || k)}: ${esc(EVIDENCE[k]?.note || '')}">${EVIDENCE[k]?.glyph || '?'}</span>`;
@@ -235,7 +236,7 @@ export function renderFrequency(el, st, enf) {
     return;
   }
   const dev = (d.frequency - 60) * 1000, band = freqBand(d.frequency), pos = Math.max(-100, Math.min(100, dev));
-  el.innerHTML = `${head}
+  el.innerHTML = `${head}${staleBanner(st.ercot, esc)}${staleWrapOpen(st.ercot)}
     <div class="row"><div class="big">${d.frequency.toFixed(3)}<small>Hz</small></div>
       <div class="kv"><span>Deviation</span><b class="f-${band.cls}">${dev >= 0 ? '+' : '−'}${Math.abs(dev).toFixed(0)} mHz</b><span>Time error</span><b>${fmt(d.timeError, 2)} s</b><span>Inertia</span><b>${Number.isFinite(d.inertia) ? fmt(d.inertia / 1000, 0) + ' GW·s' : '—'}</b></div></div>
     <div class="fgauge" role="img" aria-label="Deviation ${dev.toFixed(0)} millihertz from 60 hertz"><i class="b90"></i><i class="b30"></i><i class="mid"></i><b class="f-${band.cls}" style="left:${50 + pos / 2}%"></b></div>
@@ -243,7 +244,7 @@ export function renderFrequency(el, st, enf) {
     <canvas class="chart" id="c-freq"></canvas>
     <div class="legend"><span>${esc(band.text)}</span><span>${hist.length > 1 ? `last ${Math.max(1, Math.round((hist.at(-1).t - hist[0].t) / 60000))} min · ` : ''}${ago(d.updated || d.fetched)}${d.stale ? ' · cached' : ''}</span></div>
     <div class="kv kv3"><span>Demand</span><b>${fmt(d.demand / 1000, 1)} GW</b><span>Wind</span><b>${fmt(d.wind / 1000, 1)} GW</b><span>Solar</span><b>${fmt(d.solar / 1000, 1)} GW</b></div>
-    ${disturbanceHtml(st)}
+    ${disturbanceHtml(st)}</div>
     <div class="enf" id="enf-box">${enfHtml(enf)}</div>`;
   if (hist.length > 1) sparkline(el.querySelector('#c-freq'), hist.map((p) => p.f), { h: 34, color: band.cls === 'ok' ? '#c1e8ce' : band.cls === 'warn' ? '#ffd166' : '#ff5f7a' });
 }
@@ -334,12 +335,12 @@ export function renderOutages(el, st, names, local, x = {}) {
     for (const r of o.counties) if (r[1] >= 1000) { const d = dep(r[0]); if (d) { sum += d; n++; } }
     emp = `<p class="emp"><span class="g" aria-hidden="true">⚕</span><span>${n ? `<b>${sum.toLocaleString()}</b> Medicare beneficiaries who rely on electricity-dependent medical equipment live in the ${n} ${n === 1 ? 'county' : 'counties'} with 1,000 or more customers out.` : 'No county has 1,000 or more customers out right now.'} <span class="src">${ev('RELAY', 'HHS emPOWER · ' + monthYear(x.empower.asOf))}</span></span></p>`;
   }
-  el.innerHTML = `${head}
+  el.innerHTML = `${head}${staleBanner(st.outages, esc)}${staleWrapOpen(st.outages)}
     <div class="row"><div class="big">${compact(o.customers)}<small>out</small></div>
       <div class="kv"><span>Counties</span><b>${o.nCounties.toLocaleString()}</b><span>Utilities</span><b>${o.nUtilities}${o.feeds ? ' / ' + o.feeds : ''}</b><span>Updated</span><b>${ago(o.fetched)}${o.stale ? ' · cached' : ''}</b></div></div>
     ${here}
     <ol class="outlist">${rows || '<li class="none">No active outages reported right now.</li>'}</ol>
-    ${emp}
+    ${emp}</div>
     <div class="legend"><button class="link-btn" id="out-fit">Show all on the map</button><button class="link-btn" id="out-alerts">${x.alertsOn ? 'Alerts are on' : 'Alert me'}</button><span>${o.events.toLocaleString()} outage events</span></div>
     <p class="note">ODIN is the Department of Energy and Oak Ridge National Laboratory’s outage-data network; ${o.feeds || 'about 160'} utility feeds report to it. Utilities outside ODIN do not appear, so an empty county is not proof that the power is on.${x.empower ? ' HHS emPOWER counts Medicare beneficiaries only, and shows ZIP Codes with 1 to 10 people as 11.' : ''}</p>`;
 }
