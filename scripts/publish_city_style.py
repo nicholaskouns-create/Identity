@@ -13,7 +13,10 @@ from pathlib import Path
 import re
 import shutil
 from urllib.parse import quote, unquote, urlsplit
+import sys
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from spectral_folio_card import share_card  # the one Spectral Folio card renderer
 
 BASE = 'https://nicholaskouns-create.github.io/Identity/'
 BRAND = 'The Mathematical City · AIMS Research Institute'
@@ -36,18 +39,6 @@ SHARED = '''/* City visual vocabulary: keep instrument-specific palettes and geo
 :where(button,input,select,textarea){max-width:100%}
 @media(prefers-reduced-motion:reduce){:where(html){scroll-behavior:auto}}
 '''
-MURMURATION = '''/* The navy/brass/teal research-instrument family. */
-:root{color-scheme:dark;--bg:#101d2c;--panel:#172b40;--ink:#f1f0e8;--gold:#d6b56d;--teal:#76d9cb}
-body{background:var(--bg);color:var(--ink);max-width:1100px;padding:clamp(16px,4vw,36px);margin:auto;box-sizing:border-box;font:16px/1.65 system-ui,sans-serif}
-body h1{font:400 clamp(2rem,5vw,3.35rem)/1.12 Georgia,serif;color:var(--gold);letter-spacing:-.025em;margin:1.2rem 0 .7rem}
-body h2{font:400 clamp(1.35rem,3vw,1.8rem)/1.25 Georgia,serif;color:var(--gold)}
-body a{color:var(--gold)}nav{border-bottom:1px solid #465b6d;padding:0 0 1rem;margin:0 0 1.5rem}
-main>section,.panel{background:var(--panel);border:1px solid #40586c;border-radius:12px;padding:clamp(14px,3vw,24px);margin:1.2rem 0;min-width:0}
-main>section h2,.panel h2{margin-top:0}pre{background:#0e1a27;border:1px solid #334b60;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-button,input,select,textarea{accent-color:var(--teal)}button{border-color:#668394}button:hover{border-color:var(--gold)}
-.scroll{overflow-x:auto}table{font-variant-numeric:tabular-nums}th{color:var(--teal)}
-@media(max-width:560px){body{padding:16px}main>section,.panel{padding:14px}.controls{gap:8px}table{font-size:.88rem}th,td{padding:5px}}
-'''
 
 class Attrs(HTMLParser):
     def __init__(self, tag):
@@ -69,31 +60,6 @@ def wrap(draw, text, f, width):
         else: line=candidate
     if line: lines.append(line)
     return lines
-
-
-def card(path, title, subtitle):
-    im=Image.new('RGB',(1200,630),'#101d2c'); d=ImageDraw.Draw(im)
-    d.rounded_rectangle((32,32,1168,598),radius=22,outline='#526777',width=2)
-    d.line((78,133,1122,133),fill='#526777',width=2)
-    d.text((78,74),'AIMS RESEARCH INSTITUTE  /  MATHEMATICAL CITY',font=font(23,True),fill='#d6b56d')
-    # A decorative graph emblem, not a quantitative figure.
-    cx,cy=985,331
-    nodes=[(cx+124*math.cos(2*math.pi*i/9),cy+124*math.sin(2*math.pi*i/9)) for i in range(9)]
-    for i,p in enumerate(nodes):
-        for j in ((i+1)%9,(i+3)%9): d.line((p,nodes[j]),fill='#356775',width=2)
-    for x,y in nodes: d.ellipse((x-7,y-7,x+7,y+7),fill='#76d9cb',outline='#d6b56d',width=1)
-    for r in (57,35,12): d.ellipse((cx-r,cy-r,cx+r,cy+r),outline='#d6b56d',width=2)
-    for size in range(54,23,-2):
-        f=font(size,serif=True); lines=wrap(d,title,f,735)
-        if len(lines)<=3 and all(d.textlength(l,font=f)<=735 for l in lines): break
-    y=175
-    for line in lines[:3]: d.text((78,y),line,font=f,fill='#f1f0e8'); y+=size+12
-    f=font(25); sub=wrap(d,subtitle,f,710)
-    for line in sub[:2]: d.text((80,y+20),line,font=f,fill='#76d9cb'); y+=32
-    d.line((78,516,1122,516),fill='#526777',width=2)
-    d.text((78,548),'Nicholas Shane Kouns, DO',font=font(23),fill='#d6b56d')
-    d.text((850,548),'INVARIANT GRAMMAR',font=font(18,True),fill='#a9bac9')
-    path.parent.mkdir(parents=True,exist_ok=True); im.save(path,optimize=True)
 
 
 def touch(path):
@@ -146,11 +112,12 @@ def process(root,page):
     title=old.get('og:title') or html.unescape(t.group(1)).strip(); desc=old.get('og:description') or old.get('description') or title+' · '+BRAND
     image=local(root,page,old.get('og:image')); info=raster(image)
     if rel in SPECIAL:
-        title,desc=SPECIAL[rel]; info=None
+        title,desc=SPECIAL[rel]
     if not info:
-        image=root/'assets/share'/('city-'+hashlib.sha256(rel.encode()).hexdigest()[:16]+'.png')
-        card(image,title,desc); info=raster(image); alt=title+' — Mathematical City share card'
-    else: alt=old.get('og:image:alt') or title+' — Mathematical City share card'
+        # A page without a usable local raster gets a Spectral Folio card, like every other City page.
+        image=root/'assets/share'/('sf-city-'+hashlib.sha256(rel.encode()).hexdigest()[:16]+'.png')
+        share_card(image,title,desc); info=raster(image); alt=title+' · Spectral Folio schematic'
+    else: alt=old.get('og:image:alt') or title+' · Spectral Folio schematic'
     (w,h),fmt=info
     imageurl=BASE+quote(image.relative_to(root).as_posix(),safe='/')
     icon=local(root,page,links.get('icon')) or root/ICON
@@ -166,7 +133,7 @@ def process(root,page):
         return '' if k in vals or r in ('icon','shortcut icon','apple-touch-icon','canonical','image_src') else m.group()
     head=TAG.sub(remove,head)
     t2=TITLE.search(head); assert t2,rel
-    style=SHARED+(MURMURATION if rel in SPECIAL else '')
+    style=SHARED
     block='\n<!-- city-publication:start -->\n'+'\n'.join([link('icon',iconrel),link('apple-touch-icon',touchrel),link('canonical',url),link('image_src',imageurl)]+[meta(k,v) for k,v in vals.items()])+ '\n<style id="city-publication-style">\n'+style+'</style>\n<!-- city-publication:end -->\n'
     # Place after the last existing stylesheet so instrument-family additions take precedence.
     new=head+block+tail
