@@ -115,6 +115,25 @@
     showReading(!(narrow || best.s[0] > 0));
     a.style.opacity = best.s[0] > 0 ? '0.84' : '1';
     a.style.visibility = '';
+    roomForImprint();
+  }
+  // The Spectral Folio imprint opens each page. When the door settles in a top corner beside it,
+  // the imprint makes room, so the door never sits on the name or on the App Collection link.
+  function roomForImprint() {
+    var im = document.querySelector('.sf-imprint');
+    if (!im) return;
+    im.style.paddingLeft = ''; im.style.paddingRight = '';
+    var c = a.dataset.corner;
+    if (c !== 'tl' && c !== 'tr') return;
+    var d = a.getBoundingClientRect(), r = im.getBoundingClientRect(), y = window.scrollY, top = Infinity, bottom = -Infinity;
+    for (var i = 0; i < im.children.length; i++) {
+      var k = im.children[i].getBoundingClientRect();
+      if (k.width) { top = Math.min(top, k.top + y); bottom = Math.max(bottom, k.bottom + y); }
+    }
+    if (top > d.bottom || bottom < d.top) return;
+    var st = cs(im);
+    if (c === 'tl') { var left = d.right + 10 - r.left; if (left > parseFloat(st.paddingLeft)) im.style.paddingLeft = left + 'px'; }
+    else { var right = r.right - d.left + 10; if (right > parseFloat(st.paddingRight)) im.style.paddingRight = right + 'px'; }
   }
   function current() { for (var i = 0; i < spots.length; i++) if (spots[i].name === a.dataset.corner) return spots[i]; return null; }
   function recheck() {

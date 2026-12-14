@@ -377,7 +377,7 @@ It checks the sector dimensions, tr P = 47 and the rate 15/17 against the City's
 
 `tools/grid/install_door.py` surveys every published page across the nine Pages repositories:
 
-- It places a **GRID** doorway on each page, as plain HTML that works with scripts off. A small script, `door.js`, moves the doorway clear of the page's own fixed panels and controls, including those inside same-origin embeds. It also shows the relay reading, and stays hidden inside iframes.
+- It places a **GRID** doorway on each page, as plain HTML that works with scripts off. A small script, `door.js`, moves the doorway clear of the page's own fixed panels and controls, including those inside same-origin embeds. It also shows the relay reading, and stays hidden inside iframes. When the doorway settles in a top corner beside the Spectral Folio imprint, the imprint makes room for it, so the doorway never sits on the name or on the App Collection link.
 - It adds a lead card to the five hub pages.
 - It writes the survey to `data/surfaces.json`. The Sources tab lists it in full: 184 site pages and one generator template. A page appears on the web whenever its repository's Pages site is switched on.
 
