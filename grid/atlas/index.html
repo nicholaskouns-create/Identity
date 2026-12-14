@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grid Atlas · International Energy Observatory</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grid Atlas · International Energy Observatory</title><!-- Spectral Folio share card -->
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:image:alt" content="Grid Atlas · Spectral Folio schematic">
+
 <!-- AIMS local share metadata -->
 <link rel="icon" type="image/svg+xml" href="../../assets/share/favicon.svg">
 
@@ -10,20 +13,21 @@
 <meta property="og:title" content="Grid Atlas">
 <meta property="og:description" content="International spectral energy observatory. National aggregates and independent synthetic models.">
 <meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/grid/atlas/">
-<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/grid/atlas/og-atlas.png">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v4-0d7a89d85e96b58deb41.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Grid Atlas share card: an international spectral energy observatory, national aggregates drawn as a world instrument.">
+<meta property="og:image:alt" content="Grid Atlas · Spectral Folio schematic">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Grid Atlas">
 <meta name="twitter:description" content="International spectral energy observatory. National aggregates and independent synthetic models.">
-<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/grid/atlas/og-atlas.png">
+<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v4-0d7a89d85e96b58deb41.png">
 <link rel="image_src" href="https://nicholaskouns-create.github.io/Identity/grid/atlas/og-atlas.png">
 <meta name="theme-color" content="#090b0d">
 <link rel="stylesheet" href="../lib/maplibre/maplibre-gl.css">
 <style>body{background:#f6f4ed;color:#152727;font:15px system-ui;margin:0}main{max-width:1200px;margin:auto;padding:20px}h1,h2{font-weight:500}h2{font-size:18px}a{color:#07605c}button,select,input{accent-color:#07605c}button,select{background:#eeeee5;color:#152727;border:1px solid #a2afa9;border-radius:6px;padding:9px}header,.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}article{border:1px solid #c3ccc0;border-radius:10px;padding:16px;background:#eeeee5}small,p{color:#344c48}#map{height:330px;border-radius:8px}canvas{width:100%;height:180px}output{color:#07605c;font:18px monospace}label{display:block;margin:10px 0}input[type=range]{width:100%}table{width:100%;text-align:left}td,th{padding:5px;border-bottom:1px solid #c3ccc0}</style>
 
 <link rel="stylesheet" href="../../assets/share/spectral-folio.css">
+<div class="sf-imprint"><span>Nicholas Kouns</span><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/spectral-folio/">App Collection ↗</a></div>
 <main><header><a href="../">← Grid</a><a href="../radar/">Radar</a><a href="../forecast/">Grid Forecast ↗</a><a href="../forecast/saudi/hemodynamics/ar.html">Grid Hemodynamics · العربية / English ↗</a><a href="../forecast/global/">195 national studies ↗</a><a href="https://nicholaskouns-create.github.io/website/">Website / languages</a></header><h1>Grid Atlas</h1><p>International spectral energy observatory · national aggregates and independent synthetic models</p>
 <div class="controls"><label>Country <select id="country"><option value="USA">United States</option><option value="CHN">China</option><option value="IRN">Iran</option><option value="PRK">North Korea</option></select></label><label>Year <select id="year"></select></label><button id="play">Play historical replay</button><button id="refresh">Refresh public data</button></div>
 <div id="map" aria-label="Country overview map"></div><p id="status" role="status">Loading public data…</p>
