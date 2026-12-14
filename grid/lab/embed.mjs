@@ -34,17 +34,26 @@ ${css}</style>
 <!-- AIMS local share metadata -->
 <link rel="icon" type="image/svg+xml" href="../../assets/share/favicon.svg">
 <meta property="og:title" content="GRID laboratory · twin, forecast, proof, emergence">
-<meta property="og:description" content="GRID laboratory · twin, forecast, proof, emergence · AIMS Research Institute · Mathematical City">
+<meta property="og:description" content="GRID laboratory: an auditable electrical twin, weather-driven forecast, dispatch, spectral comparison and a joint kernel whose dimension is computed, not set to 47.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/grid/lab/">
-<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/edd63a3fa9ba4922604e.png">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-edd63a3fa9ba4922604e.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="stylesheet" href="../../assets/share/spectral-folio.css">
+
+<!-- AIMS local share metadata -->
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-edd63a3fa9ba4922604e.png">
+<meta property="og:image:alt" content="GRID laboratory · twin, forecast, proof, emergence · Spectral Folio schematic">
+<!-- Spectral Folio share card -->
+<meta name="twitter:image:alt" content="GRID laboratory · twin, forecast, proof, emergence · Spectral Folio schematic">
 </head>
 <body>
+<div class="sf-imprint"><span>Nicholas Kouns</span><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/spectral-folio/">App Collection ↗</a></div>
+
 <a class="skip" href="#main">Skip to the laboratory</a>
 <header class="bar">
   <div>
