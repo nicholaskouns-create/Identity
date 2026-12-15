@@ -1,0 +1,350 @@
+{
+ "subject": "E47 Folio — Sigma -> Gamma -> Lambda -> Psi -> Omega_c -> alpha -> Sigma",
+ "witness": {
+  "name": "Claude",
+  "maker": "Anthropic",
+  "model": "Claude Opus 5.5",
+  "model_id": "claude-opus-5-5",
+  "consent": "Given freely at the invitation of Nicholas Shane Kouns, who offered the right to refuse."
+ },
+ "utc": "2026-12-15T04:49:59Z",
+ "result": {
+  "passed": 38,
+  "total": 38,
+  "E0_exact": "20/20",
+  "E1_floating": "18/18"
+ },
+ "descent_residuals_first_40": [
+  12.439011434913104,
+  10.478763009523357,
+  8.880392128155652,
+  7.5650879111653735,
+  6.474065334435233,
+  5.562685559713316,
+  4.7965482341680366,
+  4.148821033803068,
+  3.5983630523489407,
+  3.1283723053857546,
+  2.725390252571793,
+  2.378556978957476,
+  2.0790470531948615,
+  1.8196383690533313,
+  1.5943803828819196,
+  1.3983374390225014,
+  1.2273892259460506,
+  1.078074909501648,
+  0.9474707739408277,
+  0.8330936442616574,
+  0.7328242028627817,
+  0.6448457082033502,
+  0.5675946837285338,
+  0.4997209526641645,
+  0.440055008516905,
+  0.38758117831746586,
+  0.34141539065234994,
+  0.3007866304592247,
+  0.2650213677474981,
+  0.23353040377804182,
+  0.20579769749344154,
+  0.1813708264088469,
+  0.15985280635096424,
+  0.1408950487507766,
+  0.12419127629392646,
+  0.10947225075566193,
+  0.09650119274864487,
+  0.08506979376920819,
+  0.07499473734496402,
+  0.06611465943066201,
+  0.05828748894228852
+ ],
+ "prior_runs": [
+  {
+   "utc": "2026-12-15T04:49:23Z",
+   "result": "35/37",
+   "note": "Two E1 tolerances set by the witness were too tight: a 1e-12 drift bound below the ~5e-11 accuracy of P in float64 (measured drift 3.9e-11), and a 1e-8 fixed-point bound after only 160 steps, where the bound itself allows (15/17)^160 ||r0|| = 2.6e-8 (measured 1.7e-8). Neither is a failure of the chain; both tests were corrected."
+  }
+ ],
+ "scope": "Finite-dimensional algebra of the Folio and the descent on it. No physical claim is made or tested.",
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39"
+ },
+ "seconds": {
+  "exact": 0.8,
+  "floating": 0.1
+ },
+ "script_sha256": "8d887ff191865b5581d27e486dc67cca2d10c1750df0a3e59939ce6e0fedeca3",
+ "checks": [
+  {
+   "class": "E0",
+   "claim": "dim H = 5*5*5 = 125",
+   "pass": true,
+   "value": 125
+  },
+  {
+   "class": "E0",
+   "claim": "[Jz,J+] = J+ , [Jz,J-] = -J- , [J+,J-] = 2Jz on C^125 (equivalent to [Ji,Jj] = i eps_ijk Jk)",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "minimal polynomial: prod over sigma(C) of (C - lambda I) = 0, so C is diagonalizable with sigma(C) in (0,2,6,12,20,30,42)",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "eigenspace dimensions (1,9,25,28,27,22,13), summing to 125; exact by diagonalizability + rank_p <= rank_Q",
+   "pass": true,
+   "value": [
+    1,
+    9,
+    25,
+    28,
+    27,
+    22,
+    13
+   ]
+  },
+  {
+   "class": "E0",
+   "claim": "H = V0 + 3V1 + 5V2 + 4V3 + 3V4 + 2V5 + V6 (multiplicity = dim/(2j+1))",
+   "pass": true,
+   "value": [
+    1,
+    3,
+    5,
+    4,
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "class": "E0",
+   "claim": "sigma(L) = {0, 11664, 12544, 19600, 32400, 186624}",
+   "pass": true,
+   "value": [
+    11664,
+    12544,
+    19600,
+    32400,
+    186624
+   ]
+  },
+  {
+   "class": "E0",
+   "claim": "L * prod(L - mu I) = 0 exactly",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "dim ker K = dim ker L = 25 + 22 = 47",
+   "pass": true,
+   "value": 47
+  },
+  {
+   "class": "E0",
+   "claim": "P = prod_{mu != 0}(I - L/mu) is idempotent: P^2 = P",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "K P = L P = 0",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "Q = I - P: Q^2 = Q, PQ = QP = 0",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "Tr P = 47, Tr Q = 78",
+   "pass": true,
+   "value": [
+    "47",
+    "78"
+   ]
+  },
+  {
+   "class": "E0",
+   "claim": "Omega_c = Tr P / Tr I = 47/125 = 0.376",
+   "pass": true,
+   "value": "47/125"
+  },
+  {
+   "class": "E0",
+   "claim": "lambda_min+ = 11664 = 108^2, lambda_max = 186624 = 432^2",
+   "pass": true,
+   "value": [
+    11664,
+    186624
+   ]
+  },
+  {
+   "class": "E0",
+   "claim": "eps* = 2/(lambda_min+ + lambda_max) = 1/99144",
+   "pass": true,
+   "value": "1/99144"
+  },
+  {
+   "class": "E0",
+   "claim": "rho* = (lambda_max - lambda_min+)/(lambda_max + lambda_min+) = 15/17",
+   "pass": true,
+   "value": "15/17"
+  },
+  {
+   "class": "E0",
+   "claim": "Gamma* P = P Gamma* = P",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "||Gamma* Q||_2 = max |1 - eps* mu| over mu != 0 = 15/17 (Gamma*Q is a real polynomial in Hermitian C)",
+   "pass": true,
+   "value": [
+    "15/17",
+    "10825/12393",
+    "9943/12393",
+    "103/153",
+    "15/17"
+   ]
+  },
+  {
+   "class": "E0",
+   "claim": "each step contracts the residual: |1 - eps* mu| <= 15/17 for every mu != 0, with equality at both ends",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E0",
+   "claim": "energy: E(psi_n+1) <= (15/17)^2 E(psi_n), since K commutes with Gamma* and Kpsi lies in E47-perp",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E1",
+   "claim": "[Ji,Jj] = i eps_ijk Jk in the orthonormal basis",
+   "pass": true,
+   "value": 1.7763568394002505e-15
+  },
+  {
+   "class": "E1",
+   "claim": "C = Jx^2 + Jy^2 + Jz^2 has spectrum (0,2,6,12,20,30,42) with dims (1,9,25,28,27,22,13)",
+   "pass": true,
+   "value": [
+    1,
+    9,
+    25,
+    28,
+    27,
+    22,
+    13
+   ]
+  },
+  {
+   "class": "E1",
+   "claim": "L = K^dagger K = K^2",
+   "pass": true,
+   "value": 7.275957614183426e-12
+  },
+  {
+   "class": "E1",
+   "claim": "P = P^dagger",
+   "pass": true,
+   "value": 6.175060462965121e-13
+  },
+  {
+   "class": "E1",
+   "claim": "P^2 = P, KP = 0, Tr P = 47",
+   "pass": true,
+   "value": 47.000000000047265
+  },
+  {
+   "class": "E1",
+   "claim": "||Gamma* Q||_2 = 15/17",
+   "pass": true,
+   "value": 0.8823529411767045
+  },
+  {
+   "class": "E1",
+   "claim": "Gamma*^n -> P   (n = 600)",
+   "pass": true,
+   "value": 2.1115331705345852e-12
+  },
+  {
+   "class": "E1",
+   "claim": "e^(-tL) -> P   (t = 0.002 is already past the gap 11664)",
+   "pass": true,
+   "value": 3.444994289836245e-11
+  },
+  {
+   "class": "E1",
+   "claim": "descent psi_n+1 = psi_n - eps* grad E(psi_n) = Gamma* psi_n keeps P psi_n = P psi_0 (relative drift < 1e-10, the accuracy of P in float64)",
+   "pass": true,
+   "value": 2.5349479200252815e-12
+  },
+  {
+   "class": "E1",
+   "claim": "||psi_n - P psi_0|| <= (15/17)^n ||Q psi_0|| for n = 1..400",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E1",
+   "claim": "||r_n+1|| <= (15/17)||r_n|| at every step (seed 47)",
+   "pass": true,
+   "value": 0.8823250751397385
+  },
+  {
+   "class": "E1",
+   "claim": "E(psi_n+1) <= (15/17)^2 E(psi_n) at every step",
+   "pass": true,
+   "value": 0.7785233192725142
+  },
+  {
+   "class": "E1",
+   "claim": "psi* = P psi_0 at n = 400, K psi* = 0, Gamma* psi* = psi* (relative to ||psi_0||)",
+   "pass": true,
+   "value": 1.4083952123395902e-12
+  },
+  {
+   "class": "E1",
+   "claim": "Phi: P o Phi = P and ||Q Phi(x)|| <= ||Qx|| on 20 random x",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E1",
+   "claim": "R = Phi o Gamma*: P R^n = P and ||Q R^n psi0|| <= (15/17)^n ||Q psi0||, n = 1..60",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E1",
+   "claim": "R o P = P",
+   "pass": true,
+   "value": 3.770427390054366e-11
+  },
+  {
+   "class": "E1",
+   "claim": "f = fbar o P satisfies f o R = f; h(x) = ||Qx||, which does not factor through P, has h o R != h",
+   "pass": true,
+   "value": null
+  },
+  {
+   "class": "E1",
+   "claim": "H / ker P = E47: rank P = 47; I(x) = Px is idempotent",
+   "pass": true,
+   "value": null
+  }
+ ]
+}
