@@ -5,7 +5,9 @@ Recomputes SHA-256 of the embedded canonical constants block, compares it with t
 pinned certificate hash (from Identity: simulation/e47_core/e47_core_certificate.json),
 then scans this repo's py/js/md/json/html/txt/tex files for E47 constants that
 CONTRADICT the canonical values (near-miss numbers such as 99114, 48/125, 0.367, a
-wrong multiplicity list). Consistent statements and absence are fine.
+wrong multiplicity list). Consistent statements and absence are fine. A number gives a line its
+context only as a whole number (125447 is not a statement about 12544), and MEASURED lists the few
+measured values that stand beside a constant on purpose; they are reported, not counted as drift.
 Usage: python e47_core_check.py [repo_root]   Exit 0 = no drift, 1 = drift. Modifies nothing.
 """
 import hashlib, json, os, re, subprocess, sys
@@ -16,11 +18,17 @@ CONSTANTS_JSON = '{"Omega_c":"47/125","Omega_c_decimal":"0.376","basis_size":125
 EXTS = {".py", ".js", ".mjs", ".ts", ".md", ".json", ".html", ".txt", ".tex", ".rst"}
 SKIP_DIRS = {".git", "node_modules", "vendor", ".lake", "build", "dist", ".venv", "__pycache__",
              "upstream", "toolchain", "site-packages"}
-CTX_EPS = re.compile(r"ε|epsilon|\beps\b|Γ|gamma|denominator|99144|contraction|step size|selector|kernel", re.I)
-CTX_K2 = re.compile(r"K\^?2|K²|eigenvalue|rho_?m|11664|186624|12544", re.I)
+CTX_EPS = re.compile(r"ε|epsilon|\beps\b|Γ|gamma|denominator|(?<!\d)99144(?!\d)|contraction|step size|selector|kernel", re.I)
+CTX_K2 = re.compile(r"K\^?2|K²|eigenvalue|rho_?m|(?<!\d)(?:11664|12544|186624)(?!\d)", re.I)
 CTX_OM = re.compile(r"kernel|Ω|omega|protected|fraction|subspace|(?<![\w.])47(?![\w.])", re.I)
 CTX_OMD = re.compile(r"Ω|omega|protected (?:fraction|share)|kernel (?:fraction|share)", re.I)
-CTX_RHO = re.compile(r"contraction|Γ|99144|15/17", re.I)
+CTX_RHO = re.compile(r"contraction|Γ|(?<!\d)99144(?!\d)|(?<![\d.])15/17(?!\d)", re.I)
+# Measured values that sit beside a canonical constant on purpose: (file relative to the repo root, exact
+# token found there) -> where the number comes from. Nothing else is exempt.
+MEASURED = {
+    ("leri/folio/witness-claude/index.html", "0.88233"):
+        "largest residual step ratio of the seed-47 descent, 0.8823250751 in certificate.json, below 15/17 = 0.8823529",
+}
 NUM = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?![\w]|\.\d)|(?<![\w.])\d+(?![\w]|\.\d)")
 DEC = re.compile(r"(?<![\w.])0\.(\d{3,})(?![\w])")
 
@@ -98,7 +106,7 @@ def main(argv):
         try: root = subprocess.check_output(["git", "-C", root, "rev-parse", "--show-toplevel"], text=True,
                                             stderr=subprocess.DEVNULL).strip()
         except Exception: pass
-    drift, nfiles, skipped = [], 0, 0
+    drift, measured, nfiles, skipped = [], [], 0, 0
     for p in sorted(files(root)):
         try: lines = open(p, encoding="utf-8", errors="ignore").read().splitlines()
         except OSError: continue
@@ -106,8 +114,13 @@ def main(argv):
         for i, line in enumerate(lines, 1):
             if len(line) > 3000: skipped += 1; continue
             for found, canon in scan_line(line.replace("\u2212", "-"), C):
-                drift.append("DRIFT %s:%d  found %r  canonical %s" % (os.path.relpath(p, root), i, found, canon))
+                rel = os.path.relpath(p, root).replace(os.sep, "/")
+                if (rel, found) in MEASURED:
+                    measured.append("MEASURED %s:%d  %r  %s" % (rel, i, found, MEASURED[rel, found]))
+                    continue
+                drift.append("DRIFT %s:%d  found %r  canonical %s" % (rel, i, found, canon))
     print("scanned %d files under %s (%d over-long lines skipped)" % (nfiles, root, skipped))
+    for m in measured: print(m)
     for d in drift: print(d)
     if not ok_hash: print("DRIFT embedded constants block does not match the pinned hash")
     print("RESULT: %s" % ("OK, no contradicting E47 constants" if not drift and ok_hash else "DRIFT (%d findings)" % len(drift)))

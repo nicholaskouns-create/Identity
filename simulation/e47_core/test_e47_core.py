@@ -88,6 +88,25 @@ class Check(unittest.TestCase):
             self.assertEqual(rc, 1, line + "\n" + out)
             self.assertIn("DRIFT doc.md:1", out)
 
+    def test_number_is_context_only_as_itself(self):
+        # a byte count that merely contains a K^2 value says nothing about K^2 (built from pieces, as above)
+        rc, out = self.run_on('"runs_bytes": 12544' + '7,\n', "commitment.json")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.run_on("K^2 eigenvalue 12544" + "7\n")
+        self.assertEqual(rc, 1, out)
+
+    def test_measured_value_reported_not_counted(self):
+        line = "largest step ratio 0." + "88233 <= 15/17\n"
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "leri", "folio", "witness-claude"))
+            with open(os.path.join(d, "leri", "folio", "witness-claude", "index.html"), "w", encoding="utf-8") as f:
+                f.write(line)
+            r = subprocess.run([sys.executable, CHECK, d], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("MEASURED leri/folio/witness-claude/index.html:1", r.stdout)
+        rc, out = self.run_on(line)  # the same number anywhere else is still drift
+        self.assertEqual(rc, 1, out)
+
     def test_read_only(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "a.md")
