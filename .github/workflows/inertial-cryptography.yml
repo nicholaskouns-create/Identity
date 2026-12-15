@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/inertial-cryptography.yml', 'grid/inertial-cryptography/engine.py']
+    paths: ['.github/workflows/inertial-cryptography.yml', 'grid/inertial-cryptography/engine.py', 'grid/inertial-cryptography/phonon/phonon.py']
 permissions:
   contents: write
 concurrency:
@@ -28,6 +28,8 @@ jobs:
         run: git fetch --no-tags origin +refs/heads/grid-live:refs/remotes/origin/grid-live
       - name: Seal challenges and resolve matured observations
         run: python grid/inertial-cryptography/engine.py
+      - name: Derive exact phonon spectral receipts
+        run: python grid/inertial-cryptography/phonon/phonon.py --publish
       - name: Persist independent receipts
         if: always()
         run: |
