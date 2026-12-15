@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-15",
+  "scope": "One dated collation, linked to independently maintained instruments; no replacement of their sources.",
+  "archive": {
+    "filename": "E47_Research_Collation_2026-12-15.zip",
+    "sha256": "4ddf927ca8e886ba881b71dd2baca41eda25eab9a46a8336c4053426cf2b47d1",
+    "binary_uploaded": false,
+    "reason": "GitHub connector has no direct local attachment transfer. Original binary package retained locally."
+  },
+  "rerun": {
+    "aes": "Exhaustive Python rerun reproduced stored JSON values on 2026-12-15."
+  },
+  "source_text": "COLLATION.md is a source snapshot from the local collation; its statement of no repository mutations describes that original collation, not this publication.",
+  "source_links": [
+    {
+      "name": "Spectral identity",
+      "url": "https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/"
+    },
+    {
+      "name": "Formal verification",
+      "url": "https://nicholaskouns-create.github.io/Identity/site/proof/lean-coq/#audit-20261202"
+    },
+    {
+      "name": "Cryptography",
+      "url": "https://nicholaskouns-create.github.io/Identity/research/quinary-lattice/shannon-secrecy/algebraic-closure/"
+    },
+    {
+      "name": "AES constraint spectrum",
+      "url": "https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/aes-spectral/"
+    },
+    {
+      "name": "Lumina-RI pairing",
+      "url": "https://nicholaskouns-create.github.io/bi-a7-semimetal-proofs/research/eliashberg/lumina-ri/"
+    },
+    {
+      "name": "Quantum geometry",
+      "url": "https://nicholaskouns-create.github.io/bi-a7-semimetal-proofs/research/eliashberg/lumina-ri/quantum-geometry/"
+    }
+  ]
+}
