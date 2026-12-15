@@ -22,7 +22,7 @@ theorem halmos_involution (p q : R)
     (p*p+q*q=1) ∧ (p*q-q*p=0) := by
   constructor
   · exact hs
-  · rw [hc]; sub_self
+  · rw [hc, sub_self]
 theorem contraction_40 : (2:ℕ)^40=1099511627776 := by norm_num
 theorem dimension_counts :
     26+1=27 ∧ 64-27=37 ∧ 64+37=101 := by omega

@@ -109,8 +109,7 @@ theorem energy_constant (s x : ℝ) : energy (step s x) = energy x := rfl
 theorem scaled_step (s x c : ℝ) (hx : 0 < x) (hc : 0 < c) :
     step (c^2*s) (c*x) = c*step s x := by
   unfold step
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem geometric_exponent : Real.sqrt geom = phi ^ (-5/2 : ℝ) := by
   have hp : 0 ≤ phi := by unfold phi; positivity

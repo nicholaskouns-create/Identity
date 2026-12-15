@@ -31,8 +31,21 @@ jobs:
           curl --fail --location --silent --show-error https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0 --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: lean formal/p27/P27Concrete.lean
-      - run: lean formal/p27/P27.lean
+      - name: Resolve pinned Mathlib v4.35.0
+        working-directory: formal/e47-concrete
+        run: |
+          set -euo pipefail
+          lake update
+          test -f lake-manifest.json
+      - name: Retrieve Mathlib compilation cache
+        working-directory: formal/e47-concrete
+        run: lake exe cache get
+      - name: Compile P27Concrete.lean
+        working-directory: formal/e47-concrete
+        run: lake env lean ../p27/P27Concrete.lean
+      - name: Compile P27.lean
+        working-directory: formal/e47-concrete
+        run: lake env lean ../p27/P27.lean
   python:
     runs-on: ubuntu-24.04
     steps:
