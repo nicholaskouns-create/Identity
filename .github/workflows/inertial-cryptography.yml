@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/inertial-cryptography.yml']
+    paths: ['.github/workflows/inertial-cryptography.yml', 'grid/inertial-cryptography/engine.py']
 permissions:
   contents: write
 concurrency:
