@@ -1,0 +1,13 @@
+{
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "kem": "ML-KEM-768",
+  "aead": "AES-256-GCM",
+  "round_trips": 16,
+  "tamper_rejections": 32,
+  "noncanonical_rejected": true,
+  "kem_ciphertext_bytes": 1088,
+  "aead_ciphertext_and_tag_bytes": 204,
+  "nonce_bytes": 12,
+  "shared_secret_bytes": 32,
+  "scope": "native API smoke tests, no KAT/conformance or side-channel audit; no secret values deposited"
+}
