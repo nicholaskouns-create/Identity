@@ -102,18 +102,19 @@ def run():
     raw=git("show",rev+":live.json")
     relay=json.loads(raw,parse_float=Decimal)
     generated=utc(relay["generated_utc"])
-    if not timedelta(0)<=now-generated<=timedelta(hours=2):raise ValueError("stale/future relay")
+    fresh=timedelta(0)<=now-generated<=timedelta(hours=2)
+    if not fresh:print("Relay stale/future; issuing challenge only, no observation reveal.")
     source={"repository":"nicholaskouns-create/Identity","branch":"grid-live","commit":rev,"snapshot_sha256":rawhash(raw),"generated_utc":stamp(generated),"field":"eia.regions","units":"kW integer"}
     OUT.mkdir(exist_ok=True)
     # Resolve only previously persisted challenges. Never backfill a seal.
     for p in sorted(OUT.glob("*/challenge.json")):
         c=json.loads(p.read_bytes());t=utc(c["target"])
-        if (p.parent/"reveal.json").exists() or now<t:continue
+        if (p.parent/"reveal.json").exists() or (p.parent/"missing.json").exists() or now<t:continue
         try:
             if not seal(p,c):continue
         except Exception as exc:
             print("seal unavailable:",p.parent.name,str(exc));continue
-        w=window(relay,t,c["regions"])
+        w=window(relay,t,c["regions"]) if fresh else None
         if w is not None and generated>=t:
             r=reveal(c,w,source,forecast_context(root,t))
             if not verify(r):raise ValueError("reveal verification")
@@ -134,7 +135,7 @@ def run():
     for p in sorted(OUT.glob("*/challenge.json"),reverse=True):
         r=p.parent/"reveal.json"
         items.append({"target":json.loads(p.read_bytes())["target"],"challenge":str(p.relative_to(ROOT)),"challenge_sha256":digest(json.loads(p.read_bytes())),"reveal":str(r.relative_to(ROOT)) if r.exists() else None,"missing":(p.parent/"missing.json").exists(),"seal":str((p.parent/"seal.json").relative_to(ROOT)) if (p.parent/"seal.json").exists() else None})
-    index={"schema":SCHEMA,"records":items}
+    index={"schema":SCHEMA,"relay_status":"fresh" if fresh else "stale/future","relay_generated_utc":stamp(generated),"records":items}
     (ROOT/"index.json").write_bytes(canonical(index)+b"\n")
 def test():
     c={"target":"2026-12-15T07:00:00Z","regions":list(REGIONS),"rows":7,"nonce":"47"*32}
