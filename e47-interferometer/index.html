@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E₄₇ Interferometer · Spectral Folio</title>
+<meta name="description" content="Rotate a 125-state spin lattice, sweep the relative phase and see how coherence changes quantum interference. Compare predictions with 1,000 simulated measurements.">
+<meta name="application-name" content="E₄₇ Interferometer">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/e47-interferometer/">
+<link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spectral Folio">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="E₄₇ Interferometer · Spectral Folio">
+<meta property="og:description" content="Rotate a 125-state spin lattice, sweep the relative phase and see how coherence changes quantum interference. Compare predictions with 1,000 simulated measurements.">
+<meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/e47-interferometer/">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/e47-interferometer/share.png">
+<meta property="og:image:secure_url" content="https://nicholaskouns-create.github.io/Identity/e47-interferometer/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="E₄₇ Interferometer showing a mint and gold spin lattice and two interference curves at a phase of 60 degrees.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="E₄₇ Interferometer · Spectral Folio">
+<meta name="twitter:description" content="Rotate a 125-state spin lattice, sweep the relative phase and see how coherence changes quantum interference. Compare predictions with 1,000 simulated measurements.">
+<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/e47-interferometer/share.png">
+<meta name="twitter:image:alt" content="E₄₇ Interferometer showing a mint and gold spin lattice and two interference curves at a phase of 60 degrees.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "E₄₇ Interferometer",
+  "url": "https://nicholaskouns-create.github.io/Identity/e47-interferometer/",
+  "description": "Rotate a 125-state spin lattice, sweep the relative phase and see how coherence changes quantum interference. Compare predictions with 1,000 simulated measurements.",
+  "image": "https://nicholaskouns-create.github.io/Identity/e47-interferometer/share.png",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "inLanguage": "en"
+}
+</script>
+<style>
+@font-face{font-family:Newsreader;font-weight:400;font-display:swap;src:url("../grid/fonts/newsreader-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url("../grid/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url("../grid/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:PlexMono;font-weight:400;font-display:swap;src:url("../grid/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}
+
+:root{--ink:#0c0c0e;--bone:#ecece8;--sage:#c5d1cc;--ice:#9be1d4;--clay:#c4a574;--mute:#aaa9a5;--edge:#343437;--mono:PlexMono,monospace;--serif:Newsreader,Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--bone);font:16px/1.5 Plex,Arial,sans-serif}main{max-width:1360px;padding:0 clamp(20px,4.5vw,72px);margin:auto}
+header,.row,.mark,.legend,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:75px;border-bottom:1px solid var(--edge)}
+.mark{font:24px/1 var(--serif);letter-spacing:-.8px}.mark svg{width:36px;height:36px}.small,.eyebrow,footer{font:12px/1.5 var(--mono);color:var(--mute)}.eyebrow,footer{text-transform:uppercase;letter-spacing:1.4px}
+button,select{font:500 14px Plex,sans-serif;color:inherit;cursor:pointer;border:1px solid var(--edge);border-radius:6px;background:transparent;padding:0 15px;min-height:44px}button:hover,select:hover{background:#262629;border-color:#777}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--sage);outline-offset:3px}button.light,button[aria-pressed=true]{background:var(--bone);border-color:var(--bone);color:var(--ink)}button.light:hover,button[aria-pressed=true]:hover{background:var(--sage)}
+#reset{border:none;font-weight:400;display:flex;align-items:center;gap:8px;padding:0 9px}header nav{gap:24px}header .eyebrow{border-right:1px solid var(--edge);padding-right:28px}
+.intro{padding:35px 0 26px}h1,h2,p{margin:0}h1{font:400 clamp(43px,5vw,72px)/1 var(--serif);letter-spacing:-.047em}h1 sub{margin-left:.09em;font-size:.58em;bottom:-.12em;position:relative;vertical-align:baseline;letter-spacing:-.02em}
+.intro p{color:var(--sage);font-size:17px;margin-top:9px}
+.experiment{display:grid;grid-template-columns:1.2fr 1fr;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.left{position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 50%,#1c1c20,#101013 76%);min-width:0;padding:23px 26px 16px}
+.left>.row{flex-wrap:wrap}h2{font:400 28px/1.2 var(--serif);letter-spacing:-.6px}
+.seg{display:flex;border:1px solid #454548;border-radius:7px;padding:3px;gap:0}.seg button{border:none;padding:0 14px;min-height:40px;border-radius:4px}
+.viewport{position:relative;flex:1;min-height:395px}canvas{display:block;width:100%}#scene{position:absolute;inset:0;height:100%;cursor:grab;touch-action:none}#scene:active{cursor:grabbing}
+#cell{font:13px/1.5 var(--mono);text-align:center;color:var(--sage);min-height:24px;margin:0 auto 14px}
+.bottom{border-top:1px solid var(--edge);padding-top:11px;min-height:57px}select{padding:0 8px;background:#141417}
+.legend{justify-content:flex-start;gap:20px;font-size:14px}.key{display:inline-flex;gap:8px;align-items:center}.key:before{content:'';display:inline-block;background:var(--ice);height:10px;width:10px;border-radius:2px}.b:before{background:var(--clay)}
+.right{min-width:0;padding:26px clamp(22px,2.4vw,36px) 24px;border-left:1px solid var(--edge);background:#141417}
+.read{display:flex;margin:14px 0 4px}.read>div{flex:1}.read>div+div{text-align:right}.value{font:400 clamp(38px,4vw,54px)/1 var(--serif);display:block;letter-spacing:-1.5px;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.aText{color:var(--ice)}.bText{color:var(--clay)}.eyebrow.result{color:var(--sage)}
+#curve{height:136px;cursor:crosshair;touch-action:pan-y;margin:5px 0 14px}
+.ctrl{margin:6px 0 4px}output,.mono{font-family:var(--mono);font-size:14px}output{color:var(--sage)}input[type=range]{width:100%;appearance:none;cursor:pointer;height:34px;background:transparent;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--sage) 0 var(--pos),#424246 var(--pos) 100%);border-radius:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--bone);width:15px;height:15px;border-radius:50%;margin-top:-6px;box-shadow:0 0 0 4px #ecece818}
+input[type=range]::-moz-range-track{background:#666;height:3px}input[type=range]::-moz-range-thumb{background:var(--bone);height:15px;width:15px;border:none}
+.actions{display:flex;gap:10px;margin:12px 0 16px}.actions button{flex:1;padding:0 8px}.actions button:first-child{flex:1.2}
+#insight{min-height:47px;font-size:15px;line-height:1.48;color:var(--sage)}
+.labnotes{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:30px 0}
+.labnotes p,details p{color:var(--sage);max-width:70ch;margin:10px 0 0}.trial{display:flex;align-items:center;gap:14px;margin:14px 0}#shots{font:14px/1.7 var(--mono)}
+details{border-top:1px solid var(--edge);padding:16px 0}summary{cursor:pointer;font-size:17px;line-height:44px}summary::marker{color:var(--sage)}.math{display:grid;grid-template-columns:1fr 1fr;gap:26px}.math p{margin-bottom:14px}.math .mono{color:var(--bone);line-height:2}
+#spectrum{height:180px}.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px}.maps canvas{aspect-ratio:1;margin:8px 0;image-rendering:pixelated}
+footer{border-top:1px solid var(--edge);padding:22px 0 36px;flex-wrap:wrap;letter-spacing:1px}
+@media(max-width:970px){.left{padding:18px}.experiment{grid-template-columns:1fr 1fr}.left>.row:first-child{gap:14px}.viewport{min-height:330px}.right{padding:22px 18px}.actions{gap:6px}.actions button{font-size:13px}.legend{gap:12px}.value{font-size:42px}}
+@media(max-width:800px){.experiment,.labnotes,.math{grid-template-columns:1fr}.viewport{min-height:0;flex:none;height:clamp(275px,82vw,435px)}.right{border-left:0;border-top:1px solid var(--edge)}header{height:62px}header .eyebrow{display:none}.intro{padding:27px 0 19px}.intro p{font-size:16px}.left>.row:first-child{align-items:center}.seg button{min-height:44px}.labnotes{gap:18px}#cell{font-size:12px}.actions button{padding:0 5px}.left{padding:18px 15px 12px}.right{padding:20px 16px 16px}input[type=range]{height:44px}#insight{min-height:0}.bottom{gap:8px}.labnotes{margin:22px 0}footer{font-size:11px}}
+@media(max-width:540px){h1{font-size:clamp(32px,10.5vw,52px)}.left>.row:first-child h2{display:none}.seg{width:100%}.seg button{flex:1}main{padding:0 14px}.mark{font-size:22px}.legend{font-size:13px}.small{font-size:11px}.actions{flex-wrap:wrap}.actions button{font-size:14px}.actions button:first-child{flex:1 0 100%}.value{font-size:39px}.key{gap:6px}#slice{font-size:13px}.trial{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<header><div class="mark"><svg viewBox="0 0 40 40" fill="none" stroke="#c5d1cc" stroke-width="1.35" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(-45 20 20)"/><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="2" fill="#ecece8"/></svg>Spectral Folio</div>
+<nav><span class="eyebrow">Quantum simulation</span><button id="reset"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 7a6 6 0 1 1 1 4M2 2v5h5"/></svg>Reset</button></nav></header>
+<div class="intro"><h1>E<sub>47</sub> Interferometer</h1><p>Can you see a phase shift? Compare the same quantum state before and after recombination.</p></div>
+<div class="experiment">
+<section class="left" aria-label="Spin lattice">
+<div class="row"><h2>Spin lattice</h2><div class="seg" role="group" aria-label="Measurement"><button id="direct" aria-pressed="false">Direct</button><button id="mix" aria-pressed="true">Recombined</button></div></div>
+<div class="viewport"><canvas id="scene" tabindex="0" aria-label="A 5 by 5 by 5 lattice of outcome probabilities. Use arrow keys to orbit, plus and minus keys to zoom."></canvas></div>
+<div id="cell">Drag to orbit · Select a cell to inspect</div>
+<div class="row bottom"><div class="legend"><span class="key">A · j = 2</span><span class="key b">B · j = 5</span></div>
+<select id="slice" aria-label="Choose a lattice slice"><option value="all">All layers</option></select></div>
+</section>
+<section class="right" aria-label="Experiment controls"><div class="row"><span class="eyebrow result">Outcome probabilities</span><span class="small" id="mode">Interference</span></div>
+<div class="read"><div><span class="key">A</span><span class="value aText" id="aVal"></span></div><div><span class="key b">B</span><span class="value bText" id="bVal"></span></div></div>
+<canvas id="curve" aria-label="Outcome probabilities as a function of relative phase"></canvas>
+<div class="ctrl"><div class="row"><label for="phase">Relative phase</label><output id="deg" for="phase"></output></div><input type="range" min="0" max="360" value="60" id="phase"></div>
+<div class="ctrl"><div class="row"><label for="visibility">Coherence</label><output id="pct" for="visibility"></output></div><input type="range" min="0" max="100" value="100" id="visibility"></div>
+<div class="actions"><button id="scan" class="light">Play sweep</button><button id="flip">Shift 180°</button><button id="dephase">Dephase</button></div>
+<p id="insight"></p>
+</section></div>
+<div class="labnotes"><section><h2>Find the hidden phase</h2><p>Choose <b>Direct</b> and sweep the phase. Both paths stay equally likely. Switch to <b>Recombined</b> to see interference, then select <b>Dephase</b> to erase it.</p><p>Each cube represents one of 125 spin outcomes. Its volume tracks its probability. An empty wireframe marks zero probability.</p></section>
+<section><h2>Sample the state</h2><p>Measure 1,000 independently prepared copies at the current settings. Compare your simulated counts with the predicted percentages.</p><div class="trial"><button id="measure">Run 1,000 shots</button><div id="shots" aria-live="polite">Ready to sample</div></div></section></div>
+<details id="more"><summary>How the 47-dimensional kernel works</summary>
+<div class="math"><div><p>Three spin-2 particles give 5³ = 125 product states. With ℏ = 1, their total angular momentum squared C has eigenvalues j(j + 1). The filter K vanishes at 6 and 30, selecting j = 2 and j = 5.</p>
+<div class="mono">K = (C − 6I)(C − 30I)<br>dim ker K = 25 + 22 = 47<br>Ω<sub>c</sub> = 47/125 = 0.376 &nbsp;·&nbsp; rank K = 78<br><span id="res"></span></div>
+<canvas id="spectrum" aria-label="Eigenvalues of C and dimension of each sector"></canvas>
+<p>Each stem counts the states at one eigenvalue of C. The two highlighted sectors form the kernel. The dimension counts independent modes. Each mode can span many cells.</p>
+</div><div><p>We chose two spread-out states from 4,096 seeded trials per path. The two paths use normalized states |A⟩ and |B⟩ from these sectors. A has even total spin projection and B has odd total spin projection, so they occupy disjoint sets of cells. Selecting a cell shows its three spin projections and its probability.</p>
+<p>Prepare (|A⟩ + e<sup>iφ</sup>|B⟩)/√2. The coherence control V scales the off-diagonal terms of the two-state density matrix. Recombination applies an ideal Hadamard transformation in this pair of modes.</p>
+<div class="mono">Direct &nbsp; P(A) = P(B) = ½<br>Recombined &nbsp; P(A) = (1 + V cos φ)/2<br>P(B) = 1 − P(A)</div>
+<p>This experiment uses two of the 47 modes. At V = 0 the phase is unobservable. A single 50/50 split at φ = 90° is consistent with either a coherent state or a mixture. Sweep the phase to tell them apart.</p>
+</div></div>
+</details><footer><span>Mathematical City &nbsp; / &nbsp; Spectral Folio</span><span>Three spin-2 particles · ideal simulation</span></footer>
+</main><script>
+'use strict';
+const data={"a": [0.0, 0.0, 0.0, 0.0, -0.1873898720174666, 0.0, 0.0, 0.0, 0.19054678531936917, 0.0, 0.0, 0.0, -0.04234541217217003, 0.0, 0.17690368939583803, 0.0, -0.030637707880708916, 0.0, -0.09812966695659894, 0.0, -0.12498237220490062, 0.0, 0.17373107000100707, 0.0, 0.07076182084213956, 0.0, 0.0, 0.0, -0.0031569133019022123, 0.0, 0.0, 0.0, -0.18150887169522303, 0.0, 0.0013384752595389752, 0.0, 0.08938570198292019, 0.0, -0.058359173768983474, 0.0, 0.15562008008560996, 0.0, -0.17209177929140232, 0.0, -0.20263875537738646, 0.0, 0.09679119169705996, 0.0, 0.1318769345352464, 0.0, 0.0, 0.0, 0.15135828644910054, 0.0, -0.23488057871018522, 0.0, 0.09212316971230278, 0.0, 0.1146967723737258, 0.0, -0.2286032001384891, 0.0, 0.1157541806866599, 0.0, 0.13573848201070834, 0.0, 0.11469677237372594, 0.0, 0.08193576670053446, 0.0, -0.23488057871018478, 0.0, -0.19877720790192444, 0.0, 0.0, 0.0, -0.22657653954342016, 0.0, 0.09679119169706012, 0.0, 0.15338494704416938, 0.0, -0.17209177929140257, 0.0, -0.09776992739604486, 0.0, -0.05835917376898305, 0.0, -0.046501792538460596, 0.0, 0.0013384752595384725, 0.0, -0.03543397416207387, 0.0, 0.0, 0.0, 0.22770892665393924, 0.0, 0.0, 0.0, 0.0731915924992511, 0.0, 0.17373107000100704, 0.0, 0.21588655235677418, 0.0, -0.09812966695659878, 0.0, -0.11811662496072918, 0.0, 0.1769036893958378, 0.0, 0.1560851795753925, 0.0, 0.0, 0.0, -0.12715346082337772, 0.0, 0.0, 0.0, -0.10055546583056169, 0.0, 0.0, 0.0, 0.0], "b": [0.0, 0.16215358660865853, 0.0, -0.08816452399290858, 0.0, -0.16604898853911265, 0.0, -0.015025971679965186, 0.0, -0.07515670541005941, 0.0, 0.1859061538380605, 0.0, -0.17920851105058302, 0.0, 0.15792606623310396, 0.0, -0.17432144309784908, 0.0, -0.09926925951896602, 0.0, -0.06917129399880605, 0.0, -0.10151053564871172, 0.0, 0.0038954019304540282, 0.0, -0.20093212551802525, 0.0, -0.032855874155941885, 0.0, 0.0, 0.0, -0.12344294807542984, 0.0, 0.2009321255180251, 0.0, -0.17319359929063838, 0.0, -0.13502660248696696, 0.0, -0.10748185097875473, 0.0, -0.22946262304877466, 0.0, -0.02487532560760427, 0.0, -0.14600656826808153, 0.0, -0.08575398587363592, 0.0, -0.18590615383806017, 0.0, 0.028022393485742106, 0.0, 0.01502597167996501, 0.0, 0.08061138823406597, 0.0, -0.02689417200854509, 0.0, 0.09258221105657226, 0.0, -0.07932465525405291, 0.0, 0.04268359734394404, 0.0, -0.0927723120325283, 0.0, -0.024502163160102203, 0.0, -0.043364120680217125, 0.0, -0.1855513456401426, 0.0, -0.06976154224019604, 0.0, 0.13652491370663897, 0.0, 0.033165380140588605, 0.0, 0.23092479905418437, 0.0, 0.12369641604337099, 0.0, 0.14629904961210677, 0.0, 0.17209696728658122, 0.0, 0.16104918248004046, 0.0, 0.10576620700540383, 0.0, 0.0, 0.0, 0.024200275621605007, 0.0, -0.1610491824800405, 0.0, 0.025077431229769062, 0.0, 0.10003203101766345, 0.0, 0.07506898389736097, 0.0, 0.1020271681547479, 0.0, 0.17839072316718396, 0.0, 0.1414990730789369, 0.0, 0.17290074027662666, 0.0, 0.18555134564014267, 0.0, 0.0683451555081233, 0.0, 0.02450216316010209, 0.0, 0.19030994740620372, 0.0, -0.05574508720530103, 0.0, -0.21538737863597265, 0.0], "mult": [1, 9, 25, 28, 27, 22, 13], "residual": 4.973799150320701e-14, "diag": [0.0, 0.6666666666666665, 0.40000000000000024, 0.1333333333333336, 0.5777777777777775, 0.6666666666666665, 0.2666666666666675, 0.26666666666666705, 0.4730158730158741, 0.3587301587301583, 0.40000000000000024, 0.2666666666666667, 0.48571428571428554, 0.323809523809524, 0.33333333333333326, 0.13333333333333316, 0.47301587301587295, 0.3238095238095238, 0.28571428571428625, 0.3587301587301584, 0.5777777777777781, 0.3587301587301591, 0.3333333333333334, 0.35873015873015845, 0.5777777777777782, 0.6666666666666666, 0.2666666666666675, 0.26666666666666605, 0.47301587301587356, 0.35873015873015873, 0.26666666666666683, 0.0, 0.3238095238095239, 0.5682539682539685, 0.28571428571428537, 0.2666666666666664, 0.3238095238095239, 0.4, 0.47619047619047605, 0.32380952380952377, 0.4730158730158732, 0.5682539682539681, 0.47619047619047583, 0.5682539682539683, 0.4730158730158732, 0.35873015873015884, 0.2857142857142858, 0.32380952380952366, 0.4730158730158729, 0.13333333333333341, 0.4000000000000001, 0.26666666666666694, 0.4857142857142856, 0.3238095238095241, 0.33333333333333337, 0.26666666666666633, 0.3238095238095241, 0.40000000000000013, 0.476190476190476, 0.3238095238095236, 0.4857142857142859, 0.40000000000000013, 0.4285714285714289, 0.4, 0.48571428571428554, 0.32380952380952344, 0.47619047619047644, 0.4000000000000003, 0.32380952380952355, 0.26666666666666666, 0.3333333333333333, 0.32380952380952355, 0.48571428571428565, 0.26666666666666655, 0.4000000000000008, 0.13333333333333347, 0.4730158730158733, 0.32380952380952377, 0.2857142857142859, 0.35873015873015873, 0.4730158730158731, 0.5682539682539686, 0.4761904761904767, 0.5682539682539688, 0.4730158730158728, 0.32380952380952377, 0.47619047619047616, 0.40000000000000047, 0.3238095238095237, 0.26666666666666633, 0.2857142857142861, 0.5682539682539686, 0.32380952380952366, 0.0, 0.2666666666666666, 0.35873015873015873, 0.473015873015873, 0.26666666666666633, 0.2666666666666668, 0.6666666666666677, 0.5777777777777778, 0.35873015873015923, 0.3333333333333335, 0.35873015873015884, 0.5777777777777782, 0.35873015873015923, 0.2857142857142857, 0.3238095238095239, 0.47301587301587295, 0.13333333333333316, 0.33333333333333337, 0.32380952380952355, 0.4857142857142857, 0.2666666666666667, 0.4000000000000001, 0.35873015873015884, 0.4730158730158732, 0.26666666666666666, 0.26666666666666666, 0.6666666666666663, 0.5777777777777781, 0.13333333333333325, 0.40000000000000013, 0.6666666666666661, 0.0]};
+const $=id=>document.getElementById(id),pi=Math.PI,ice='#9be1d4',clay='#c4a574',bone='#ecece8',ink='#0c0c0e';
+const phase=$('phase'),vis=$('visibility'),slice=$('slice'),scene=$('scene'),curve=$('curve');
+let combined=true, frame=0,play=false,yaw=-.63,pitch=.41,zoom=1,hover=-1,pin=-1,targets=[],probs=[],pA=.75;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),fmt=x=>(100*x).toFixed(1)+'%',point=i=>[Math.floor(i/25)-2,Math.floor(i/5)%5-2,i%5-2];
+const A=data.a.map(x=>x*x),B=data.b.map(x=>x*x),peak=Math.max(...A,...B);
+function probability(d){return combined?(1+(+vis.value/100)*Math.cos(d*pi/180))/2:.5}
+function setup(el){
+ let w=el.clientWidth,h=el.clientHeight,r=window.devicePixelRatio||1;
+ if(el.width!==Math.round(w*r)||el.height!==Math.round(h*r)){el.width=Math.round(w*r);el.height=Math.round(h*r)}
+ const c=el.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.lineJoin='round';c.font='12px PlexMono,monospace';return [c,w,h]
+}
+function line(c,x,y,X,Y,color,width=1){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function dot(c,x,y,r,color){c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=color;c.fill()}
+function drawCurve(){
+ const [c,w,h]=setup(curve),l=36,r=w-18,t=9,b=h-25,x=v=>l+(r-l)*v/360,y=v=>b-(b-t)*v;
+ c.fillStyle='#aaa9a5';c.font='11px PlexMono,monospace';c.textAlign='center';
+ for(let a=0;a<=360;a+=90){line(c,x(a),t,x(a),b,'#29292e');c.fillText(a+'°',x(a),h-5)}
+ c.textAlign='right';for(let v of [0,.5,1]){line(c,l,y(v),r,y(v),'#37373b');c.fillText(v*100+'%',l-7,y(v)+4)}
+ const d=+phase.value;line(c,x(d),t-6,x(d),b+4,bone);
+ for(let i=0;i<2;i++){
+  c.lineWidth=2.25;c.strokeStyle=i?clay:ice;c.beginPath();
+  if(i&&(!combined||+vis.value===0))c.setLineDash([6,6]);
+  for(let a=0;a<=360;a++){const p=probability(a);c.lineTo(x(a),y(i?1-p:p))}
+  c.stroke();c.setLineDash([]);
+ }
+ for(let i=0;i<2;i++){const yy=y(i?1-pA:pA);if(!i||Math.abs(1-2*pA)>.025)dot(c,x(d),yy,6.5,ink);dot(c,x(d),yy,i&&Math.abs(1-2*pA)<.025?2.8:5,i?clay:ice)}
+}
+const vertices=Array.from({length:8},(_,i)=>[(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1]);
+const faces=[[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[0,1,3,2],[4,5,7,6]];
+function drawLattice(){
+ const [c,w,h]=setup(scene),scale=Math.min(w/7.95,h/7.95)*zoom;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
+ const project=([x,y,z])=>[w/2+scale*(x*cy+z*sy),h/2+scale*((z*cy-x*sy)*sx-y*cx),y*sx+(z*cy-x*sy)*cx];
+ const sides=[-sy*cx,sx,cy*cx].map((v,i)=>2*i+(v>0?1:0));
+ const center=project([0,0,0]);
+ function poly(arr,fill,stroke,width=1){
+  c.beginPath();for(const p of arr)c.lineTo(p[0],p[1]);c.closePath();
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+ }
+ const pos=(xyz,size)=>vertices.map(v=>project(v.map((x,i)=>xyz[i]+x*size)));
+ const corners=pos([0,0,0],2.48);
+ for(let i=0;i<8;i++)for(let j of [1,2,4])if(!(i&j)){
+  let [x,y]=corners[i],[X,Y]=corners[i+j];
+  line(c,x,y,X,Y,'#444449',.7)
+ }
+ c.font='12px PlexMono,monospace';c.fillStyle='#aaa9a5';c.textAlign='center';
+ for(let d=0;d<3;d++){
+  let origin=[-2.48,-2.48,-2.48];origin[d]=2.48;const a=project(origin);
+  let x=clamp(a[0]+(a[0]-center[0])*.12,13,w-13),y=clamp(a[1]+(a[1]-center[1])*.09,9,h-8);
+  c.fillText(['m₁','m₂','m₃'][d],x,y+3)
+ }
+ const cut=slice.value==='all'?null:slice.value.split(',').map(Number);
+ if(cut){
+  const [dir,k]=cut;
+  const plane=faces[dir*2].map(i=>project(vertices[i].map((s,a)=>a===dir?k:2.48*s)));
+  poly(plane,'#c5d1cc0c','#c5d1cc66');
+ }
+ let list=probs.map((p,i)=>({p,i,v:point(i),q:project(point(i))})).sort((a,b)=>a.q[2]-b.q[2]);
+ targets=[];
+ for(const {i,p,v,q} of list){
+  if(cut&&v[cut[0]]!==cut[1])continue;
+  const highlighted=i===(pin>=0?pin:hover),r=p>0?.425*Math.cbrt(p/peak):.13;
+  const pts=pos(v,r);
+  const shades=A[i]>0?['#6cb6aa','#b1f3e6','#86d3c4']:['#a37e51','#dfc292','#c4a574'];
+  const outlines=[];
+  for(let k=0;k<3;k++){
+   const shape=faces[sides[k]].map(j=>pts[j]);
+   poly(shape,p>0?shades[k]:null,highlighted?bone:p>0?'#0c0c0ec9':'#66666f',highlighted?1.8:p>0?.9:.65);
+   outlines.push(new Path2D());for(let q of shape)outlines[k].lineTo(q[0],q[1]);outlines[k].closePath()
+  }
+  targets.push({i,outlines})
+ }
+ const id=pin>=0?pin:hover;
+ $('cell').textContent=id<0?'Drag to orbit · Select a cell to inspect':'|'+point(id).join(', ')+'⟩   ·   '+(probs[id]*100).toFixed(4)+'%'+(pin>=0?'   ·   Pinned':'');
+}
+function hit(e){
+ const rect=scene.getBoundingClientRect(),c=scene.getContext('2d'),x=(e.clientX-rect.left)*scene.width/rect.width,y=(e.clientY-rect.top)*scene.height/rect.height;
+ for(let j=targets.length-1;j>=0;j--)if(targets[j].outlines.some(path=>c.isPointInPath(path,x,y)))return targets[j].i;
+ return -1
+}
+let drag;
+scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch,false]};
+scene.onpointermove=e=>{
+ if(!drag){let id=hit(e);if(id!==hover){hover=id;drawLattice()}return}
+ const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+ if(Math.hypot(dx,dy)>4)drag[4]=true;
+ if(drag[4]){yaw=drag[2]+dx*.008;pitch=clamp(drag[3]+dy*.008,-1.15,1.15);hover=-1;drawLattice()}
+};
+scene.onpointerup=e=>{if(drag&&!drag[4]){const i=hit(e);pin=pin===i?-1:i;hover=-1}drag=null;drawLattice()};
+scene.onpointercancel=()=>drag=null;
+scene.onpointerleave=()=>{hover=-1;drawLattice()};
+scene.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.6,1.65);drawLattice()};
+scene.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Escape'].includes(e.key))return;
+ e.preventDefault();let k=e.key;
+ yaw+=k==='ArrowLeft'?-.12:k==='ArrowRight'?.12:0;
+ pitch=clamp(pitch+(k==='ArrowUp'?.1:k==='ArrowDown'?-.1:0),-1.15,1.15);
+ zoom=clamp(zoom+(k==='-'?-.1:k==='+'||k==='='?.1:0),.6,1.65);if(k==='Escape')pin=-1;drawLattice()
+};
+for(let i=0;i<3;i++)for(let m=-2;m<=2;m++)slice.add(new Option(['m₁','m₂','m₃'][i]+' = '+m,i+','+m));
+slice.onchange=()=>{pin=hover=-1;drawLattice()};
+function update(){
+ pA=probability(+phase.value);probs=A.map((a,i)=>pA*a+(1-pA)*B[i]);
+ $('direct').setAttribute('aria-pressed',!combined);$('mix').setAttribute('aria-pressed',combined);
+ $('mode').textContent=combined?'Recombined':'Direct';
+ $('aVal').textContent=fmt(pA);$('bVal').textContent=fmt(1-pA);
+ $('deg').textContent=phase.value+'°';$('pct').textContent=vis.value+'%';
+ for(let el of [phase,vis])el.style.setProperty('--pos',el.value/el.max*100+'%');
+ $('dephase').textContent=+vis.value===0?'Restore':'Dephase';
+ $('insight').textContent=!combined?'Each path has half the probability. Recombine the paths to reveal their relative phase.':
+ +vis.value===0?'The interference has vanished. Every phase gives the same 50/50 split.':
+ Math.abs(pA-.5)<.0001?'The paths are balanced here. Sweep the phase to distinguish a coherent state from a mixture.':
+ 'Interference favors '+(pA>.5?'A':'B')+'. Shift the phase by 180° to swap the probabilities, or dephase to flatten both curves.';
+ $('shots').textContent='Ready to sample';drawLattice();drawCurve()
+}
+function stop(){play=false;cancelAnimationFrame(frame);$('scan').textContent='Play sweep'}
+$('scan').onclick=()=>{
+ if(play)return stop();play=true;$('scan').textContent='Pause sweep';
+ const start=performance.now(),initial=+phase.value;
+ function tick(now){if(!play)return;const next=Math.round(initial+(now-start)*.035)%360;if(+phase.value!==next){phase.value=next;update()}frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick)
+};
+$('measure').onclick=()=>{stop();let n=0;for(let i=0;i<1000;i++)if(Math.random()<pA)n++;$('shots').textContent='A  '+n+'   /   B  '+(1000-n)};
+$('flip').onclick=()=>{stop();phase.value=(+phase.value+180)%360;update()};
+$('dephase').onclick=()=>{vis.value=+vis.value?0:100;update()};
+phase.oninput=()=>{stop();update()};vis.oninput=update;
+$('direct').onclick=()=>{combined=false;update()};$('mix').onclick=()=>{combined=true;update()};
+$('reset').onclick=()=>{stop();phase.value=60;vis.value=100;combined=true;pin=hover=-1;yaw=-.63;pitch=.41;zoom=1;slice.value='all';update()};
+function pickPhase(e){stop();phase.value=Math.round(360*clamp((e.clientX-curve.getBoundingClientRect().left-36)/(curve.clientWidth-54),0,1));update()}
+curve.onpointerdown=e=>{curve.setPointerCapture(e.pointerId);pickPhase(e)};
+curve.onpointermove=e=>{if(curve.hasPointerCapture(e.pointerId))pickPhase(e)};
+function spectrum(){
+ if(!$('more').open)return;
+ const [c,w,h]=setup($('spectrum'));
+ c.textAlign='center';line(c,15,h-42,w-15,h-42,'#57575a');
+ data.mult.forEach((n,i)=>{
+  let x=(i+.5)*w/7,y=h-42-n*3.8,color=i===2||i===5?ice:'#aaa9a5';
+  line(c,x,h-42,x,y,color,2);dot(c,x,y,4,color);c.fillStyle=color;c.fillText(n,x,y-10);c.fillText(i*(i+1),x,h-22)
+ });c.fillStyle='#aaa9a5';c.fillText('Eigenvalue of C',w/2,h-2);
+}
+$('res').textContent='Max component of K|A⟩ or K|B⟩ = '+data.residual.toExponential(2);
+$('more').ontoggle=spectrum;
+new ResizeObserver(()=>{drawLattice();drawCurve();spectrum()}).observe(document.querySelector('.experiment'));
+window.addEventListener('resize',spectrum);
+document.fonts.ready.then(()=>{drawLattice();drawCurve();spectrum()});
+update()
+</script></body></html>
