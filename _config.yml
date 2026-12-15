@@ -806,6 +806,15 @@ defaults:
         alt: "AES × KKP-R — Exact S-box constraint Hamiltonian · Spectral Folio schematic"
       description: "The source of the interactive GitHub Pages instrument is maintained independently in E47-Kartekeya."
   - scope:
+      path: "research/collation/2026-12-15/COLLATION.md"
+    values:
+      image:
+        path: "/assets/share/sf-v4-a1a61eee0f661408b896.png"
+        width: 1200
+        height: 630
+        alt: "KKP–R / E₄₇ Research Notes · Spectral Folio schematic"
+      description: "Read the full 15 December 2026 record, including the AES spectrum, lattice results and limits of the security claims."
+  - scope:
       path: "research/e47-invariant-transport-gradient-2026-11-20.md"
     values:
       image:
@@ -1003,6 +1012,15 @@ defaults:
         height: 630
         alt: "E₄₇ — Shannon Perfect Secrecy through Spectral Erasure · Spectral Folio schematic"
       description: "Exact spectral non-interference, Shannon perfect secrecy under independent encoding, recoverable finite-field pad."
+  - scope:
+      path: "research/quinary-lattice/shannon-secrecy/algebraic-closure/FORMALISM.md"
+    values:
+      image:
+        path: "/assets/share/sf-v4-456c3fe2fcfce8671d54.png"
+        width: 1200
+        height: 630
+        alt: "Lattice and Secrecy Proofs · Spectral Folio schematic"
+      description: "Derive the rank-94 lattice, prove conditional secrecy and trace the assumptions behind the LWE reduction."
   - scope:
       path: "research/quinary-occupancy/FORMALISM.md"
     values:
