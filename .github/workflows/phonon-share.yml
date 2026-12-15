@@ -1,9 +1,10 @@
-name: Phonon Continuity share card
+name: Inertial Cryptography and Phonon Continuity share cards
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - 'grid/inertial-cryptography/og.svg'
       - 'grid/inertial-cryptography/phonon/og.svg'
       - '.github/workflows/phonon-share.yml'
 permissions:
@@ -34,14 +35,20 @@ jobs:
               assert im.size==(1200,630) and im.format=='PNG'
               im.verify()
           assert 'phonon/og.png' in (p/'index.html').read_text()
+          p=p.parent
+          cairosvg.svg2png(url=str(p/'og.svg'),write_to=str(p/'og.png'),output_width=1200,output_height=630)
+          with Image.open(p/'og.png') as im:
+              assert im.size==(1200,630) and im.format=='PNG'
+              im.verify()
+          assert 'inertial-cryptography/og.png' in (p/'index.html').read_text()
           PY
       - name: Publish only share raster
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add grid/inertial-cryptography/phonon/og.png
+          git add grid/inertial-cryptography/og.png grid/inertial-cryptography/phonon/og.png
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish Phonon Continuity 1200x630 social card'
+          git commit -m 'Publish Inertial Cryptography and Phonon Continuity social cards'
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git rebase origin/main
