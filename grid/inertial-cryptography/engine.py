@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inertial Cryptography v1: public, aggregate grid evidence, not a secret RNG."""
-import argparse, hashlib, json, secrets, subprocess
+import argparse, hashlib, json, secrets, subprocess, re, urllib.request
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from fractions import Fraction
@@ -75,6 +75,26 @@ def forecast_context(root,target):
     p=root/"grid/lab/forecast-e5/receipts"/target.strftime("%Y%m%dT%H%M%SZ")/"commitment.json"
     if not p.is_file():return None
     return {"scope":"CAISO forecast of hour+5min; contextual link only","path":str(p.relative_to(root)),"sha256":rawhash(p.read_bytes())}
+def seal(p,c):
+    d=p.parent
+    q=d/"request.tsq"; token=d/"timestamp.tsr"
+    ca="/etc/ssl/certs/ca-certificates.crt"
+    def cmd(*a):return subprocess.check_output(a,stderr=subprocess.STDOUT)
+    if not q.exists():cmd("openssl","ts","-query","-data",str(p),"-sha256","-cert","-out",str(q))
+    if not token.exists():
+        if datetime.now(timezone.utc)>utc(c["target"])-timedelta(minutes=30):return False
+        req=urllib.request.Request("http://timestamp.digicert.com",data=q.read_bytes(),headers={"Content-Type":"application/timestamp-query"})
+        with urllib.request.urlopen(req,timeout=30) as res:raw=res.read()
+        token.write_bytes(raw)
+    cmd("openssl","ts","-verify","-data",str(p),"-in",str(token),"-CAfile",ca)
+    cmd("openssl","ts","-verify","-queryfile",str(q),"-in",str(token),"-CAfile",ca)
+    out=cmd("openssl","ts","-reply","-in",str(token),"-text").decode()
+    m=re.search(r"^Time stamp: (\w{3})\s+(\d+) (\d\d):(\d\d):(\d\d)(?:\.\d+)? (\d{4}) GMT",out,re.M)
+    if not m:raise ValueError("no TSA genTime")
+    t=datetime.strptime(f"{m[1]} {m[2]} {m[3]}:{m[4]}:{m[5]} {m[6]}","%b %d %H:%M:%S %Y").replace(tzinfo=timezone.utc)
+    if not utc(c["issued"])<=t<=utc(c["target"])-timedelta(minutes=30):return False
+    save(d/"seal.json",{"timestamp":stamp(t),"challenge_file_sha256":rawhash(p.read_bytes()),"token_sha256":rawhash(token.read_bytes()),"authority":"DigiCert RFC 3161"})
+    return True
 def run():
     root=Path(git("rev-parse","--show-toplevel").decode().strip())
     now=datetime.now(timezone.utc)
@@ -89,6 +109,10 @@ def run():
     for p in sorted(OUT.glob("*/challenge.json")):
         c=json.loads(p.read_bytes());t=utc(c["target"])
         if (p.parent/"reveal.json").exists() or now<t:continue
+        try:
+            if not seal(p,c):continue
+        except Exception as exc:
+            print("seal unavailable:",p.parent.name,str(exc));continue
         w=window(relay,t,c["regions"])
         if w is not None and generated>=t:
             r=reveal(c,w,source,forecast_context(root,t))
@@ -103,10 +127,13 @@ def run():
     if not p.exists():
         c={"schema":SCHEMA,"mode":"prospective","issued":stamp(now),"target":stamp(target),"regions":list(REGIONS),"rows":7,"nonce":secrets.token_hex(32),"regularizer_kw2":"1","source":"EIA-930 aggregate regions","cadence_seconds":3600}
         save(p,c)
+    c=json.loads(p.read_bytes())
+    try:seal(p,c)
+    except Exception as exc:print("seal unavailable:",str(exc))
     items=[]
     for p in sorted(OUT.glob("*/challenge.json"),reverse=True):
         r=p.parent/"reveal.json"
-        items.append({"target":json.loads(p.read_bytes())["target"],"challenge":str(p.relative_to(ROOT)),"challenge_sha256":digest(json.loads(p.read_bytes())),"reveal":str(r.relative_to(ROOT)) if r.exists() else None,"missing":(p.parent/"missing.json").exists()})
+        items.append({"target":json.loads(p.read_bytes())["target"],"challenge":str(p.relative_to(ROOT)),"challenge_sha256":digest(json.loads(p.read_bytes())),"reveal":str(r.relative_to(ROOT)) if r.exists() else None,"missing":(p.parent/"missing.json").exists(),"seal":str((p.parent/"seal.json").relative_to(ROOT)) if (p.parent/"seal.json").exists() else None})
     index={"schema":SCHEMA,"records":items}
     (ROOT/"index.json").write_bytes(canonical(index)+b"\n")
 def test():
