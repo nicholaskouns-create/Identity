@@ -33,3 +33,6 @@ The quinary extension field K=F_(q^4) and T=F₅⊗NTT₂₅₆ are invertible r
 
 ## Evidence
 Independent JavaScript exact modular validation in this publication: rank computation; complementary projectors; 64 full-dimensional synthetic projection and recovery cases; exhaustive F7² pad census (49 secrets × 49 masks). The secrecy theorem for q=8380417 is proved algebraically; the independent executions verify its arithmetic construction. No secret keys or live cryptography are modified. The deterministic test generator is only for synthetic reproducible cases, not cryptography.
+
+## Additive extension · 15 December 2026
+[Algebraic lattice and protected-message secrecy](algebraic-closure/FORMALISM.md) — exact quadratic integer module, Minkowski basis and determinant, split modular transport, protected-sector one-time pad, explicit LWE reduction and native ML-KEM transport demonstration. Distinct evidence and assumptions; original theorem unchanged.
