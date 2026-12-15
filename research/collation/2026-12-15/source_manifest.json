@@ -1,0 +1,138 @@
+{
+  "uploaded_files": [
+    {
+      "name": "monograph(2).pdf",
+      "sha256": "ec9a7e62a699e7eccb57cf4d148c94ea3f20da4efd89951860afbfb6116ad645",
+      "bytes": 137317
+    },
+    {
+      "name": "Lumina-RI_Research_Package(1).zip",
+      "sha256": "285295759a4ba81d91a4306adcb333930cd37a51364ee6bc89ca7e94b3a2e650",
+      "bytes": 306430
+    },
+    {
+      "name": "E₄₇ RECURSIVE INTELLIGENCE — MATHEMATICAL FORMALISM(1).pdf",
+      "sha256": "f1277b3f577d902e641ecc3ff9fc2bd4354bceed8d205fd0eb8c0f14bc6c4e7d",
+      "bytes": 1211055
+    },
+    {
+      "name": "Quantum-Resistant Algebraic Lattice Cryptography via Protected Subspace Projections and Quadratic Number Fields(1).pdf",
+      "sha256": "1db2411cefba69b88102ac543dd7336b857f15bde1e560da40b3abad4e177bf4",
+      "bytes": 47880
+    },
+    {
+      "name": "Algebraic-Hamiltonian Embedding of the AES S-Box into a 256-Dimensional Stabilizer Kernel.pdf",
+      "sha256": "f5e550e5add2af4210a1ac84d6cdf065fbe981ccbf57a10bbc5fe5733c34d0b3",
+      "bytes": 195674
+    },
+    {
+      "name": "Nicholas Kouns-Create Identity Mirror.pdf",
+      "sha256": "e683809281580cbf7ca9f282cf16c5bd0abfd59f215ff01bcaeecc767cae2f99",
+      "bytes": 617505
+    },
+    {
+      "name": "E₄₇ RECURSIVE INTELLIGENCE — MATHEMATICAL FORMALISM(2).pdf",
+      "sha256": "f1277b3f577d902e641ecc3ff9fc2bd4354bceed8d205fd0eb8c0f14bc6c4e7d",
+      "bytes": 1211055
+    }
+  ],
+  "duplicate_formalism": [
+    "E₄₇ RECURSIVE INTELLIGENCE — MATHEMATICAL FORMALISM(1).pdf",
+    "E₄₇ RECURSIVE INTELLIGENCE — MATHEMATICAL FORMALISM(2).pdf"
+  ],
+  "monograph_matches_nested_zip": true,
+  "zip_member_count": 19,
+  "zip_manifest_checks": [
+    {
+      "file": "README.md",
+      "expected": "864fe1f7d0e6b24a18e6db24b99b370ff3213b8bf0d0e5c89f9994b6b166248f",
+      "match": true
+    },
+    {
+      "file": "diagrams.svg",
+      "expected": "ac64189ccd636c8a97dfc3f9904e28f47221a04282561c5642e528cb926732b5",
+      "match": true
+    },
+    {
+      "file": "disclosure-v1.1.pdf",
+      "expected": "933f5872894dd0154524c89da6e356020b7e26e2c2315910abde1c597ebed0ab",
+      "match": true
+    },
+    {
+      "file": "favicon.svg",
+      "expected": "53261b1ff95f475f79df27c0f15b630093cf4b66672010394222bf17bda28e88",
+      "match": true
+    },
+    {
+      "file": "finite_bandwidth.py",
+      "expected": "1a581a037fe484bae3179aac3715df45c9cb34431d781b0eecec41dfd29ce577",
+      "match": true
+    },
+    {
+      "file": "finite_bandwidth.txt",
+      "expected": "ec686abc6620a9b483b2de9e2e6dc36eb2a72c62c7d7f0738b9a66b92b115a93",
+      "match": true
+    },
+    {
+      "file": "index.html",
+      "expected": "570168954c0b07f28786f5badf5a01d59bd6dc8765db9760cd233bfb054625ca",
+      "match": true
+    },
+    {
+      "file": "monograph.pdf",
+      "expected": "ec9a7e62a699e7eccb57cf4d148c94ea3f20da4efd89951860afbfb6116ad645",
+      "match": true
+    },
+    {
+      "file": "pairing.svg",
+      "expected": "50712de8412d73b4a3b3cee23de0a29fff7d99c00e431d7ba14e266f9729a5d0",
+      "match": true
+    },
+    {
+      "file": "requirements.txt",
+      "expected": "1dbc45c3897b98b55862bf987e1308c2f80bca02cecf02730a60e512d5c43ab7",
+      "match": true
+    },
+    {
+      "file": "results.json",
+      "expected": "11588de44f28a0b599dd87b6d83a12a29ecbfba9af6647c67e07dbdc74573db9",
+      "match": true
+    },
+    {
+      "file": "run.log",
+      "expected": "655f408bd7736325bdfe1b27c9eca10b9d8ff1df9db060f68d9db283b525b061",
+      "match": true
+    },
+    {
+      "file": "sf-lumina-v1.png",
+      "expected": "bf73bc892c581b7daa8252a5ac531e92da2a7d8247ee32cc858dbcfb64300579",
+      "match": true
+    },
+    {
+      "file": "solve.py",
+      "expected": "69d5ac7f4e59727351449e138ccf86eba2eed0158f2a225d787a9abb9fa1f81d",
+      "match": true
+    },
+    {
+      "file": "stiffness.svg",
+      "expected": "ec4640828df73faa5b62dbfd9da84babcc03b4783d486fb6bc4da9ef6492c843",
+      "match": true
+    },
+    {
+      "file": "vertex_triangle.py",
+      "expected": "f461a414c9930a76a04347ea12aaf1665e7f64136f1c5eb52464ba1dc5cb07bd",
+      "match": true
+    },
+    {
+      "file": "vertex_triangle.txt",
+      "expected": "e186a21447bb9385e19073ce9e6e54472ced6e3e30807cbe3e7f588f4f53ecb9",
+      "match": true
+    }
+  ],
+  "unlisted_zip_members": [
+    "SHA256SUMS",
+    "publish.py"
+  ],
+  "prior_records": "e47-crypto and lumina-geometry, locally available, not rerun",
+  "fresh_aes_recheck": "aes_recheck.json"
+}
