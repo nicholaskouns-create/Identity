@@ -1,0 +1,51 @@
+name: Phonon Continuity share card
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'grid/inertial-cryptography/phonon/og.svg'
+      - '.github/workflows/phonon-share.yml'
+permissions:
+  contents: write
+concurrency:
+  group: phonon-share
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install cairosvg pillow
+      - name: Render and validate dedicated social PNG
+        run: |
+          python - <<'PY'
+          import cairosvg
+          from PIL import Image
+          from pathlib import Path
+          p=Path('grid/inertial-cryptography/phonon')
+          cairosvg.svg2png(url=str(p/'og.svg'),write_to=str(p/'og.png'),output_width=1200,output_height=630)
+          with Image.open(p/'og.png') as im:
+              assert im.size==(1200,630) and im.format=='PNG'
+              im.verify()
+          assert 'phonon/og.png' in (p/'index.html').read_text()
+          PY
+      - name: Publish only share raster
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add grid/inertial-cryptography/phonon/og.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish Phonon Continuity 1200x630 social card'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
