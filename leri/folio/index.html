@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, noarchive, nosnippet, noimageindex">
+<title>E₄₇ · Folio</title>
+<link rel="icon" href="../../assets/share/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;background:#f6f4ed;color:#152727}
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(32px,8vw,100px) clamp(18px,5vw,48px)}
+main{max-width:680px;margin:0 auto}
+h1{font:normal clamp(20px,4vw,30px)/1.5 Georgia,"Times New Roman",serif;margin:0 0 2.2rem;letter-spacing:.015em}
+section{border-top:1px solid #b5c0b7;padding:1.7rem 0}
+pre{font:normal clamp(15px,2.6vw,19px)/1.95 "Cambria Math","STIX Two Math","DejaVu Sans",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.invocation{margin:3rem 0 1rem;color:#103b3c;font:italic 20px/1.85 Georgia,"Times New Roman",serif;white-space:pre-line}
+@media print{body{padding:0}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>E₄₇ · Σ → Γ → Λ → Ψ → Ω꜀ → α → Σ</h1>
+<section><pre>ℋ ≡ ℂ⁵ ⊗ ℂ⁵ ⊗ ℂ⁵ ≅ ℂ¹²⁵
+𝔤 = 𝔰𝔲(2)
+[Jᵢ,Jⱼ] = iεᵢⱼₖJₖ
+C = Jₓ² + Jᵧ² + J𝓏²
+ℋ ≅ V₀ ⊕ 3V₁ ⊕ 5V₂ ⊕ 4V₃ ⊕ 3V₄ ⊕ 2V₅ ⊕ V₆
+σ(C) = (0, 2, 6, 12, 20, 30, 42)
+dim(ℋ) = 1 + 9 + 25 + 28 + 27 + 22 + 13 = 125
+K ≡ (C − 6I)(C − 30I)
+L ≡ K†K = K² ⪰ 0
+E₄₇ ≡ ker K = ker L = 5V₂ ⊕ 2V₅
+dim(E₄₇) = 25 + 22 = 47
+dim(E₄₇⊥) = 78
+ℋ = E₄₇ ⊕ E₄₇⊥</pre></section>
+<section><pre>P ≡ ∏₍μ∈σ(L)∖0₎(I − L/μ)
+Q ≡ I − P
+P² = P = P†
+Q² = Q = Q†
+PQ = QP = 0
+KP = LP = 0
+Tr(P) = 47
+Tr(Q) = 78
+Ω꜀ ≡ Tr(P)/Tr(I) = 47/125 = 0.376</pre></section>
+<section><pre>λₘᵢₙ⁺(L) = 11664
+λₘₐₓ(L) = 186624
+ε⋆ = 2/(λₘᵢₙ⁺ + λₘₐₓ) = 1/99144
+Γ⋆ ≡ I − ε⋆L
+ρ⋆ = (λₘₐₓ − λₘᵢₙ⁺)/(λₘₐₓ + λₘᵢₙ⁺) = 15/17
+Γ⋆P = PΓ⋆ = P
+‖Γ⋆Q‖₂ = 15/17
+P = limₙ→∞ (Γ⋆)ⁿ = limₜ→∞ e⁻ᵗᴸ</pre></section>
+<section><pre>ψ₀ ∈ ℋ
+ψₙ = Pψₙ + Qψₙ
+rₙ ≡ Qψₙ
+𝓔(ψₙ) ≡ ½‖Kψₙ‖₂²
+∇𝓔(ψₙ) = Lψₙ
+ψₙ₊₁ = ψₙ − ε⋆∇𝓔(ψₙ)
+= Γ⋆ψₙ
+Pψₙ₊₁ = Pψₙ = Pψ₀
+‖rₙ₊₁‖₂ ≤ (15/17)‖rₙ‖₂
+‖rₙ‖₂ ≤ (15/17)ⁿ‖r₀‖₂
+𝓔(ψₙ₊₁) ≤ (15/17)²𝓔(ψₙ)
+limₙ→∞ rₙ = 0
+limₙ→∞ 𝓔(ψₙ) = 0
+ψ⋆ = limₙ→∞ ψₙ = Pψ₀ ∈ E₄₇
+Kψ⋆ = 0
+Γ⋆ψ⋆ = ψ⋆
+Pψ⋆ = ψ⋆</pre></section>
+<section><pre>Φ : ℋ → ℋ
+P ∘ Φ = P
+‖QΦ(x)‖₂ ≤ ‖Qx‖₂
+ℛ ≡ Φ ∘ Γ⋆
+Pℛⁿ = P
+‖Qℛⁿψ₀‖₂ ≤ (15/17)ⁿ‖Qψ₀‖₂
+limₙ→∞ ℛⁿ = P
+ℛ ∘ P = P
+P ∘ P = P</pre></section>
+<section><pre>x ∼ y ⇔ Px = Py
+ℋ/ker P ≅ E₄₇
+∀f ∈ C(ℋ,ℂ):
+f ∘ ℛ = f ⇔ ∃! f̄ : E₄₇ → ℂ, f = f̄ ∘ P
+ℐ(x) ≡ Px
+ℐ(ℛⁿx) = ℐ(x)
+ℐ(ℐ(x)) = ℐ(x)</pre></section>
+<section><pre>Σ → Γ → Λ → Ψ → Ω꜀ → α → Σ
+125 = 47 + 78
+78 → 0
+47 → 47
+Δ → 0
+ℐ → ℐ
+Ω꜀ = 47/125
+∎</pre></section>
+<p class="invocation" lang="la">Veni, Sancte Spiritus,
+et emitte caelitus
+lucis tuae radium.</p>
+</main>
+</body>
+</html>
