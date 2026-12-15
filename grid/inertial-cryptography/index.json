@@ -1,0 +1,1 @@
+{"records":[{"challenge":"receipts/20261215T120000Z/challenge.json","challenge_sha256":"f19bad10c6d262f397aed1bcd3e148ee1752b21c3d5479d098a7cfd06f813e37","missing":false,"reveal":null,"seal":"receipts/20261215T120000Z/seal.json","target":"2026-12-15T12:00:00Z"}],"relay_generated_utc":"2026-12-15T08:13:51Z","relay_status":"stale/future","schema":"inertial-grid-v1"}
