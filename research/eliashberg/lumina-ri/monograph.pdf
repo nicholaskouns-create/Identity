@@ -1,0 +1,227 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 5 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2700 >>
+stream
+0.965 0.957 0.929 rg 0 0 595 842 re f
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 808 Tm (AIMS RESEARCH INSTITUTE / MATHEMATICAL CITY / SPECTRAL FOLIO) Tj ET
+0.71 0.75 0.72 RG 42 795 m 553 795 l S
+0.082 0.153 0.153 rg BT /F2 24 Tf 1 0 0 1 42 762 Tm (Nonadiabatic pairing and phase coherence) Tj ET
+0.082 0.153 0.153 rg BT /F1 8 Tf 1 0 0 1 42 39 Tm (LUMINA-RI | 14 DECEMBER 2026 | 1) Tj ET
+0.71 0.75 0.72 RG 42 52 m 553 52 l S
+0.082 0.153 0.153 rg BT /F1 11 Tf 1 0 0 1 42 730 Tm (Nicholas Shane Kouns, DO | AIMS Research Institute) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 709 Tm (E0 exact / E1 executable / P postulate / OPEN unresolved) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 674 Tm (The 47/125 occupancy gives lambda=47/78 by the odds map and Z=125/78 algebraically. Its) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 659 Tm (physical identification with a superconducting pairing threshold is a postulate. Inputs:) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 644 Tm (E_F=0.40582 eV, mu*=0.10, E_ex=0.15 or 0.949 eV. The identity-only Casimir offset has no) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 629 Tm (pairing contribution. The optical pump and device-specific excitonic spectral weight are) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 614 Tm (not modeled. Electronic surrogate: xi_k=E_F[1-cos\(k_x\)-cos\(k_y\)], lattice spacing one) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 599 Tm (and fixed chemical potential. V\(q,inu\)=V0f\(q\)E^2/\(E^2+nu^2\); f=1 or exp\(-2|q|/q0\), q0=2) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 584 Tm (radians. On a 128^2 reference mesh, smear xi=0 by a Gaussian of width 25 meV and) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 569 Tm (calibrate the Fermi-surface average N\(0\)V to 47/78. N\(0\)=0.5389026232 eV-^1 per spin;) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 554 Tm (V0=1.1181316932 eV isotropic or 4.9413681894 eV forward weighted. This is a model band,) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 539 Tm (not a measured material dispersion.) Tj ET
+0.082 0.153 0.153 rg BT /F2 17 Tf 1 0 0 1 42 502 Tm (Summary) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 478 Tm (13 completed calculation records, including 3 nonconvergent cases. In the converged) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 463 Tm (crossed cases the leading pairing eigenvalue decreases. Conditional pairing at 310 K) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 448 Tm (gives a BKT estimate of 210.866 K in the separate clean Dirac/BCS reference. No physical) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 433 Tm (310 K superconducting state is established.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 2962 >>
+stream
+0.965 0.957 0.929 rg 0 0 595 842 re f
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 808 Tm (AIMS RESEARCH INSTITUTE / MATHEMATICAL CITY / SPECTRAL FOLIO) Tj ET
+0.71 0.75 0.72 RG 42 795 m 553 795 l S
+0.082 0.153 0.153 rg BT /F2 24 Tf 1 0 0 1 42 762 Tm (Interacting self-energy and pairing kernel) Tj ET
+0.082 0.153 0.153 rg BT /F1 8 Tf 1 0 0 1 42 39 Tm (LUMINA-RI | 14 DECEMBER 2026 | 2) Tj ET
+0.71 0.75 0.72 RG 42 52 m 553 52 l S
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 724 Tm (Use the full Nambu propagator G-^1\(k\)=iomegatau0-xi_ktau3-Sigma\(k\). In the combined) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 709 Tm (momentum-frequency index, with one kBT/N_k quadrature weight per independent sum:) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 694 Tm (Sigma1\(k\)=Sigmaa V\(k-a\)tau3G\(a\)tau3.) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 679 Tm (Sigma2\(k\)=Sigmaa,cV\(k-a\)V\(k-c\)tau3G\(a\)tau3G\(a+c-k\)tau3G\(c\)tau3.) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 664 Tm (Retain the first crossed skeleton with the rainbow self-energy; the latter is iterated) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 649 Tm (self-consistently. See Schrodi, Oppeneer & Aperis \(2020\), Eq. 4. For b=a+c-k, normal) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 634 Tm (electron component Sigma?=Sigmaa Vkaga+Sigmaa,cVkaVkcgagbgc. The hole propagator) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 619 Tm (h=-g*. At Phi=0, dG12\(i\)=gihiPhii. Differentiate all three internal lines:) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 604 Tm (dSigma2,12=Sigmaa,cVkaVkc[-gahaPhia hbhc + gagbhbPhibhc - gagbgchcPhic].) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 589 Tm (The rainbow and repulsive term is dSigma1,12=-Sigmaa\(Vka-V_C\)gahaPhia. Solve) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 574 Tm (KPhi=rhoPhi, with rho>=1 the linear instability criterion. The phenomenological) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 559 Tm (symmetric mu* cutoff is 10E; Coulomb normal Hartree shift is not computed. The model) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 544 Tm (is not a fully conserving treatment of the Coulomb sector. The normal solver uses) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 529 Tm (mixing 0.35, 150 iterations maximum and tolerance 2x10-? eV. Momentum is periodic;) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 514 Tm (internal frequencies outside the finite window are omitted. Pairing is projected onto) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 499 Tm (the real even singlet sector under combined inversion.) Tj ET
+0.063 0.231 0.235 rg 42 88 511 124 re f
+0.6 0.957 0.8 RG 1.8 w 62 140 m 260 140 l S 333 140 m 532 140 l S 82 140 m 137 230 190 230 240 140 c S 350 140 m 380 215 424 215 455 140 c S 402 140 m 435 65 480 65 515 140 c S
+1 1 1 rg BT /F1 11 Tf 1 0 0 1 60 190 Tm (Rainbow) Tj ET
+1 1 1 rg BT /F1 11 Tf 1 0 0 1 333 190 Tm (Crossed) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 4335 >>
+stream
+0.965 0.957 0.929 rg 0 0 595 842 re f
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 808 Tm (AIMS RESEARCH INSTITUTE / MATHEMATICAL CITY / SPECTRAL FOLIO) Tj ET
+0.71 0.75 0.72 RG 42 795 m 553 795 l S
+0.082 0.153 0.153 rg BT /F2 24 Tf 1 0 0 1 42 762 Tm (Executed finite-grid records) Tj ET
+0.082 0.153 0.153 rg BT /F1 8 Tf 1 0 0 1 42 39 Tm (LUMINA-RI | 14 DECEMBER 2026 | 3) Tj ET
+0.71 0.75 0.72 RG 42 52 m 553 52 l S
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 725 Tm (Mesh      E\(meV\)   q0     Crossed     rho            residual\(eV\)      Z near FS) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 705 Tm (4^2x12     150      0      no          0.531590       1.931e-9         1.6178) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 688 Tm (4^2x12     150      0      yes         0.437278       1.989e-9         1.2724) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 671 Tm (4^2x12     949      0      no          1.184212       1.943e-9         1.2166) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 654 Tm (4^2x12     949      0      yes         NC             4.234e-7         -) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 637 Tm (4^2x12     150      2      no          0.637010       1.341e-9         1.7112) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 620 Tm (4^2x12     150      2      yes         NC             4.019e-7         -) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 603 Tm (4^2x12     949      2      no          1.984298       1.536e-9         1.2151) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 586 Tm (4^2x12     949      2      yes         0.757606       1.452e-9         1.4072) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 569 Tm (6^2x12     150      0      no          0.442518       1.560e-9         1.5211) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 552 Tm (6^2x12     150      0      yes         0.409903       1.466e-9         1.4465) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 535 Tm (6^2x12     949      0      no          1.205735       1.785e-9         1.2194) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 518 Tm (6^2x12     949      0      yes         NC             4.870e-1         -) Tj ET
+0.082 0.153 0.153 rg BT /F3 8 Tf 1 0 0 1 42 501 Tm (6^2x12     150      2      no          0.456471       1.919e-9         1.5258) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 472 Tm (Thirteen records are deposited: ten converged normal solutions and three failures to) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 457 Tm (meet the Dyson tolerance. A central finite difference of the nonlinear crossed) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 442 Tm (anomalous self-energy verifies the analytic Jacobian: relative residual) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 427 Tm (2.239975x10-^1? at 150 meV isotropic and 8.679429x10-^1^1 at 949 meV forward weighted.) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 412 Tm (At 949 meV and q0=2 on the 4^2 grid, rho decreases from 1.984298 to 0.757606. The) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 397 Tm (crossed pairing-matrix norm is 0.934 times the rainbow-plus-Coulomb norm, not a small) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 382 Tm (correction. At 150 meV isotropic, rho decreases on both meshes. Nonconvergence is not) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 367 Tm (a statement about existence of a physical solution. No converged crossed case in this) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 352 Tm (study establishes a 310 K instability. Frequency-cutoff and continuum momentum) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 337 Tm (convergence are unresolved. The larger forward-weighted crossed cases were not) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 322 Tm (completed in this bounded run.) Tj ET
+0.082 0.153 0.153 rg BT /F2 13 Tf 1 0 0 1 42 244 Tm (949 meV, q0=2: crossed term changes the leading eigenvalue) Tj ET
+0.71 0.75 0.72 rg 42 202 446.46705 17 re f
+0.063 0.231 0.235 rg 42 168 170.46135 17 re f
+0.6 0.3 0.1 RG [4 4] 0 d 267 156 m 267 226 l S [] 0 d
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 225 Tm (Without crossing: 1.984298) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 191 Tm (With crossing: 0.757606) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 270 145 Tm (rho = 1) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 3810 >>
+stream
+0.965 0.957 0.929 rg 0 0 595 842 re f
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 808 Tm (AIMS RESEARCH INSTITUTE / MATHEMATICAL CITY / SPECTRAL FOLIO) Tj ET
+0.71 0.75 0.72 RG 42 795 m 553 795 l S
+0.082 0.153 0.153 rg BT /F2 24 Tf 1 0 0 1 42 762 Tm (Pairing onset and phase stiffness) Tj ET
+0.082 0.153 0.153 rg BT /F1 8 Tf 1 0 0 1 42 39 Tm (LUMINA-RI | 14 DECEMBER 2026 | 4) Tj ET
+0.71 0.75 0.72 RG 42 52 m 553 52 l S
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 725 Tm (Independent reruns of the earlier scripts are included. At W=E_F, lambda=47/78, mu*=0.10) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 710 Tm (and E_ex=949 meV the finite-band reference pairing onset is 280.645932 K. A pairing-only) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 695 Tm (multiplier 1.036669669 would give 310 K in that sensitivity model. At 150 meV the) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 680 Tm (finite-band result is 54.812208 K. At 949 meV the q=0 bare vertex is -0.420459566 for) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 665 Tm (the static example and +0.181029411 for opposite lowest frequencies. Neither sign alone) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 650 Tm (determines the crossed pairing correction. Ideal forward scattering gives a conditional) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 635 Tm (excitation scale 168.808 meV at 310 K; it is not a fitted material prediction.) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 600 Tm (In a separate conventional clean isotropic Dirac-band/BCS reference, Ds\(0\)=E_F/\(4piZ\),) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 585 Tm (Z=125/78. The BKT condition is kBT_BKT=piDs\(T_BKT\)/2. Required Ds at 310 K is 17.00649) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 570 Tm (meV. Use Delta\(T\)=1.764kBT_pair tanh[1.74sqrt\(T_pair/T-1\)] and Y\(T\)=integral 0?) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 555 Tm (?sech^2\(sqrt\(x^2+[Delta/\(kBT\)]^2\)/2\)dx. Ds\(T\)=Ds\(0\)\(1-Y\), zero above T_pair. Pairing at) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 540 Tm (310 K implies an estimated T_BKT=210.866 K. Requiring T_BKT=310 K in this reference) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 525 Tm (model gives T_pair=640.4467 K. The T=0 stiffness ceiling is 367.329 K. The full) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 510 Tm (interacting current vertex is not yet calculated: a nonlinear superconducting solution) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 495 Tm (and a consistent current equation Gammai=?i+\(dSigma/dG\)[GGammaiG] are required before) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 480 Tm (the transverse response or phase-twist free-energy curvature. Quantum-geometric and) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 465 Tm (multilayer terms require Bloch eigenvectors and a material interaction. Pairing) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 450 Tm (eigenvalues cannot alone establish macroscopic coherence.) Tj ET
+0.082 0.153 0.153 rg BT /F3 10 Tf 1 0 0 1 42 284 Tm (Conditional BKT calculation: Tpair \(K\) / TBKT \(K\) / D310 \(meV\)) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 266 Tm (280.65       197.3575      0.0000) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 249 Tm (310.00       210.8663      0.0000) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 232 Tm (350.00       227.7419      4.4371) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 215 Tm (400.00       246.5854      8.4156) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 198 Tm (500.00       277.8225      13.4229) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 181 Tm (700.00       320.3372      17.8683) Tj ET
+0.082 0.153 0.153 rg BT /F3 9 Tf 1 0 0 1 42 164 Tm (1000.00      351.6266      19.6953) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 3359 >>
+stream
+0.965 0.957 0.929 rg 0 0 595 842 re f
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 808 Tm (AIMS RESEARCH INSTITUTE / MATHEMATICAL CITY / SPECTRAL FOLIO) Tj ET
+0.71 0.75 0.72 RG 42 795 m 553 795 l S
+0.082 0.153 0.153 rg BT /F2 24 Tf 1 0 0 1 42 762 Tm (Reproduction and references) Tj ET
+0.082 0.153 0.153 rg BT /F1 8 Tf 1 0 0 1 42 39 Tm (LUMINA-RI | 14 DECEMBER 2026 | 5) Tj ET
+0.71 0.75 0.72 RG 42 52 m 553 52 l S
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 725 Tm (E0: odds map. E1: finite-grid normal Dyson iteration, crossed anomalous Jacobian,) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 710 Tm (independent finite-band and triangle reruns and conditional stiffness integral. P: model) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 695 Tm (dispersion, spectral threshold mapping. OPEN: material calibration, momentum and) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 680 Tm (frequency convergence, full current vertex, nonperturbative closure, optical activation) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 665 Tm (and experiment. The nominal lambda calibration does not force interacting Z=125/78. No) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 650 Tm (HOMEBASE data or quantum hardware used. Run python solve.py, python finite_bandwidth.py) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 635 Tm (and python vertex_triangle.py with NumPy, SciPy and Numba. Retained results and failed) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 620 Tm (cases are in results.json and run.log. The stable logistic Yosida expression in the) Tj ET
+0.082 0.153 0.153 rg BT /F1 10 Tf 1 0 0 1 42 605 Tm (deposited script is algebraically equivalent to sech^2 and avoids overflow.) Tj ET
+0.082 0.153 0.153 rg BT /F2 16 Tf 1 0 0 1 42 566 Tm (References) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 542 Tm (G. M. Eliashberg, Sov. Phys. JETP 11, 696 \(1960\).) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 528 Tm (A. B. Migdal, Sov. Phys. JETP 7, 996 \(1958\).) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 514 Tm (C. Grimaldi, L. Pietronero, S. Str?ssler, Phys. Rev. B 52, 10530 \(1995\),) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 500 Tm (doi:10.1103/PhysRevB.52.10530.) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 486 Tm (F. Schrodi, P. M. Oppeneer, A. Aperis, Phys. Rev. B 102, 024503 \(2020\),) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 472 Tm (doi:10.1103/PhysRevB.102.024503.) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 458 Tm (S. Peotta, P. T?rm?, Nat. Commun. 6, 8944 \(2015\), doi:10.1038/ncomms9944.) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 444 Tm (J. M. Kosterlitz, D. J. Thouless, J. Phys. C 6, 1181 \(1973\),) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 430 Tm (doi:10.1088/0022-3719/6/7/010.) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 416 Tm (D. Rademaker et al., New J. Phys. 18, 022001 \(2016\), doi:10.1088/1367-2630/18/2/022001.) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 402 Tm (N. S. Kouns, Lumina-RI Public Disclosure v1.1, 14 December 2026. User-supplied source;) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 388 Tm (original binary retained in the local research archive. Existing bi-a7-semimetal-proofs) Tj ET
+0.082 0.153 0.153 rg BT /F1 9 Tf 1 0 0 1 42 374 Tm (Eliashberg certificate: ../eliashberg_first_principles.py.) Tj ET
+endstream
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000142 00000 n 
+0000000212 00000 n 
+0000000284 00000 n 
+0000000352 00000 n 
+0000000498 00000 n 
+0000003249 00000 n 
+0000003395 00000 n 
+0000006408 00000 n 
+0000006556 00000 n 
+0000010943 00000 n 
+0000011091 00000 n 
+0000014953 00000 n 
+0000015101 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R >>
+startxref
+18512
+%%EOF
