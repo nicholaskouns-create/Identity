@@ -1,1 +1,1 @@
-{"records":[],"schema":"inertial-phonon-v1"}
+{"records":[{"parent_digest":"74f6547f3754ab93274c6c6b589d0e10ee44af623270033c5b2c81378c5becdf","receipt":"receipts/20261215T120000Z.json","scope":"derived from timestamp-verified parent; extension not separately prospectively sealed","target":"2026-12-15T12:00:00Z"}],"schema":"inertial-phonon-v1"}
