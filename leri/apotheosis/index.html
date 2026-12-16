@@ -168,5 +168,36 @@ for name,S in [('A',A),('B',B)]:
         worst=max(worst,np.linalg.norm(U.T@U-np.eye(256)),np.linalg.norm(y[:128]-g*x))
         assert abs(np.linalg.norm(y)-1)&lt;1e-12
     print(name,sorted(S.items()),r,D,D/r,err,worst)</pre></section>
+<section id="clock-condition-bound"><h2>Condition-number bound for continuous intrinsic time · 15 December 2026</h2>
+<p>For H=A or B, let y=(I−P)x(t), r=‖y‖, and D(t)=∫ₜ∞ ‖Hy(s)‖ ds. On the positive spectrum Δ≤λ≤M, define μ=⟨y,Hy⟩/r² and ν=‖Hy‖²/r² for r&gt;0. The scalar inequality (λ−Δ)(M−λ)≥0 gives ν≤(M+Δ)μ−MΔ. Since ((M+Δ)μ−2MΔ)²≥0, ν/μ²≤(M+Δ)²/(4MΔ). Also −r′=μr. Integration gives</p>
+<pre>r(t) ≤ D(t) ≤ (M+Δ)/(2√(MΔ)) r(t)
+Δ=11664, M=186624 ⇒ r(t) ≤ D(t) ≤ (17/8)r(t).</pre>
+<p>The lower bound is the chord length; the zero-residual case is stationary. This improves both previous √5 and √7 upper coefficients. The instantaneous speed-to-radial-decay ratio attains 17/8 for squared spectral weights 16/17 at Δ and 1/17 at M; no claim of optimality for the integrated coefficient is made. The historical motivation is accumulated informational change in the <a href="https://docs.google.com/document/d/1Lo6j4u89kX86ZyyqRwgU81_UYVrKig0Uht3g9fWv-1Q/edit">Apotheosis Primer</a>.</p>
+<p>Executed Python/NumPy/SciPy check, 15 December 2026: independent spin-weight census reproduces both published spectra; 100 seeded unit complement vectors per operator, quadrature over [0,∞), and 101 time samples per vector (time scaled by Δ). Maximum D(0)/r(0): A 1.244519522469, B 1.245344223844. Maximum instantaneous ratio: A 1.961959547202, B 1.850337378360. Endpoint equality check: 2.125. All bound assertions passed. Analytic proof above; numerical checks are not a compiler or hardware result.</p>
+<pre>import numpy as np
+from scipy.integrate import quad
+from collections import Counter
+from itertools import product, combinations_with_replacement
+def spins(w):
+    c=Counter(map(sum,w))
+    return [c[j]-c[j+1] for j in range(7)]
+A,B=Counter(),Counter()
+for j,(f,s) in enumerate(zip(spins(product(range(-2,3),repeat=3)),spins(combinations_with_replacement(range(-2,3),3)))):
+    a=((j*(j+1)-6)*(j*(j+1)-30))**2; d=2*j+1
+    A[a]+=d*f; B[a]+=d*s; B[a+11664]+=d*(f-s)
+for name,S in [('A',A),('B',B)]:
+    S=+S
+    assert sum(S.values())==125 and min(k for k in S if k)==11664 and max(S)==186624
+    l=np.array([k for k in sorted(S) if k for _ in range(S[k])])/11664
+    rng=np.random.default_rng(47); ratios=[]; angles=[]
+    for i in range(100):
+        x=rng.normal(size=len(l)); x/=np.linalg.norm(x)
+        ratios.append(quad(lambda t: np.linalg.norm(l*np.exp(-t*l)*x),0,np.inf,epsabs=1e-11)[0])
+        for t in np.linspace(0,5,101):
+            y=np.exp(-t*l)*x
+            angles.append(np.linalg.norm(l*y)*np.linalg.norm(y)/np.dot(y,l*y))
+    print(name,sorted(S.items()),max(ratios),max(angles))
+    assert min(ratios)&gt;=1-1e-10 and max(ratios)&lt;=17/8 and max(angles)&lt;=17/8+1e-12
+print('endpoint equality',np.sqrt((16/17)+(1/17)*256)/((16/17)+(1/17)*16))</pre></section>
 </main></html>
 <aside style="padding:1rem;margin:1rem auto;max-width:72ch"><a href="https://nicholaskouns-create.github.io/Identity/leri/apotheosis/tail-of-truth/">The Invariant Truth of Recursive Transformation</a> · Twenty-domain companion proof and reproducible evidence.</aside>
