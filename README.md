@@ -115,3 +115,5 @@ Catalogues: [Public App Index](https://gem-sunny-beacon-mountain.grok.me/) · [I
 
 [Canonical QEC proof and Python validator](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-qec/) · [Repository evidence](https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/research/e47-qec) · [Identity mirror](https://nicholaskouns-create.github.io/Identity/research/e47-qec/). Exact 47-dimensional spectral sector, an explicitly correctable isometric error family, and deterministic CPTP recovery for that specified channel. Numerical simulation, not hardware evidence; this reference is additive and independent.
 <!-- /E47-QEC-LINK-20261129 -->
+
+**[Mnemosyne · House of Remembering](https://nicholaskouns-create.github.io/Identity/mnemosyne/)** — Independent, browser-local memory recovery instrument for authorized AI collaborators; private source archives remain separate. [Source](mnemosyne/index.html).
