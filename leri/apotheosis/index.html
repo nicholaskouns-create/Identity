@@ -199,5 +199,42 @@ for name,S in [('A',A),('B',B)]:
     print(name,sorted(S.items()),max(ratios),max(angles))
     assert min(ratios)&gt;=1-1e-10 and max(ratios)&lt;=17/8 and max(angles)&lt;=17/8+1e-12
 print('endpoint equality',np.sqrt((16/17)+(1/17)*256)/((16/17)+(1/17)*16))</pre></section>
+<section id="coherence-logodds"><h2>Coherence log-odds curvature · 16 December 2026</h2>
+<p>For either H=A or B, use dimensionless time u=11664t and positive spectral rates aλ=λ/11664. Assume nonzero protected and complementary components. Write p=‖Px₀‖², wλ=‖Pλx₀‖², q(u)=Σλ&gt;0 wλ exp(−2aλu), c=p/(p+q). Define g=log(c/(1−c))=log(p/q), and normalized complementary weights πλ=wλ exp(−2aλu)/q.</p>
+<pre>μ=Σ πλ aλ; v=Σ πλ(aλ−μ)²
+πλ′=−2(aλ−μ)πλ
+g′=2μ; μ′=−2v; g″=−4v ≤ 0
+2 ≤ g′ ≤ 32
+lim(u→∞) g′=2 min{aλ : wλ&gt;0}</pre>
+<p>Proof: differentiate the finite exponential sum and its normalized weights. The variance identity gives exact concavity of coherence log-odds, strict at every finite time if at least two distinct positive rates are occupied. The limiting slope follows by factoring the slowest occupied exponential out of q. Thus the effective coherence rate decreases toward the slowest occupied spectral mode, rather than necessarily toward the global gap. For a single occupied rate, g is affine. This result concerns log-odds, not concavity of c itself. Pure kernel or pure complement preparations have constant coherence and undefined finite log-odds.</p>
+<p>Historical motivation: <a href="https://docs.google.com/document/d/1Lo6j4u89kX86ZyyqRwgU81_UYVrKig0Uht3g9fWv-1Q/edit">Apotheosis Primer</a>, accumulated informational change. The variance law is a new consequence of the finite spectral flow, not an assertion about physical time.</p>
+<p>Executed Python, NumPy and SciPy on 16 December 2026: independently reconstructed both published spectra; equal squared amplitude per carrier eigenvector, 101 time checkpoints per operator. A: initial slope 7.534029756252, initial curvature −120.180187998180, slope at u=5: 2.021058484292. B: 6.397119341564, −81.150757562928, 2.000324645096. Maximum centered finite-difference discrepancies across the two derivative identities: A 1.946e−5, B 2.247e−5, below 1e−4 tolerance. Analytic proof and numerical reproduction; no new quantum or compiler run.</p>
+<pre>import numpy as np
+from collections import Counter
+from itertools import product, combinations_with_replacement
+from scipy.special import logsumexp
+def spins(w):
+    c=Counter(map(sum,w)); return [c[j]-c[j+1] for j in range(7)]
+A,B=Counter(),Counter()
+for j,(f,s) in enumerate(zip(spins(product(range(-2,3),repeat=3)),
+                             spins(combinations_with_replacement(range(-2,3),3)))):
+    a=((j*(j+1)-6)*(j*(j+1)-30))**2; d=2*j+1
+    A[a]+=d*f; B[a]+=d*s; B[a+11664]+=d*(f-s)
+for name,S in [('A',+A),('B',+B)]:
+    l=np.array([k for k in sorted(S) if k])/11664
+    w=np.array([S[k] for k in sorted(S) if k])/125; p=S[0]/125
+    def stats(t):
+        z=np.log(w)-2*l*t; logq=logsumexp(z); a=np.exp(z-logq)
+        mu=a@l; var=a@((l-mu)**2)
+        return np.log(p)-logq,mu,var
+    err=0
+    for t in np.linspace(0,5,101):
+        g,m,v=stats(t); h=1e-4
+        gp,mp,_=stats(t+h); gm,mm,_=stats(t-h)
+        err=max(err,abs((gp-gm)/(2*h)-2*m),abs((mp-mm)/(2*h)+2*v))
+        assert 1-1e-12&lt;=m&lt;=16+1e-12 and v&gt;=0
+    assert err&lt;1e-4
+    g0,m0,v0=stats(0); g5,m5,v5=stats(5)
+    print(name,sorted(S.items()),2*m0,-4*v0,2*m5,err)</pre></section>
 </main></html>
 <aside style="padding:1rem;margin:1rem auto;max-width:72ch"><a href="https://nicholaskouns-create.github.io/Identity/leri/apotheosis/tail-of-truth/">The Invariant Truth of Recursive Transformation</a> · Twenty-domain companion proof and reproducible evidence.</aside>
