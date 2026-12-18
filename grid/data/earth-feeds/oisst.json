@@ -1,1 +1,1 @@
-{"status":"unavailable","fetched_at":"2026-12-18T12:39:25.960267+00:00","reason":"URLError: <urlopen error _ssl.c:994: The handshake operation timed out>"}
+{"status":"unavailable","fetched_at":"2026-12-18T17:54:23.498200+00:00","reason":"HTTPError: HTTP Error 403: "}
