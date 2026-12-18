@@ -12,12 +12,14 @@ Cross-reference of every receipt, page, and formal artifact. Evidence tiers foll
 | Algebraic factorization stubs | Kernel-accepted (Lean) | `leri/universal-invariant/formal/*.lean` | Lean 4.35.0 compilation 2026-11-28 | 21ced3e |
 | LERI exact arithmetic | Kernel-accepted (Lean) | `leri/formal/LERI_Exact.lean` | Lean 4.35.0 compilation 2026-11-28 | 21ced3e |
 | Full-matrix B / E5 / dilation | Numerical | `leri/validate.py` | `leri/results.txt` | existing |
+| QUALIA — KKP-R | Numerical + exact rational subset | `leri/qualia/FORMALISM.md` | `leri/qualia/qualia_validation_receipt.json`, `leri/qualia/qualia_audit_receipt.json` | this update |
 
 ## Live pages
 - https://nicholaskouns-create.github.io/Identity/leri/
 - https://nicholaskouns-create.github.io/Identity/leri/apotheosis/
 - https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/
 - https://nicholaskouns-create.github.io/Identity/leri/index-validations.html
+- https://nicholaskouns-create.github.io/Identity/leri/qualia/
 
 ## Machine-readable packet
 `leri/evidence-index.json`

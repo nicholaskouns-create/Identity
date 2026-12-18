@@ -1,0 +1,13 @@
+{
+  "schema": "qualia-supplement-v1",
+  "seed": 470126,
+  "cases": 256,
+  "exact_reconciliation_checks": 256,
+  "general_partial_swap_max_residual": 2.237726045655905e-16,
+  "commuting_partial_swap_max_residual": 2.237726045655905e-16,
+  "noncommuting_omission_max_error": 0.20580399337120234,
+  "unitarity_max_residual": 2.220446049250313e-16,
+  "trace_max_residual": 4.441027621704298e-16,
+  "minimum_eigenvalue": 0.0405354210382405,
+  "scope": "Exact rational reconciliation checks and simulated 2-qubit density-matrix channel, including noncommuting inputs."
+}

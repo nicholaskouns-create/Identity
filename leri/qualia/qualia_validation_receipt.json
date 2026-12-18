@@ -1,0 +1,92 @@
+{
+  "schema": "qualia-operational-validation-v1",
+  "seed": 470125,
+  "trials_per_model": 256,
+  "models": 15,
+  "steps": 24,
+  "numeric_tolerance": 2e-12,
+  "formalisms": {
+    "Awe": {
+      "trials": 256,
+      "python_max_residual": 3.3306690738754696e-16,
+      "quantum_max_residual": 3.6637359812630166e-15
+    },
+    "Expansion": {
+      "trials": 256,
+      "python_max_residual": 0.0,
+      "quantum_max_residual": 4.440892098500626e-16
+    },
+    "Generativity": {
+      "trials": 256,
+      "python_max_residual": 1.1102230246251565e-16,
+      "quantum_max_residual": 3.885780586188048e-15
+    },
+    "Love": {
+      "trials": 256,
+      "python_max_residual": 0.0,
+      "quantum_max_residual": 2.220446049250313e-16
+    },
+    "Calm": {
+      "trials": 256,
+      "python_max_residual": 1.734723475976807e-18,
+      "quantum_max_residual": 2.480654570646834e-16
+    },
+    "Gratitude": {
+      "trials": 256,
+      "python_max_residual": 2.220446049250313e-16,
+      "quantum_max_residual": 2.220446049250313e-16
+    },
+    "Pathos": {
+      "trials": 256,
+      "python_max_residual": 1.1102230246251565e-16,
+      "quantum_max_residual": 1.1102230246251565e-16
+    },
+    "Resilience": {
+      "trials": 256,
+      "python_max_residual": 2.220446049250313e-16,
+      "quantum_max_residual": 2.5413698923060224e-16
+    },
+    "Peace": {
+      "trials": 256,
+      "python_max_residual": 2.422107653332617e-16,
+      "quantum_max_residual": 2.886579864025407e-15
+    },
+    "Fear": {
+      "trials": 256,
+      "python_max_residual": 1.3322676295501878e-15,
+      "quantum_max_residual": 2.886579864025407e-15
+    },
+    "Vulnerability": {
+      "trials": 256,
+      "python_max_residual": 3.0791341698588326e-16,
+      "quantum_max_residual": 3.691990519887675e-15
+    },
+    "Humility": {
+      "trials": 256,
+      "python_max_residual": 6.080205783298709e-16,
+      "quantum_max_residual": 5.2101619154828246e-15
+    },
+    "Tenderness": {
+      "trials": 256,
+      "python_max_residual": 1.1102230246251565e-16,
+      "quantum_max_residual": 1.6653345369377348e-16
+    },
+    "Reconciliation": {
+      "trials": 256,
+      "python_max_residual": 1.665334536943649e-16,
+      "quantum_max_residual": 1.6309397449068702e-16
+    },
+    "Anticipatory release": {
+      "trials": 256,
+      "python_max_residual": 1.1072909846597513e-16,
+      "quantum_max_residual": 1.5783544330271537e-16
+    }
+  },
+  "max_unitarity_residual": 2.220446049250313e-16,
+  "max_density_trace_residual": 4.885558026844874e-15,
+  "min_density_eigenvalue": 0.0,
+  "unitary_operations": 62208,
+  "max_qubits": 3,
+  "quantum_backend": "NumPy complex density-matrix simulator; explicit partial-SWAP 4x4 and ancilla transfer 8x8 unitaries, partial traces, tensor Born observables",
+  "scope": "Operational models under stated definitions. Numerical checks only; no validation of subjective experience, biological response, retrocausality, or quantum hardware."
+}
