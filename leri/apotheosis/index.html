@@ -236,5 +236,45 @@ for name,S in [('A',+A),('B',+B)]:
     assert err&lt;1e-4
     g0,m0,v0=stats(0); g5,m5,v5=stats(5)
     print(name,sorted(S.items()),2*m0,-4*v0,2*m5,err)</pre></section>
+<section id="coherence-spectral-reconstruction"><h2>Exact spectral reconstruction from coherence derivatives · 17 December 2026</h2>
+<p>For the continuous flow above with p&gt;0, let h(u)=(1−c(u))/c(u)=q(u)/p. At any finite u₀, write h(u₀+v)=Σᵢ bᵢ exp(−2aᵢv), where aᵢ are the known distinct positive rates and bᵢ=wᵢ exp(−2aᵢu₀)/p. Then the first m derivatives, including order zero, determine all m block weights relative to the protected mass.</p>
+<pre>Mₖ=(−1/2)ᵏ h⁽ᵏ⁾(u₀)=Σᵢ bᵢ aᵢᵏ, 0≤k&lt;m
+Lᵢ(z)=∏ⱼ≠ᵢ (z−aⱼ)/(aᵢ−aⱼ)=Σₖ ℓᵢₖ zᵏ
+bᵢ=Σₖ ℓᵢₖ Mₖ</pre>
+<p>Proof: substitute the moments and use Lᵢ(aⱼ)=δᵢⱼ. Thus five exact derivative values suffice for A and seven for B. The inverse is unique even when some weights vanish. If the initial state is normalized, p=1/(1+Σᵢ bᵢ exp(2aᵢu₀)). The reconstruction identifies spectral block masses, not phases or directions within degenerate eigenspaces. Exact derivatives are assumed; noisy differentiation and conditioning require separate analysis. This is a consequence of the finite spectral model, motivated by the historical <a href="https://docs.google.com/document/d/1Lo6j4u89kX86ZyyqRwgU81_UYVrKig0Uht3g9fWv-1Q/edit">Apotheosis Primer</a>.</p>
+<p>Executed Python rational arithmetic: independent spin-weight census, 26 exact reconstructions for A and 28 for B, including single-mode and mixed-mode preparations. All 54 passed. Equal-amplitude initial block ratios: A (28,9,27,1,13)/47; B (49,9,21,9,18,1,13)/5, in ascending positive-rate order. No compiler or quantum hardware result.</p>
+<pre>from fractions import Fraction as F
+from collections import Counter
+from itertools import product, combinations_with_replacement
+
+def spins(states):
+    c=Counter(map(sum,states))
+    return [c[j]-c[j+1] for j in range(7)]
+A,B=Counter(),Counter()
+for j,(f,s) in enumerate(zip(spins(product(range(-2,3),repeat=3)),spins(combinations_with_replacement(range(-2,3),3)))):
+    a=((j*(j+1)-6)*(j*(j+1)-30))**2; d=2*j+1
+    A[a]+=d*f; B[a]+=d*s; B[a+11664]+=d*(f-s)
+
+def recover(rates,moments):
+    out=[]
+    for a in rates:
+        poly=[F(1)]
+        for b in rates:
+            if a==b: continue
+            nxt=[F(0)]*(len(poly)+1)
+            for k,v in enumerate(poly):
+                nxt[k]-=b*v/(a-b); nxt[k+1]+=v/(a-b)
+            poly=nxt
+        out.append(sum(v*m for v,m in zip(poly,moments)))
+    return out
+for name,S in [('A',+A),('B',+B)]:
+    keys=sorted(k for k in S if k); rates=[F(k,11664) for k in keys]; m=len(keys)
+    assert sum(S.values())==125 and keys[0]==11664 and keys[-1]==186624
+    cases=[[F(S[k],S[0]) for k in keys]]+[[F(int(i==j)) for i in range(m)] for j in range(m)]
+    cases += [[F((i+1)*(j+1)%7,13) for i in range(m)] for j in range(20)]
+    for weights in cases:
+        moments=[sum(w*a**k for w,a in zip(weights,rates)) for k in range(m)]
+        assert recover(rates,moments)==weights
+    print(name, 'rates',m,'exact reconstructions',len(cases),'equal-amplitude ratios',cases[0])</pre></section>
 </main></html>
 <aside style="padding:1rem;margin:1rem auto;max-width:72ch"><a href="https://nicholaskouns-create.github.io/Identity/leri/apotheosis/tail-of-truth/">The Invariant Truth of Recursive Transformation</a> · Twenty-domain companion proof and reproducible evidence.</aside>
