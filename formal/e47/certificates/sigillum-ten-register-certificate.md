@@ -120,3 +120,7 @@ kernel. `Omega_wheel = 1/4` is a property of this wheel and is not
 The Coq kernel step is the one the authoring environment could not run. It
 compiled on the runner and its `Print Assumptions` output was checked, so the
 only gap this certificate carried is closed.
+
+## Related historical research (not part of this certificate)
+
+[Patrimonium · Restitutio Iuris](https://nicholaskouns-create.github.io/Kiliani/patrimonium.html#restitutio) investigates legal instruments and continuity of documented rights. Historical seals require independent authentication; the formal certificate makes no historical or legal claim.
