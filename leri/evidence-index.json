@@ -77,7 +77,8 @@
         "15 operational models",
         "3,840 model-case checks",
         "256 exact reconciliation cases",
-        "general partial-SWAP commutator retained"
+        "general partial-SWAP commutator retained",
+        "2 exact-zero noncommuting endpoint checks"
       ],
       "status": "Pending author approval; empirical interpretation untested"
     }

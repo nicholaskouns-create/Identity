@@ -3,6 +3,8 @@
   "seed": 470126,
   "cases": 256,
   "exact_reconciliation_checks": 256,
+  "noncommuting_endpoint_cases": 2,
+  "endpoint_max_residual": 0.0,
   "general_partial_swap_max_residual": 2.237726045655905e-16,
   "commuting_partial_swap_max_residual": 2.237726045655905e-16,
   "noncommuting_omission_max_error": 0.20580399337120234,

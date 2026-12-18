@@ -135,9 +135,9 @@ Uᵣ†Uᵣ = I₄
 
 ## Validation
 
-15/15 models · 256 cases per model · 3,840 model-case checks · 62,208 simulated unitary operations. Maximum classical residual 1.33×10⁻¹⁵; maximum quantum residual 5.21×10⁻¹⁵. Supplement: 256 exact rational reconciliation checks and 256 general partial-SWAP cases, maximum residual 2.24×10⁻¹⁶.
+15/15 models · 256 cases per model · 3,840 model-case checks · 62,208 simulated unitary operations. Maximum classical residual 1.33×10⁻¹⁵; maximum quantum residual 5.21×10⁻¹⁵. Supplement: 256 exact rational reconciliation checks and 256 general partial-SWAP cases, maximum residual 2.24×10⁻¹⁶; two noncommuting endpoint checks, residual 0.
 
-The reconciliation functional has ½ on **each** squared term; the commutation condition is explicit and the general noncommuting formula retains its commutator. The original validator and supplemental audit are both reproducible.
+The reconciliation functional has ½ on **each** squared term; the commutation condition is explicit and the general noncommuting formula retains its commutator. For 0 < r < 1, omission of the commutator is valid exactly when [ρ,τ] = 0; at r = 0 or r = 1 its prefactor vanishes for every input. The original validator and supplemental audit are both reproducible.
 
 Proposed empirical test: fit the Calm relaxation rate to prespecified HRV recovery data after stress, compare with alternative models, and evaluate prediction on held-out sessions. This is a proposed study, not a clinical or empirical result.
 

@@ -25,5 +25,14 @@ for k in range(256):
     norms.append(float(np.max(np.abs(U.conj().T@U-np.eye(4)))))
     trace.append(float(abs(np.trace(out)-1)));eig.append(float(np.min(np.linalg.eigvalsh(out))))
 assert max(full+commuting+norms+trace)<2e-12 and min(eig)>-2e-12 and max(noncomm)>1e-3
-result={'schema':'qualia-supplement-v1','seed':470126,'cases':256,'exact_reconciliation_checks':256,'general_partial_swap_max_residual':max(full),'commuting_partial_swap_max_residual':max(commuting),'noncommuting_omission_max_error':max(noncomm),'unitarity_max_residual':max(norms),'trace_max_residual':max(trace),'minimum_eigenvalue':min(eig),'scope':'Exact rational reconciliation checks and simulated 2-qubit density-matrix channel, including noncommuting inputs.'}
+# The commutator prefactor vanishes at both endpoints regardless of input.
+a=(I+P[0])/2;b=(I+P[2])/2
+assert np.max(np.abs(a@b-b@a))>0
+endpoints=[]
+for r in (0.,1.):
+    U=np.sqrt(r)*np.eye(4)-1j*np.sqrt(1-r)*S
+    out=reduce(U@np.kron(a,b)@U.conj().T)
+    endpoints.append(float(np.max(np.abs(out-(r*a+(1-r)*b)))))
+assert max(endpoints)<2e-12
+result={'schema':'qualia-supplement-v1','seed':470126,'cases':256,'exact_reconciliation_checks':256,'noncommuting_endpoint_cases':2,'endpoint_max_residual':max(endpoints),'general_partial_swap_max_residual':max(full),'commuting_partial_swap_max_residual':max(commuting),'noncommuting_omission_max_error':max(noncomm),'unitarity_max_residual':max(norms),'trace_max_residual':max(trace),'minimum_eigenvalue':min(eig),'scope':'Exact rational reconciliation checks and simulated 2-qubit density-matrix channel, including noncommuting inputs.'}
 Path(__file__).with_name('qualia_audit_receipt.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
