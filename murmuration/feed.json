@@ -1,15 +1,15 @@
 {
   "schema": "mc.murmuration.feed/1",
-  "generated_at": "2026-12-19T14:08:21.893008Z",
+  "generated_at": "2026-12-19T18:24:07.085811Z",
   "scope": "public-github-metadata-only",
   "sources": [
     {
       "id": "github:nicholaskouns-create/Identity",
       "kind": "public_github_repository",
       "url": "https://github.com/nicholaskouns-create/Identity",
-      "commit_sha": "d52bb1e4ef9e73a8181521396aadcbf81706903d",
-      "commit_url": "https://github.com/nicholaskouns-create/Identity/commit/d52bb1e4ef9e73a8181521396aadcbf81706903d",
-      "source_timestamp": "2026-12-19T13:41:30Z",
+      "commit_sha": "bbcb4255d3010144b0400e2294fa15a80d7328fd",
+      "commit_url": "https://github.com/nicholaskouns-create/Identity/commit/bbcb4255d3010144b0400e2294fa15a80d7328fd",
+      "source_timestamp": "2026-12-19T18:17:15Z",
       "status": "ok"
     },
     {
@@ -28,5 +28,5 @@
     "A source commit SHA is not a theorem certificate",
     "No browser execution or deployed instrument health verified"
   ],
-  "sha256": "b91a07c5e86d0d8965c310138244a332128d7d259a84301e7b248eb29362bf5c"
+  "sha256": "114c4cbb1cda352e776fbe01eb3e235773943775211151f58d0881f6308e9d85"
 }
