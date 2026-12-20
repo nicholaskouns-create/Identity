@@ -288,3 +288,4 @@
 {"id": "actions-50543211869-1", "utc": "2026-12-19T21:41:17.849370+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-50548394754-1", "utc": "2026-12-19T22:33:36.488018+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-50555023518-1", "utc": "2026-12-19T23:41:22.184273+00:00", "status": "blocked", "committed": 0, "scored": 0, "reveal_errors": ["fetch https://www.caiso.com/outlook/current/demand.csv: HTTP Error 403: Forbidden"], "reason": "fetch https://www.caiso.com/outlook/history/20261212/demand.csv: HTTP Error 403: Forbidden"}
+{"id": "actions-50560652344-1", "utc": "2026-12-20T00:41:29.128692+00:00", "status": "pending", "committed": 1, "scored": 2}
