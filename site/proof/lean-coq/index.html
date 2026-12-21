@@ -615,27 +615,30 @@ definitions.</div>
 
     <!-- Row 3 -->
     <div class="dash-row">
-      <span class="badge b-amber">◐ Partial</span>
+      <span class="badge b-green">✅ Accepted</span>
       <div>
        <div class="dash-title">E47 kernel rank &amp; projector</div>
-       <div class="dash-meta"><span class="tag lean">Lean 4</span>Formalization and proof
-candidates <span style="color:#c3cad6">·</span> <span class="tag
-coq">Coq/Rocq</span>Operator lemmas developed</div>
-       <div class="dash-note">A formal route to establishing why the selected space has
-dimension 47.</div>
+       <div class="dash-meta"><span class="tag lean">Lean 4</span>Projector identities on the
+concrete matrix pass CI: idempotence, K·P = 0, trace 47 <span style="color:#c3cad6">·</span>
+<span class="tag coq">Coq/Rocq</span><code>kernel_dimension_47</code> and
+<code>EK_projects_onto_kernel</code>, kernel-checked, no axioms</div>
+       <div class="dash-note">ker (C − 6I)(C − 30I) is the image of an explicit one-to-one map
+from ℤ⁴⁷, so its dimension is 47: proved with explicit bases, with no rank-equals-trace
+step.</div>
       </div>
     </div>
 
     <!-- Row 4 -->
     <div class="dash-row">
-      <span class="badge b-amber">◐ Partial</span>
+      <span class="badge b-green">✅ Accepted</span>
       <div>
         <div class="dash-title">Contraction &amp; convergence</div>
         <div class="dash-meta"><span class="tag lean">Lean 4</span>Limit theorem
 formalization reported <span style="color:#c3cad6">·</span> <span class="tag
-coq">Coq/Rocq</span>Limit lemmas developed</div>
-        <div class="dash-note">A formal route to proving convergence toward the
-projector.</div>
+coq">Coq/Rocq</span>The (15/17)ⁿ rate for every n, attained: kernel-checked, no axioms</div>
+        <div class="dash-note">In the weighted norm, ‖(Γⁿ − P)x‖ ≤ (15/17)ⁿ‖x‖ for every n and
+every x, with equality at an explicit vector. Convergence to P follows; the limit is not
+stated as a theorem of its own.</div>
       </div>
      </div>
 
@@ -655,16 +658,17 @@ yet formalized. <a href="https://github.com/nicholaskouns-create/Identity/blob/m
 
      <!-- Row 6 -->
 
-                                                  ⬜
      <div class="dash-row">
-              <span class="badge b-gray">               Python</span>
+              <span class="badge b-amber">◐ Partial</span>
       <div>
         <div class="dash-title">All 128 spectral kernels</div>
         <div class="dash-meta"><span class="tag py">Python</span>Exact validation
-completed <span style="color:#c3cad6">·</span> <span class="tag lean">Lean</span><span
-class="tag coq">Coq</span>Not yet compiler-certified</div>
-        <div class="dash-note">Exhaustive computational verification, not yet a Lean/Coq
-theorem.</div>
+completed <span style="color:#c3cad6">·</span> <span class="tag coq">Coq/Rocq</span>All 128
+selector patterns and dimensions kernel-checked on the seven-sector table, no axioms
+(<code>SpectralMask128.v</code>, run 21 Dec 2026) <span style="color:#c3cad6">·</span> <span
+class="tag lean">Lean 4</span>Paired module in the 28 Nov receipts</div>
+        <div class="dash-note">Joining this table to the explicit eigenspace bases of the full
+125 × 125 matrix is not yet a formal theorem.</div>
       </div>
      </div>
 
@@ -765,12 +769,13 @@ associated polynomial identities have explicit mathematical derivations and exac
 checks.</td>
         </tr>
 
-             🟡
+             🟢
         <tr>
           <td>     Lean / Coq formalization</td>
-          <td><span class="badge b-amber">Substantial, partial</span></td>
-          <td>Formal proof artifacts and reported intermediate compiler successes exist, but the
-latest complete acceptance status remains unconfirmed.</td>
+          <td><span class="badge b-green">Core accepted</span></td>
+          <td>The concrete 125 × 125 theorem, its spectrum, kernel and contraction rate are
+kernel-checked in Coq with no axioms, and the Lean version passes CI. Other modules carry their
+own receipts, and the step to the Hermitian norm is not yet formalized.</td>
         </tr>
 
              🔴
@@ -855,8 +860,9 @@ and a substantial formal-verification program.</div>
       </div>
       <div class="jx remains">
         <div class="jx-h">What remains</div>
-        <div class="jx-b">A complete, <b>compiler-accepted Lean and Coq certificate</b> for
-the concrete operator and its desired properties.</div>
+        <div class="jx-b">The step from rational vectors to the <b>Hermitian norm</b>, a Lean
+proof of the concrete theorem without <code>native_decide</code>, and joining the
+<b>128-selector table</b> to the full matrix.</div>
       </div>
      </div>
     </section>
