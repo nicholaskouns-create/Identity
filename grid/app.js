@@ -77,7 +77,7 @@ function showTab(tab) {
   if (tab === 'auditor') { ensureAuditorPage(); PG.updateAuditor($('#view-auditor'), auditorView()); }
   if (tab === 'formalism') { ensureFormalismPage(); PG.updateFormalism($('#view-formalism'), fx); }
   if (tab === 'sources') { ensureSourcesPage(); PG.updateSources($('#view-sources'), st, settings); }
-  if (location.hash.slice(1) !== tab) history.replaceState(null, '', tab === 'map' ? location.pathname : '#' + tab);
+  if (location.hash.slice(1) !== tab) history.replaceState(null, '', tab === 'map' ? location.pathname + location.search : '#' + tab);
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-tab]'); if (t) { e.preventDefault(); showTab(t.dataset.tab); return; }
