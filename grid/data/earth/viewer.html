@@ -30,4 +30,7 @@ function node(tag,text){const e=document.createElement(tag);e.textContent=text;r
 function link(url,text){const e=node('a',text);e.href=url;return e}
 try{const m=await get('imagery-manifest.json');$('images').replaceChildren();for(const a of m.images){const div=node('div','');div.append(node('h3',a.id+' · '+a.status),node('p',(a.provider||a.reason||'')+' · '+(a.observed_at||a.requested_time||'time unknown')));if(a.status==='ok'){const im=node('img','');im.src=a.preview;im.alt=a.id+' archived imagery';div.append(im,node('p',a.note||''));const p=link(a.preview,'Download PNG');p.download=a.preview;div.append(p);if(a.raster){const r=link(a.raster,'Download GeoTIFF');r.download=a.raster;div.append(node('span',' · '),r)}}$('images').append(div)}}catch(e){$('images').textContent=String(e)}
 try{const d=await get('catalog-index.json');function render(){const q=$('query').value.toLowerCase();const rows=d.datasets.filter(r=>[r.id,r.title,r.description].some(s=>String(s||'').toLowerCase().includes(q)));$('count').textContent=rows.length+' matches · '+d.documents+' archived metadata documents · '+d.status+' traversal (first 100 shown)';$('results').replaceChildren();for(const r of rows.slice(0,100)){$('results').append(node('p',(r.id||'')+' — '+(r.title||'')+' · '+(r.license||'consult provider')))}}$('query').oninput=render;render()}catch(e){$('count').textContent=String(e)}
-</script></html>
+</script><!-- KKP-GEOGRAPHIA-DOOR-1 · contextual atlas doorway -->
+<p class="geographia-door"><a href="https://nicholaskouns-create.github.io/Kiliani/geographia/">Geographia Sacra · Terra, Tempus et Memoria ↗</a></p>
+<!-- /KKP-GEOGRAPHIA-DOOR-1 -->
+</html>
