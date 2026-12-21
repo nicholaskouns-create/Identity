@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-21T08:17:15.165375+00:00",
+  "as_of_utc": "2026-12-21T09:17:17.177375+00:00",
   "blocked": 26,
   "coverage": "Historical timestamps partly unknown; inaccessible history not excluded. Serial dependence; uncertainty not yet estimated.",
   "intermediate_reached": false,
@@ -21,12 +21,12 @@
     "paired_mae_difference": -329.86211462955646
   },
   "missing": 0,
-  "pending": 0,
+  "pending": 1,
   "protocol": "protocol.json",
-  "recoverable_runs": 326,
+  "recoverable_runs": 327,
   "schema": "GRID-E4-scorecard-v1",
   "spectral_iterations_per_run": 1000,
   "target": 2000,
-  "verified_e4_receipts": 301,
+  "verified_e4_receipts": 302,
   "verified_scored_cases": 301
 }
