@@ -464,9 +464,9 @@ divides that space into sectors.
    Ordinary mathematics explains <i>why</i> this works; Python checks it with exact arithmetic.
    <b>Lean and Coq let the reasoning itself be translated into a form a computer can rigorously
 examine.</b>
-   Parts of that formal verification have been developed and reportedly accepted — the
-complete concrete-matrix proof
-   still needs a <b>confirmed compiler-accepted certificate</b>. The achievement is not finding
+   The concrete 125 × 125 theorem is now <b>accepted by Coq's kernel with no axioms</b>, and its
+Lean 4 version passes CI; one standard step, from rational vectors to the Hermitian norm, is
+not yet formalized. The achievement is not finding
 the number 47. It is building a
    <b>reproducible path from calculation to formal proof</b>.
  </div>
@@ -641,14 +641,15 @@ projector.</div>
 
      <!-- Row 5 -->
      <div class="dash-row">
-      <span class="badge b-amber">◐ Crux</span>
+      <span class="badge b-green">✅ Accepted</span>
       <div>
         <div class="dash-title">Concrete 125 × 125 operator theorem</div>
-        <div class="dash-meta"><span class="tag lean">Lean 4</span>Candidate requiring
-compilation <span style="color:#c3cad6">·</span> <span class="tag
-coq">Coq/Rocq</span>Full acceptance unconfirmed</div>
-        <div class="dash-note">The crucial bridge from abstract identities to the constructed
-spin-2 matrix.</div>
+        <div class="dash-meta"><span class="tag lean">Lean 4</span>Passes CI with Mathlib, 17 Nov 2026
+(15 <code>native_decide</code> steps) <span style="color:#c3cad6">·</span> <span class="tag
+coq">Coq/Rocq</span>Kernel-checked, no axioms: 16 of 16 closed, recompiled 21 Dec 2026</div>
+        <div class="dash-note">The bridge from abstract identities to the constructed spin-2 matrix,
+proved for rational vectors in the weighted inner product; the step to the Hermitian norm is not
+yet formalized. <a href="https://github.com/nicholaskouns-create/Identity/blob/main/formal/e47/kernel-certificate/README.md">Certificate</a> · <a href="https://github.com/nicholaskouns-create/Identity/actions/runs/44105525416">Lean run</a></div>
       </div>
      </div>
 
@@ -815,14 +816,15 @@ process or demonstrate an operational quantum computer.</td>
                             ✔
          <div class="s-mark"> </div>
         </div>
-        <div class="step gap">
+        <div class="step done">
          <div class="s-num">05</div>
          <div class="s-name">Machine-Checkable Theorem</div>
-         <div class="s-mark">◐</div>
+                            ✔
+         <div class="s-mark"> </div>
         </div>
       </div>
-      <div class="pipe-caption">▲ &nbsp; The remaining gap: a confirmed compiler-accepted
-certificate &nbsp; ▲</div>
+      <div class="pipe-caption">▲ &nbsp; Still to formalize: the step from rational vectors to
+the Hermitian norm &nbsp; ▲</div>
     </section>
    <!-- 08 -->
    <section class="sec" style="margin-bottom:0;">
