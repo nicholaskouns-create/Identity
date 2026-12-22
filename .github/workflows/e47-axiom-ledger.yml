@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # All three files importing Mathlib must use the pinned Lake environment.
+          # All five files importing Mathlib must use the pinned Lake environment.
           # Fail on partition drift rather than silently skipping future imports.
           python3 - <<'PY'
           from pathlib import Path
@@ -61,7 +61,8 @@ jobs:
           root = Path("formal/e47")
           actual = {p.name for p in root.rglob("*.lean")
                     if re.search(r"(?m)^\s*import\s+Mathlib(?:\s|$)", p.read_text())}
-          expected = {"E47ConcreteMatrix.lean", "E47Kernel29.lean", "E47Richardson.lean"}
+          expected = {"E47ConcreteMatrix.lean", "E47Kernel29.lean", "E47Richardson.lean",
+                      "A5Contraction.lean", "KKPSpectralBridge.lean"}
           assert actual == expected, f"Mathlib audit partition drift: {sorted(actual ^ expected)}"
           print("Mathlib files routed to Lake:", ", ".join(sorted(actual)))
           PY
@@ -72,7 +73,8 @@ jobs:
           mapfile -t FILES < <(find formal/e47 -name '*.lean' \
             ! -path 'formal/e47/pending/*' \
             ! -name 'E47ConcreteMatrix.lean' ! -name 'E47Kernel29.lean' \
-            ! -name 'E47Richardson.lean' | sort)
+            ! -name 'E47Richardson.lean' \
+            ! -name 'A5Contraction.lean' ! -name 'KKPSpectralBridge.lean' | sort)
           python3 scripts/axiom_ledger.py "${FILES[@]}" | tee axiom-ledger-core.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -112,7 +114,9 @@ jobs:
           python3 ../../scripts/axiom_ledger.py \
             --lean-cmd "lake env lean" \
             --allow-native ../e47/E47ConcreteMatrix.lean \
-            ../e47/E47ConcreteMatrix.lean ../e47/E47Kernel29.lean | tee ../../axiom-ledger-concrete.txt
+            ../e47/E47ConcreteMatrix.lean ../e47/E47Kernel29.lean \
+            ../e47/consolidated/drive/omega-a5/A5Contraction.lean \
+            ../e47/consolidated/kartekeya/KKPSpectralBridge.lean | tee ../../axiom-ledger-concrete.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
