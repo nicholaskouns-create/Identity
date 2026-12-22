@@ -1,24 +1,24 @@
 {
   "schema": "mc.murmuration.feed/1",
-  "generated_at": "2026-12-22T15:51:41.983425Z",
+  "generated_at": "2026-12-22T21:27:17.450154Z",
   "scope": "public-github-metadata-only",
   "sources": [
     {
       "id": "github:nicholaskouns-create/Identity",
       "kind": "public_github_repository",
       "url": "https://github.com/nicholaskouns-create/Identity",
-      "commit_sha": "3395a20c5bafc34a1c3795b265e864da75720e05",
-      "commit_url": "https://github.com/nicholaskouns-create/Identity/commit/3395a20c5bafc34a1c3795b265e864da75720e05",
-      "source_timestamp": "2026-12-22T15:47:33Z",
+      "commit_sha": "91b383d0fa65f7dac4a5d19bebedc002c41aad2e",
+      "commit_url": "https://github.com/nicholaskouns-create/Identity/commit/91b383d0fa65f7dac4a5d19bebedc002c41aad2e",
+      "source_timestamp": "2026-12-22T21:24:05Z",
       "status": "ok"
     },
     {
       "id": "github:nicholaskouns-create/E47-Kartekeya",
       "kind": "public_github_repository",
       "url": "https://github.com/nicholaskouns-create/E47-Kartekeya",
-      "commit_sha": "9d496b384ee7bb3662040de87ffcb88aeb017fbc",
-      "commit_url": "https://github.com/nicholaskouns-create/E47-Kartekeya/commit/9d496b384ee7bb3662040de87ffcb88aeb017fbc",
-      "source_timestamp": "2026-12-22T09:00:10Z",
+      "commit_sha": "b0b87442f51c8b55f3b0ebc54791e18e27da4fb8",
+      "commit_url": "https://github.com/nicholaskouns-create/E47-Kartekeya/commit/b0b87442f51c8b55f3b0ebc54791e18e27da4fb8",
+      "source_timestamp": "2026-12-22T20:38:48Z",
       "status": "ok"
     }
   ],
@@ -28,5 +28,5 @@
     "A source commit SHA is not a theorem certificate",
     "No browser execution or deployed instrument health verified"
   ],
-  "sha256": "854f54b769dd34bcf4c2cd873e5bec4b8403500435f30197ba1b0511abf406fd"
+  "sha256": "6b726921c3dcfe087a12bfbd4719aace974d6f2e3dcbb1d877738019868c0bb7"
 }
