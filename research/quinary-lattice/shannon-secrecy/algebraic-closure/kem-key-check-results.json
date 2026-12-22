@@ -1,0 +1,39 @@
+{
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026",
+  "sets": {
+    "ML-KEM-512": {
+      "key_bytes": 800,
+      "positions": 512,
+      "accepted_at_0": 512,
+      "accepted_at_3328": 512,
+      "accepted_at_3329": 0,
+      "accepted_at_3330": 0,
+      "accepted_at_4095": 0,
+      "accepted_wrong_length": [],
+      "pass": true
+    },
+    "ML-KEM-768": {
+      "key_bytes": 1184,
+      "positions": 768,
+      "accepted_at_0": 768,
+      "accepted_at_3328": 768,
+      "accepted_at_3329": 0,
+      "accepted_at_3330": 0,
+      "accepted_at_4095": 0,
+      "accepted_wrong_length": [],
+      "pass": true
+    },
+    "ML-KEM-1024": {
+      "key_bytes": 1568,
+      "positions": 1024,
+      "accepted_at_0": 1024,
+      "accepted_at_3328": 1024,
+      "accepted_at_3329": 0,
+      "accepted_at_3330": 0,
+      "accepted_at_4095": 0,
+      "accepted_wrong_length": [],
+      "pass": true
+    }
+  },
+  "scope": "public-key input check only; not a full conformance or side-channel audit"
+}
