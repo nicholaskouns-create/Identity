@@ -22,6 +22,8 @@ See the full inventory below and in [`RECEIPTS.md`](RECEIPTS.md).
 
 [`E47FiveStageFilter.v`](E47FiveStageFilter.v) proves the scalar identities of the five-stage product filter on the diagonal Casimir model.
 
+[`E47FourPhase.v`](E47FourPhase.v) and [`E47FourPhase.lean`](E47FourPhase.lean) prove that the kernel sectors are one phase of an order-four unitary: J(J+1) = 6 (mod 8) exactly when J = 2 or 5 (mod 8), the sum I + iU - U^2 - iU^3 is 4 on spins 2 and 5 and 0 on the other five sectors, and no smaller number of equally spaced phases separates them.
+
 The scalar polynomial \(q(x)=\prod_i(1-x/\lambda_i)\), with \(\lambda=186624, 32400, 19600, 12544, 11664\), is 1 at 0 and 0 at the five nonzero \(K^2\) eigenvalues. So on the diagonal model the five-stage product is the projector onto the \(C=6\) and \(C=30\) levels (dimension 47). The restricted stages have norm \(\le 1\).
 
 **Status: verified lemma (machine-checked), pending human approval; not promoted to theorem (NOESIS).**
