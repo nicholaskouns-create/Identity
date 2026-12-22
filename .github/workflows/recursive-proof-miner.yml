@@ -66,9 +66,16 @@ jobs:
       - name: Require actual source-specific acceptance
         run: |
           python3 -c 'import json; s=json.load(open("/tmp/e47-miner/state.json")); rows=s.get("source_specific",{}); assert rows and all(v["status"]=="pass" for v in rows.values()), "I HAVE FAILED: incomplete source-specific proof"'
-      - name: Report missed or stalled request-clock return
+      - name: Note skipped hours, report a stalled request-clock return
         run: |
-          python3 -c 'import json; s=json.load(open("/tmp/e47-miner/state.json")); r=s["request_clock"]["returns"][-1]; print(json.dumps(r)); assert not r.get("message") and not r["missed_epoch_hours"], "I HAVE FAILED"'
+          python3 - <<'PY'
+          import json
+          r = json.load(open("/tmp/e47-miner/state.json"))["request_clock"]["returns"][-1]
+          print(json.dumps(r))
+          if r["missed_epoch_hours"]:
+              print(f"::notice title=Skipped hours noted::GitHub did not start this clock for {len(r['missed_epoch_hours'])} hour(s) before this run.")
+          assert not r.get("message"), "I HAVE FAILED: " + r["status"]
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

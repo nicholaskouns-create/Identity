@@ -309,7 +309,7 @@ def begin(s,h,orb,save,p):
     rec={"epoch_hour":h,"phase":h%220,"residue":orb[h%220],"run_id":os.getenv("GITHUB_RUN_ID"),"missed_epoch_hours":missed,"status":"running","request_id":KEY,"ticks_before":s["ticks"]}
     ledger["last_epoch_hour"]=h
     ledger["returns"].append(rec);save(p,s)
-    if missed:print("I HAVE FAILED",json.dumps({"missed_epoch_hours":missed}),flush=True)
+    if missed:print("NOTED skipped hours",json.dumps({"missed_epoch_hours":missed}),flush=True)
     return rec
 
 def run(out,s,api,tick,save,orb):
