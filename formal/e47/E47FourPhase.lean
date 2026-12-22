@@ -1,6 +1,6 @@
 /-
   E47 is one phase of an order-four unitary.
-  Core Lean 4 only: no Mathlib, no axioms beyond the kernel's own.
+  Core Lean 4 only: no Mathlib, only the standard propext and Quot.sound.
 
   On total spin J the Casimir is J(J+1); T = J(J+1)/2 is a triangular number and
   U = exp(i pi C / 4) acts as i^T.  The kernel sectors 2 and 5 are exactly those
@@ -47,13 +47,16 @@ theorem order_four : ∀ J, J < 7 →
 theorem four_phase_projector : ∀ J, J < 7 →
     four (ipow (tri J)) = (if J = 2 ∨ J = 5 then (4, 0) else (0, 0)) := by decide
 
-theorem fewer_phases_fail : ∀ n, n < 4 → 0 < n →
-    ¬ (tri 2 % n = tri 5 % n ∧ ∀ J, J < 7 → J ≠ 2 → J ≠ 5 → tri J % n ≠ tri 2 % n) := by decide
+/-- With n equally spaced phases of C/2: spins 2 and 5 agree, and no other spin agrees with them. -/
+def separates (n : Nat) : Bool :=
+  tri 2 % n == tri 5 % n && [0, 1, 3, 4, 6].all (fun J => tri J % n != tri 2 % n)
 
-theorem four_phases_suffice :
-    tri 2 % 4 = tri 5 % 4 ∧ ∀ J, J < 7 → J ≠ 2 → J ≠ 5 → tri J % 4 ≠ tri 2 % 4 := by decide
+theorem fewer_phases_fail : [1, 2, 3].map separates = [false, false, false] := by decide
+
+theorem four_phases_suffice : separates 4 = true := by decide
 
 #print axioms congruence_iff
+#print axioms order_four
 #print axioms four_phase_projector
 #print axioms alternating_bits
 #print axioms two_phase_bits
