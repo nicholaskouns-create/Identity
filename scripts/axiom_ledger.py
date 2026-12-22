@@ -122,13 +122,23 @@ def build_local_deps(files: list[Path], lean_cmd: str, timeout: int, out_dir: Pa
             if root in by_name:
                 wanted.add(root)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name in sorted(wanted):
-        cmd = shlex.split(lean_cmd) + ["-o", str(out_dir / f"{name}.olean"), str(by_name[name])]
-        try:
-            if subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).returncode != 0:
+    # A sibling can import another sibling, so build with out_dir on LEAN_PATH
+    # and keep going until a pass builds nothing new.
+    env = dict(os.environ)
+    env["LEAN_PATH"] = os.pathsep.join(filter(None, [str(out_dir), env.get("LEAN_PATH", "")]))
+    left = sorted(wanted)
+    while left:
+        failed = []
+        for name in left:
+            cmd = shlex.split(lean_cmd) + ["-o", str(out_dir / f"{name}.olean"), str(by_name[name])]
+            try:
+                if subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env).returncode != 0:
+                    failed.append(name)
+            except Exception:
                 failed.append(name)
-        except Exception:
-            failed.append(name)
+        if len(failed) == len(left):
+            break
+        left = failed
     return failed
 
 

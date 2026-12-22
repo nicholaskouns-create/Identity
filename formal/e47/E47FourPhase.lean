@@ -14,11 +14,17 @@ theorem congruence_residues :
 /-- For every spin J: J(J+1) = 6 (mod 8) exactly when J = 2 or 5 (mod 8). -/
 theorem congruence_iff (J : Nat) :
     (J * (J + 1)) % 8 = 6 ↔ (J % 8 = 2 ∨ J % 8 = 5) := by
-  have h : (J * (J + 1)) % 8 = ((J % 8) * (J % 8 + 1)) % 8 := by
-    rw [Nat.mul_mod, Nat.add_mod, Nat.mul_mod (J % 8), Nat.add_mod (J % 8)]
-    simp only [Nat.mod_mod]
-  rw [h]
-  exact congruence_residues (J % 8) (Nat.mod_lt J (by decide))
+  have c : J % 8 = 0 ∨ J % 8 = 1 ∨ J % 8 = 2 ∨ J % 8 = 3 ∨
+      J % 8 = 4 ∨ J % 8 = 5 ∨ J % 8 = 6 ∨ J % 8 = 7 := by omega
+  rcases c with h | h | h | h | h | h | h | h <;>
+    (rw [Nat.mul_mod, Nat.add_mod, h] <;> decide)
+
+/-- Written in three bits J = abc, the kernel sectors 010 and 101 are the alternating strings. -/
+theorem alternating_bits : ∀ J, J < 7 →
+    (((J / 4 % 2 != J / 2 % 2) && (J / 2 % 2 != J % 2)) = true ↔ (J = 2 ∨ J = 5)) := by decide
+
+/-- The last two bits of the five-bit phase C/2 = J(J+1)/2 are 11 exactly on the kernel. -/
+theorem two_phase_bits : ∀ J, J < 7 → (J * (J + 1) / 2 % 4 = 3 ↔ (J = 2 ∨ J = 5)) := by decide
 
 def tri (J : Nat) : Nat := J * (J + 1) / 2
 def gmul (a b : Int × Int) : Int × Int := (a.1 * b.1 - a.2 * b.2, a.1 * b.2 + a.2 * b.1)
@@ -49,6 +55,8 @@ theorem four_phases_suffice :
 
 #print axioms congruence_iff
 #print axioms four_phase_projector
+#print axioms alternating_bits
+#print axioms two_phase_bits
 #print axioms fewer_phases_fail
 #print axioms four_phases_suffice
 

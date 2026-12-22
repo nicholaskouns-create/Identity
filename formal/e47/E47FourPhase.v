@@ -55,6 +55,13 @@ Definition separates (n : Z) : bool :=
 Theorem four_is_least : map separates [1; 2; 3; 4] = [false; false; false; true].
 Proof. vm_compute. reflexivity. Qed.
 
+(* 5. In three bits J = abc the kernel sectors 010 and 101 are the alternating strings. *)
+Theorem alternating_bits :
+  map (fun J => xorb (Z.testbit J 2) (Z.testbit J 1) && xorb (Z.testbit J 1) (Z.testbit J 0)) spins
+  = [false; false; true; false; false; true; false].
+Proof. vm_compute. reflexivity. Qed.
+
+Print Assumptions alternating_bits.
 Print Assumptions congruence_iff.
 Print Assumptions four_phase_projector.
 Print Assumptions four_is_least.
