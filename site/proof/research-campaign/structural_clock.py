@@ -318,8 +318,8 @@ def run(out,s,api,tick,save,orb):
     req=s["request_clock"]["requests"][KEY]
     packet=s.setdefault("source_specific",{}).setdefault(KEY,{"source":SOURCES,"scope":REQUEST,"status":"queued","attempts":[]})
     if packet["status"]=="pass":
-        rec["status"]="no_new_structural_packet";rec["message"]="I HAVE FAILED"
-        save(p,s);print("I HAVE FAILED no additional queued structural packet",flush=True);return
+        rec["status"]="resting_queue_empty"
+        save(p,s);print("RESTING every queued structural packet has passed",flush=True);return
     d=out/"source-specific"/KEY/str(len(packet["attempts"]))
     d.mkdir(parents=True,exist_ok=True)
     a={"hour":h,"phase":h%220,"run_id":os.getenv("GITHUB_RUN_ID"),"stages":{},"status":"running"}
