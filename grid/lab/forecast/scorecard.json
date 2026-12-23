@@ -1,6 +1,6 @@
 {
-  "as_of_utc": "2026-12-23T16:17:16.160479+00:00",
-  "blocked": 56,
+  "as_of_utc": "2026-12-23T17:17:15.368537+00:00",
+  "blocked": 57,
   "coverage": "Historical timestamps partly unknown; inaccessible history not excluded. Serial dependence; uncertainty not yet estimated.",
   "intermediate_reached": false,
   "intermediate_target": 1000,
@@ -23,7 +23,7 @@
   "missing": 0,
   "pending": 1,
   "protocol": "protocol.json",
-  "recoverable_runs": 384,
+  "recoverable_runs": 385,
   "schema": "GRID-E4-scorecard-v1",
   "spectral_iterations_per_run": 1000,
   "target": 2000,
