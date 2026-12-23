@@ -17,7 +17,7 @@ Proof.
   intros j Hj.
   assert (H : j = 0 \/ j = 1 \/ j = 2 \/ j = 3 \/
               j = 4 \/ j = 5 \/ j = 6) by lia.
-  destruct H as [->|[->|[->|[->|[->|[->|->]]]]]];
+  destruct H as [H|[H|[H|[H|[H|[H|H]]]]]]; subst j;
     vm_compute; reflexivity.
 Qed.
 
@@ -34,7 +34,9 @@ Lemma spin_bound : forall i : nat, 0 <= spin i <= 6.
 Proof.
   intro i.
   unfold spin.
-  repeat (destruct (Nat.ltb _ _) eqn:?); simpl; lia.
+  repeat match goal with
+  | |- context [if ?b then _ else _] => destruct b
+  end; lia.
 Qed.
 
 Theorem all_125 :
