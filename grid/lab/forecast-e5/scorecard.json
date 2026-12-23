@@ -1,6 +1,6 @@
 {
-  "as_of_utc": "2026-12-23T04:41:44.421218+00:00",
-  "blocked": 9,
+  "as_of_utc": "2026-12-23T05:41:26.541445+00:00",
+  "blocked": 10,
   "commitments": 336,
   "ledger": "runs.jsonl",
   "metrics": {
@@ -633,7 +633,7 @@
       "tick": "7ce06862a3c78ff96fc5732ec909840925b83ca1c8c17fe426c9d28af83f506d"
     }
   ],
-  "runs": 378,
+  "runs": 379,
   "schema": "GRID-E5-scorecard-v1",
   "scored": 335,
   "secondary_alerts": {
