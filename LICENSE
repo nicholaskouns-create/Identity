@@ -1,6 +1,10 @@
 Copyright (c) 2026 Nicholas Shane Kouns. All rights reserved.
 
-PROPRIETARY MATERIAL — NO NEW LICENSE GRANTED
+PROOF FILES — APACHE LICENSE 2.0
+
+The original Lean (.lean) and Coq/Rocq (.v) proof files of Nicholas Shane Kouns in this repository, and the build files that exist only to compile them, are licensed under the Apache License, Version 2.0. See LICENSE-PROOFS for the scope and terms. The notice below applies to all other owned original material.
+
+ALL OTHER MATERIAL — PROPRIETARY, NO NEW LICENSE GRANTED
 
 Effective for versions and contributions first made available under this notice, no permission is granted to copy, reproduce, modify, adapt, distribute, sublicense, republish, host, commercially exploit, or create derivative works from original material owned by Nicholas Shane Kouns without prior express written permission from the copyright holder, except as permitted by applicable law.
 
