@@ -1,3 +1,5 @@
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
 import re, subprocess
 from pathlib import Path
 import matplotlib
@@ -9,7 +11,7 @@ BG="#080b0e"; PANEL="#0e1419"; RULE="#1f2d36"
 GOLD="#c9a227"; MINT="#6fcf97"; INK="#e6edf1"; DIM="#7d8f9a"; FAINT="#55646e"; COPPER="#cf8a4e"
 MONO="DejaVu Sans Mono"; SERIF="DejaVu Serif"; SANS="DejaVu Sans"
 
-ROOT=Path("/home/claude/survey/Identity/formal/e47")
+ROOT=_HERE.parent / "formal" / "e47"
 def count(pat, glob):
     n=0
     for f in ROOT.rglob(glob):
@@ -116,6 +118,6 @@ t(6,1.9,"BOUNDARY  ·  E47ConcreteMatrix.lean (1571 lines, import Mathlib) was n
         "Verified here: compilation and axiom provenance of the finite algebraic layer. Not verified: that layer's physical interpretation.",
   7.3,FAINT,SANS)
 
-fig.savefig("/home/claude/plate/E47_FORMAL_VALIDATION_PLATE.png",facecolor=BG,bbox_inches="tight",pad_inches=0.35)
+fig.savefig(str(_HERE / "E47_FORMAL_VALIDATION_PLATE.png"),facecolor=BG,bbox_inches="tight",pad_inches=0.35)
 print("coq_thms",coq_thms,"lean_thms",lean_thms)
 print("written")

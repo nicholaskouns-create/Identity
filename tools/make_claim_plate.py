@@ -1,3 +1,5 @@
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -53,5 +55,5 @@ T(11,7.2,"Unchanged, because they were already exact:   Ωᴄ = 47/125   ·   ga
          "·   ε* = 1/99144   ·   ρ = 15/17, equioscillating",10,MUTE,SANS)
 T(11,3.4,"Four of the six original certificates needed no correction. Two did.",9.5,SOFT,SANS,st="italic")
 
-fig.savefig("/home/claude/plate/E47_CLAIM_PLATE.png",facecolor=PAPER,bbox_inches="tight",pad_inches=0.35)
+fig.savefig(str(_HERE / "E47_CLAIM_PLATE.png"),facecolor=PAPER,bbox_inches="tight",pad_inches=0.35)
 print("ok")

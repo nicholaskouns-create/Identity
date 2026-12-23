@@ -1,3 +1,5 @@
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -94,5 +96,5 @@ T(8,1.3,"Checked in Lean 4.35.0 and Coq 8.18.0 — 17 theorems, zero axioms, zer
         "The representation theory is textbook and sits in a comment, not a kernel. It builds in CI; its five headline theorems rest on native_decide.",
   9.6, MUTE, SANS)
 
-fig.savefig("/home/claude/plate/E47_DICE_PLATE.png",facecolor=PAPER,bbox_inches="tight",pad_inches=0.3)
+fig.savefig(str(_HERE / "E47_DICE_PLATE.png"),facecolor=PAPER,bbox_inches="tight",pad_inches=0.3)
 print("ok")
