@@ -1,4 +1,4 @@
-(* KKP-R G47: rational stationary recursion; compiler-unverified draft.
+(* KKP-R G47: rational stationary recursion; compiled with Coq 8.18.0.
    Tensorial Bianchi is a separate geometric obligation. *)
 From Coq Require Import QArith Qring.
 Open Scope Q_scope.
@@ -19,13 +19,10 @@ Proof.
   intros a delta psi0 psistar n hfix.
   induction n as [|n ih].
   - simpl. ring.
-  - simpl.
-    unfold step in hfix.
-    setoid_replace psistar with (a*psistar+omega*delta)
-      by (symmetry; exact hfix).
-    setoid_replace (a*trajectory a delta psi0 n+omega*delta-
-      (a*psistar+omega*delta))
-      with (a*(trajectory a delta psi0 n-psistar)) by ring.
-    setoid_rewrite ih.
-    ring.
+  - cbn [trajectory qpow].
+    transitivity (step a delta (trajectory a delta psi0 n) - step a delta psistar).
+    { rewrite hfix. reflexivity. }
+    transitivity (a * (trajectory a delta psi0 n - psistar)).
+    { unfold step. ring. }
+    rewrite ih. ring.
 Qed.

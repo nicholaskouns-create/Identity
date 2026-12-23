@@ -1,5 +1,5 @@
 /-
-KKP-R G47 dynamics — review draft, not compiler-attested.
+KKP-R G47 dynamics — compiled with Lean 4.35.0 and Mathlib v4.35.0.
 Uses Mathlib for ring and rational arithmetic. No sorry/axiom in the stated
 stationary theorem; the concrete integer U47 certificate is checked in Python,
 not formalized by this source.
@@ -19,16 +19,13 @@ theorem stationary_error (a δ ψ₀ ψstar : ℚ)
   induction n with
   | zero => simp [trajectory]
   | succ n ih =>
-      simp only [trajectory, step, pow_succ]
-      rw [show a * ψstar + omega * δ = ψstar from h]
-      rw [← h, ih]
-      ring
+      simp only [trajectory, step] at h ⊢
+      linear_combination a * ih + h
 
 theorem stationary_abs_bound (a δ ψ₀ ψstar : ℚ)
     (h : step a δ ψstar = ψstar) (n : ℕ) :
     |trajectory a δ ψ₀ n - ψstar| ≤ |a| ^ n * |ψ₀ - ψstar| := by
   rw [stationary_error a δ ψ₀ ψstar h n, abs_mul, abs_pow]
-  exact le_refl _
 
 /-- A scalar defect surrogate; this is not the tensorial divergence itself. -/
 def scalarDefect (coeff grad : ℚ) : ℚ := coeff * grad

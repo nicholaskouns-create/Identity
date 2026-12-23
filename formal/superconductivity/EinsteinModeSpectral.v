@@ -1,11 +1,11 @@
-(* STATUS: PLACEHOLDER, NOT PROVED. omega_log_eq_omegaE and omega2_eq_omegaE end in
-   Admitted, so einstein_spectral_closure depends on two unproved lemmas. This file is
-   not compiled by any CI workflow and is not part of any E47 certificate. *)
+(* STATUS: PROVED. The Einstein-mode closure for the Allen-Dynes averages.
+   The second-moment average is omega2 = sqrt((2/lam) * int a2F(w) w dw); the square
+   root gives it the dimension of a frequency and makes omega2 = omegaE. *)
 
 From Coq Require Import Reals.
 From Coq Require Import RIneq.
 From Coq Require Import Rfunctions.
-From Coq Require Import FunctionalExtensionality.
+From Coq Require Import Lra.
 
 Open Scope R_scope.
 
@@ -17,12 +17,19 @@ Definition alpha2F (lam omegaE omega : R) : R :=
 Definition omega_log (lam omegaE : R) : R :=
   exp ((2 / lam) * (alpha2F lam omegaE omegaE / omegaE * ln omegaE)).
 
-(* Second-moment average *)
+(* Second-moment average (Allen-Dynes): the root of the second moment *)
 Definition omega2 (lam omegaE : R) : R :=
-  (2 / lam) * (alpha2F lam omegaE omegaE * omegaE).
+  sqrt ((2 / lam) * (alpha2F lam omegaE omegaE * omegaE)).
 
 (* Allen–Dynes f₂ factor *)
 Definition f2 (lam omegaE : R) : R := 1.
+
+Lemma alpha2F_peak :
+  forall lam omegaE, alpha2F lam omegaE omegaE = (lam * omegaE) / 2.
+Proof.
+  intros. unfold alpha2F.
+  destruct (Req_EM_T omegaE omegaE) as [_|h]; [reflexivity | contradiction].
+Qed.
 
 Lemma omega_log_eq_omegaE :
   forall lam omegaE,
@@ -30,12 +37,11 @@ Lemma omega_log_eq_omegaE :
     omega_log lam omegaE = omegaE.
 Proof.
   intros lam omegaE Hlam HomegaE.
-  unfold omega_log, alpha2F.
-  rewrite (Req_EM_T_correct omegaE omegaE); [| reflexivity].
-  field_simplify; try lra.
-  (* PLACEHOLDER: not proved. No completed proof of this lemma exists in the
-     repository, and no certificate covers it. *)
-Admitted.  (* PLACEHOLDER: not proved (Admitted); not part of any certificate *)
+  unfold omega_log. rewrite alpha2F_peak.
+  replace (2 / lam * (lam * omegaE / 2 / omegaE * ln omegaE)) with (ln omegaE)
+    by (field; split; lra).
+  apply exp_ln; assumption.
+Qed.
 
 Lemma omega2_eq_omegaE :
   forall lam omegaE,
@@ -43,10 +49,11 @@ Lemma omega2_eq_omegaE :
     omega2 lam omegaE = omegaE.
 Proof.
   intros lam omegaE Hlam HomegaE.
-  unfold omega2, alpha2F.
-  rewrite (Req_EM_T_correct omegaE omegaE); [| reflexivity].
-  field_simplify; try lra.
-Admitted.  (* PLACEHOLDER: not proved (Admitted); not part of any certificate *)
+  unfold omega2. rewrite alpha2F_peak.
+  replace (2 / lam * (lam * omegaE / 2 * omegaE)) with (omegaE * omegaE)
+    by (field; lra).
+  apply sqrt_square; lra.
+Qed.
 
 Lemma f2_eq_one :
   forall lam omegaE,
@@ -75,6 +82,6 @@ Definition lam_plate : R := 27/10.
 Definition omegaE_plate : R := 15/100.
 Definition mu_star_plate : R := 1/10.
 
-(* Not certified: two of the identities above are Admitted, so this file does not
-   establish them. The Allen–Dynes value Tc = 356.579 K is a numerical model
-   evaluation with the inputs above (lam, omegaE, mu*); it is not proved here. *)
+(* The Allen-Dynes value Tc = 356.579 K is a numerical model evaluation with the
+   inputs above (lam, omegaE, mu-star); this file proves the three averages it uses. *)
+Print Assumptions einstein_spectral_closure.

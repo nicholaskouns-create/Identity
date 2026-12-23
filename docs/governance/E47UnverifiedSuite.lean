@@ -47,6 +47,7 @@ theorem omega_c_complement_unity :
 theorem omega_c_squared_exact :
     ratEq { num := omegaC.num * omegaC.num, den := omegaC.den * omegaC.den }
       { num := 2209, den := 15625 } := by
+  unfold ratEq
   decide
 
 structure LinearAction (V : Type) where
@@ -90,11 +91,9 @@ theorem unitary_dilation_orthogonality (g s : Int)
     matMul2x2 (· + ·) (· * ·) D D =
     { b00 := 1, b01 := 0, b10 := 0, b11 := 1 } := by
   dsimp [matMul2x2]
-  have h2 : g * s + s * -g = 0 := by omega
-  have h3 : s * g + -g * s = 0 := by omega
-  have h4 : s * s + -g * -g = 1 := by
-    have : -g * -g = g * g := Int.neg_mul_neg g g
-    omega
+  have h2 : g * s + s * -g = 0 := by grind
+  have h3 : s * g + -g * s = 0 := by grind
+  have h4 : s * s + -g * -g = 1 := by grind
   simp [hUnit, h2, h3, h4]
 
 def casimir (j : Nat) : Int := (j : Int) * ((j : Int) + 1)
