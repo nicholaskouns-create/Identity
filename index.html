@@ -703,6 +703,12 @@ const PG = "";
 
 /* ── certificates ───────────────────────────────────────────── */
 const CERTS = [
+{id:"E47-SIGNATURE-2026-12-24", tier:"kernel",
+ title:"E₄₇ · Signature and Spectral Mass",
+ scope:"The metric induced by Casimir contraction and spin rotation is Lorentzian for ½ < p < 1, and (3,1) is the attractor for every state whose E₄₇ part has independent rotations. The spectral mass ratio tr A²/(tr A)² = 145529/3641400 is exact.",
+ lean:["4.35.0","ok"], coq:["8.18.0","ok"],
+ detail:"Lean 27 theorems\nCoq 24/24 closed under the global context\nPython 21/21",
+ links:[["Proof and run logs","verification/signature-spectral-mass-2026-12-24/"],["E47Signature.lean",GH+"verification/signature-spectral-mass-2026-12-24/E47Signature.lean"],["E47Signature.v",GH+"verification/signature-spectral-mass-2026-12-24/E47Signature.v"],["e47_signature.py",GH+"verification/signature-spectral-mass-2026-12-24/e47_signature.py"]]},
 {id:"E47-SWEEP-2026-11-13", tier:"kernel",
  title:"Full-tree Coq sweep and axiom audit",
  scope:"A full-tree sweep of 33 Coq modules in formal/ and proofs/ (excluding vendored mathcomp-analysis) compiled 28 under Coq 8.18.0. The audit submitted 390 stated results from compiled modules to Print Assumptions: 342 closed under the global context, 24 depended on standard-library axioms, and 24 nested-module names were unresolved by the audit and still require dependency inspection. No corpus-introduced axioms were reported. The five uncompiled modules remain explicit: a syntax-plus-resource obstacle, a timeout, a typo corrected in a diagnostic run, an open witness obligation, and an intentionally unproved placeholder. Lean was not built in this sweep.",

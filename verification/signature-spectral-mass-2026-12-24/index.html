@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E₄₇ · Signature and Spectral Mass | Identity</title>
+<meta name="description" content="A Lorentzian signature from Casimir contraction, and the exact spectral mass ratio 145529/3641400. Proof, with Python, Lean 4 and Coq runs.">
+<meta name="author" content="Nicholas Shane Kouns, DO — AIMS Research Institute">
+<link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/verification/signature-spectral-mass-2026-12-24/">
+<style>
+html{-webkit-text-size-adjust:100%}
+:root{
+  --ink:#0c131d; --ink-2:#121b27; --ink-3:#18232f;
+  --rule:#243343; --rule-soft:#1b2634;
+  --fg:#dde6ef; --fg-dim:#9aa9b9; --fg-faint:#6c7d8f;
+  --amber:#d9a441; --amber-soft:#8a6a2c;
+  --green:#4ea97d; --green-bg:#13241c;
+  --clay:#cf6b5c; --clay-bg:#241617;
+  --slate:#7f93a7; --slate-bg:#18212c;
+  --link:#8dc3dd; --sel:#2b3f52;
+  --serif:"Spectral",Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --ink:#eef0f3;--ink-2:#fff;--ink-3:#f4f6f8;--rule:#ccd3dc;--rule-soft:#dde2e9;
+  --fg:#16202c;--fg-dim:#4d5a6a;--fg-faint:#7a8899;--amber:#8a5d00;--amber-soft:#b89353;
+  --green:#0b7a53;--green-bg:#e2f4ea;--clay:#b3372a;--clay-bg:#fbe8e5;
+  --slate:#54606f;--slate-bg:#e9edf2;--link:#1b5a86;--sel:#cfe0ea;color-scheme:light}}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--fg);font-family:var(--serif);font-size:17px;line-height:1.62;margin:0;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sel)}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+h1,h2,h3{text-wrap:balance;margin:0;font-weight:600;line-height:1.2}
+p{margin:0}
+code{font-family:var(--mono);font-size:.86em}
+.wrap{max-width:1140px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.prose{max-width:70ch}
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--ink) 93%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule-soft)}
+.topbar .wrap{display:flex;align-items:center;gap:18px;padding-block:9px;min-height:50px}
+.brand{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.22em;color:var(--amber);border:0;white-space:nowrap}
+.back{font-family:var(--sans);font-size:12.5px;color:var(--fg-dim);border:0;margin-left:auto}
+.mast{padding-block:54px 40px;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:var(--sans);font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--amber);margin-bottom:22px}
+.mast h1{font-size:clamp(2.3rem,6.2vw,3.9rem);font-weight:300;letter-spacing:-.015em;line-height:1.04}
+.mast h1 em{font-style:italic;color:var(--amber)}
+.deck{font-size:clamp(1.05rem,2.2vw,1.28rem);color:var(--fg-dim);margin-top:20px;max-width:62ch;font-weight:300}
+.byline{font-family:var(--sans);font-size:13px;color:var(--fg-faint);margin-top:26px;line-height:1.75}
+.byline strong{color:var(--fg-dim);font-weight:500}
+.omega{margin-top:34px;border:1px solid var(--rule);background:var(--ink-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.omega .cell{padding:16px 18px;border-right:1px solid var(--rule-soft);min-width:0}
+.omega .cell:last-child{border-right:0}
+.omega .k{font-family:var(--sans);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--fg-faint)}
+.omega .v{font-family:var(--mono);font-size:1.42rem;font-variant-numeric:tabular-nums;color:var(--fg);margin-top:7px;line-height:1.15}
+.omega .v small{font-size:.62em;color:var(--fg-faint)}
+.omega .n{font-family:var(--sans);font-size:11.5px;color:var(--fg-faint);margin-top:5px}
+@media(max-width:620px){.omega .cell{border-right:0;border-bottom:1px solid var(--rule-soft)}.omega .cell:last-child{border-bottom:0}}
+section{padding-block:50px;border-bottom:1px solid var(--rule-soft);scroll-margin-top:72px}
+.srule{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.num{font-family:var(--sans);font-size:11.5px;letter-spacing:.24em;color:var(--amber)}
+.srule h2{font-family:var(--sans);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);font-weight:600}
+.lede{font-size:clamp(1.4rem,3.4vw,2rem);font-weight:300;letter-spacing:-.01em;margin-top:14px;max-width:32ch;line-height:1.16}
+.sub{color:var(--fg-dim);margin-top:16px;max-width:70ch}
+.sub + .sub{margin-top:13px}
+.math{font-family:var(--mono);font-size:13.5px;background:var(--ink-3);border:1px solid var(--rule-soft);padding:16px 18px;margin-top:22px;overflow-x:auto;line-height:1.85;white-space:pre;color:var(--fg)}
+.math .c{color:var(--fg-faint)} .math .g{color:var(--green)} .math .a{color:var(--amber)} .math .r{color:var(--clay)}
+.boundary{border-left:2px solid var(--clay);background:var(--clay-bg);padding:14px 18px;margin-top:26px;font-family:var(--sans);font-size:13.5px;color:var(--fg-dim);line-height:1.62;max-width:72ch}
+.boundary b{color:var(--clay);font-weight:600;letter-spacing:.04em}
+.good{border-left:2px solid var(--green);background:var(--green-bg);padding:14px 18px;margin-top:26px;font-family:var(--sans);font-size:13.5px;color:var(--fg-dim);line-height:1.62;max-width:72ch}
+.good b{color:var(--green);font-weight:600;letter-spacing:.04em}
+.ledger{margin-top:22px;border:1px solid var(--rule);background:var(--ink-2)}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) 112px 92px minmax(0,1.6fr);gap:18px;padding:13px 18px;border-top:1px solid var(--rule-soft);align-items:start}
+.row:first-child{border-top:0}
+.row.head{border-top:0;background:var(--ink-3);padding-block:9px;font-family:var(--sans);font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--fg-faint)}
+.row .idc{font-family:var(--mono);font-size:11.5px;color:var(--amber);overflow-wrap:anywhere}
+.row .ttl{font-family:var(--sans);font-size:12.5px;color:var(--fg-faint);margin-top:5px;display:block}
+.stat{font-family:var(--mono);font-size:11.5px;padding-top:2px;font-variant-numeric:tabular-nums}
+.ok{color:var(--green)} .mid{color:var(--amber)} .no{color:var(--fg-faint)} .def{color:var(--clay)}
+.row .detail{font-family:var(--mono);font-size:11.5px;color:var(--fg-dim);line-height:1.7;min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.row{grid-template-columns:1fr 1fr;gap:9px}.row.head{display:none}.row .nm,.row .detail{grid-column:1/-1}
+.row .detail{border-top:1px dashed var(--rule-soft);padding-top:9px}.stat::before{content:attr(data-l) " ";color:var(--fg-faint);letter-spacing:.14em}}
+.deriv{display:grid;grid-template-columns:1fr;gap:1px;background:var(--rule-soft);border:1px solid var(--rule-soft);margin-top:26px}
+@media(min-width:560px){.deriv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.deriv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.deriv > div{background:var(--ink-2);padding:16px 17px;min-width:0}
+.deriv h3{font-family:var(--sans);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--fg-faint);font-weight:500}
+.deriv .big{font-family:var(--mono);font-size:1.18rem;color:var(--fg);margin-top:9px;font-variant-numeric:tabular-nums}
+.deriv p{font-family:var(--sans);font-size:12.5px;color:var(--fg-faint);margin-top:8px;line-height:1.55}
+.chain{margin-top:26px;border:1px solid var(--rule);background:var(--ink-2);padding:4px 0}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:16px;padding:15px 18px;border-top:1px solid var(--rule-soft)}
+.step:first-child{border-top:0}
+.step .i{font-family:var(--mono);font-size:12px;color:var(--amber);padding-top:3px}
+.step h3{font-family:var(--sans);font-size:14.5px;color:var(--fg);font-weight:600}
+.step p{font-size:14.5px;color:var(--fg-dim);margin-top:6px;max-width:72ch}
+.step code{color:var(--green)}
+footer{padding-block:44px 70px}
+.note{font-family:var(--sans);font-size:13px;color:var(--fg-faint);line-height:1.7;max-width:74ch}
+.math{font-size:14.5px;line-height:1.95}
+.fig{margin:26px 0 0;border:1px solid var(--rule);background:var(--ink-2);padding:18px 14px 12px}.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:var(--mono);fill:#152727}.fig figcaption{font-family:var(--sans);font-size:13px;color:var(--fg-dim);margin-top:10px;line-height:1.6}
+.eq{font-family:'STIX Two Math','Cambria Math',Georgia,'DejaVu Serif',serif!important;font-size:clamp(1.3rem,3vw,1.75rem);max-width:none;line-height:1.4}.math sub,.eq sub{font-size:.72em;line-height:0}
+@media(max-width:620px){.math{font-size:13px;padding:15px 13px}.fig{padding:14px 6px 10px}.fig text{font-size:30px}}
+.qed{font-family:var(--mono);text-align:right;margin-top:14px;font-size:20px;color:var(--amber)}
+details{border:1px solid var(--rule);background:var(--ink-2);margin-top:12px}summary{cursor:pointer;padding:13px 16px;font-family:var(--sans);font-size:14px}
+details pre{margin:0;border-top:1px solid var(--rule-soft);padding:14px 16px;overflow:auto;max-height:440px;font-size:12px;line-height:1.7}
+.refs{font-family:var(--sans);font-size:14.5px;line-height:1.7;color:var(--fg-dim);padding-left:1.2em;max-width:74ch}.refs li{margin-top:10px}
+.hash{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere;color:var(--fg-dim)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px;z-index:99}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/share/favicon.svg">
+<meta property="og:title" content="E₄₇ · Signature and Spectral Mass">
+<meta property="og:description" content="A Lorentzian signature from Casimir contraction, and the exact spectral mass ratio 145529/3641400. Proof, with Python, Lean 4 and Coq runs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/verification/signature-spectral-mass-2026-12-24/">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-fadb7c2d48c94e73c310.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="E₄₇ · Signature and Spectral Mass · Spectral Folio schematic">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-fadb7c2d48c94e73c310.png">
+<link rel="stylesheet" href="../../assets/share/spectral-folio.css">
+</head>
+<body>
+<a class="skip" href="#s1">Skip to the proof</a>
+<div class="sf-imprint"><span>Nicholas Kouns</span><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/spectral-folio/">App Collection ↗</a></div>
+<header class="topbar"><div class="wrap"><a class="brand" href="../../">IDENTITY</a><a class="back" href="../../#certificates">← Certificates</a></div></header>
+<div class="wrap mast">
+  <p class="eyebrow">Theorem · 24 December 2026</p>
+  <h1>Signature and <em>Spectral Mass</em></h1>
+  <p class="deck">A Lorentzian metric from Casimir contraction and spin rotation on V₂⊗V₂⊗V₂, with the exact mass ratio of its spectrum.</p>
+  <p class="byline"><strong>Nicholas Shane Kouns</strong> · AIMS Research Institute</p>
+  <div class="omega">
+    <div class="cell"><div class="k">Kernel</div><div class="v">47 <small>/ 125</small></div><div class="n">dim ker K / dim ℋ</div></div>
+    <div class="cell"><div class="k">Signature</div><div class="v">(3,1)</div><div class="n">½ &lt; p &lt; 1</div></div>
+    <div class="cell"><div class="k">Contraction</div><div class="v">15 / 17</div><div class="n">per step, optimal</div></div>
+    <div class="cell"><div class="k">Mass ratio</div><div class="v" style="font-size:1.12rem">145529<br>/ 3641400</div><div class="n">tr A² / (tr A)²</div></div>
+  </div>
+</div>
+<main>
+<section class="wrap" id="s1">
+  <div class="srule"><span class="num">§1</span><h2>Carrier</h2></div>
+  <p class="lede eq">ℋ = V₂⊗V₂⊗V₂ ,  dim ℋ = 125</p>
+  <div class="math" tabindex="0" role="region" aria-label="Carrier">E eₖ = k eₖ₋₁
+F eₖ = (4−k) eₖ₊₁
+h eₖ = (2−k) eₖ
+k ∈ {0,1,2,3,4}
+
+[E,F] = 2h
+C ≔ h(h+1) + FE
+[C,E] = [C,F] = 0
+
+c ∈ σ(C) :
+   0   2   6  12  20  30  42
+dim ker(C−c) :
+   1   9  25  28  27  22  13
+Σ dim ker(C−c) = 125</div>
+</section>
+<section class="wrap" id="s2">
+  <div class="srule"><span class="num">§2</span><h2>Selector and contraction</h2></div>
+  <p class="lede eq">dim ker K = 47 ,  ρ⋆ = 15/17</p>
+  <div class="math" tabindex="0" role="region" aria-label="Selector and contraction">μ = tr C / 125 = 18
+σ² = tr (C−μ)² / 125 = 144
+
+K ≔ (C−(μ−σ))(C−(μ+σ))
+  = (C−6)(C−30)
+dim ker K = 25 + 22 = 47
+
+P ≔ proj(ker K),   P² = P
+Q ≔ 1−P
+A ≔ K²,   AP = 0
+min σ(A)∖{0} = 11664
+max σ(A)     = 186624
+
+ε⋆ ≔ 2/(11664+186624) = 1/99144
+‖(1−ε⋆A)Q‖ = 15/17
+∀ε :  ‖(1−εA)Q‖ ≥ 15/17</div>
+</section>
+<section class="wrap" id="s3">
+  <div class="srule"><span class="num">§3</span><h2>Metric</h2></div>
+  <p class="lede eq">g<sub>μν</sub> = Re⟨∂<sub>μ</sub>Ψ, η∂<sub>ν</sub>Ψ⟩ ,  η = 2P−1</p>
+  <div class="math" tabindex="0" role="region" aria-label="Metric">‖Ψ‖ = 1 ,   a ≔ ⟨Ψ,AΨ⟩
+∂₀Ψ = −ε⋆(A−a)Ψ
+∂ₖΨ = iJₖΨ
+[A,Jₖ] = [η,Jₖ] = 0
+Dₖ ≔ (A−a)ηJₖ = Dₖ†
+g₀ₖ = −ε⋆ Re(i⟨Ψ,DₖΨ⟩) = 0
+
+Ψ = √p u + √(1−p) v
+Au = 0 ,   Jₖv = 0
+⟨Jᵢu,Jⱼu⟩ = tr(JᵢJⱼ)/5 = 2δᵢⱼ
+κ ≔ 32400 ε⋆ ,   ṗ = 2κp(1−p)
+
+g₀₀ = (∂₀√p)² − (∂₀√(1−p))²
+    = κ²p(1−p)(1−2p)
+    = p̈/4
+gᵢⱼ = 2p δᵢⱼ
+
+0 &lt; p &lt; ½   ⇒   (4,0,0)
+p = ½       ⇒   (3,0,1)
+½ &lt; p &lt; 1   ⇒   (3,1,0)
+p = 1       ⇒   (3,0,1)</div>
+  <figure class="fig"><svg viewBox="0 0 800 330" role="img" aria-label="g₀₀ over κ² against p: positive for p below one half, zero at one half, negative above">
+<rect x="60" y="30" width="340" height="250" fill="#ffad68" opacity=".16"/><rect x="400" y="30" width="340" height="250" fill="#99f4cc" opacity=".30"/>
+<line x1="60" y1="160" x2="740" y2="160" stroke="#152727" stroke-width="1"/><line x1="400" y1="30" x2="400" y2="280" stroke="#8a5d00" stroke-dasharray="4 5"/>
+<polyline points="60.0,160.0 63.4,154.3 66.8,148.8 70.2,143.5 73.6,138.4 77.0,133.4 80.4,128.5 83.8,123.9 87.2,119.4 90.6,115.0 94.0,110.8 97.4,106.8 100.8,102.9 104.2,99.2 107.6,95.6 111.0,92.2 114.4,88.9 117.8,85.8 121.2,82.8 124.6,79.9 128.0,77.2 131.4,74.6 134.8,72.2 138.2,69.9 141.6,67.7 145.0,65.7 148.4,63.8 151.8,62.0 155.2,60.3 158.6,58.8 162.0,57.4 165.4,56.1 168.8,54.9 172.2,53.8 175.6,52.9 179.0,52.1 182.4,51.4 185.8,50.8 189.2,50.3 192.6,49.9 196.0,49.6 199.4,49.4 202.8,49.3 206.2,49.4 209.6,49.5 213.0,49.7 216.4,50.0 219.8,50.4 223.2,50.9 226.6,51.5 230.0,52.2 233.4,52.9 236.8,53.8 240.2,54.7 243.6,55.7 247.0,56.8 250.4,58.0 253.8,59.2 257.2,60.6 260.6,61.9 264.0,63.4 267.4,64.9 270.8,66.5 274.2,68.2 277.6,69.9 281.0,71.7 284.4,73.5 287.8,75.5 291.2,77.4 294.6,79.4 298.0,81.5 301.4,83.6 304.8,85.8 308.2,88.0 311.6,90.3 315.0,92.6 318.4,95.0 321.8,97.4 325.2,99.8 328.6,102.3 332.0,104.8 335.4,107.3 338.8,109.9 342.2,112.5 345.6,115.2 349.0,117.8 352.4,120.5 355.8,123.3 359.2,126.0 362.6,128.8 366.0,131.5 369.4,134.3 372.8,137.1 376.2,140.0 379.6,142.8 383.0,145.7 386.4,148.5 389.8,151.4 393.2,154.3 396.6,157.1 400.0,160.0" fill="none" stroke="#8a5d00" stroke-width="3"/><polyline points="400.0,160.0 403.4,162.9 406.8,165.7 410.2,168.6 413.6,171.5 417.0,174.3 420.4,177.2 423.8,180.0 427.2,182.9 430.6,185.7 434.0,188.5 437.4,191.2 440.8,194.0 444.2,196.7 447.6,199.5 451.0,202.2 454.4,204.8 457.8,207.5 461.2,210.1 464.6,212.7 468.0,215.2 471.4,217.7 474.8,220.2 478.2,222.6 481.6,225.0 485.0,227.4 488.4,229.7 491.8,232.0 495.2,234.2 498.6,236.4 502.0,238.5 505.4,240.6 508.8,242.6 512.2,244.5 515.6,246.5 519.0,248.3 522.4,250.1 525.8,251.8 529.2,253.5 532.6,255.1 536.0,256.6 539.4,258.1 542.8,259.4 546.2,260.8 549.6,262.0 553.0,263.2 556.4,264.3 559.8,265.3 563.2,266.2 566.6,267.1 570.0,267.8 573.4,268.5 576.8,269.1 580.2,269.6 583.6,270.0 587.0,270.3 590.4,270.5 593.8,270.6 597.2,270.7 600.6,270.6 604.0,270.4 607.4,270.1 610.8,269.7 614.2,269.2 617.6,268.6 621.0,267.9 624.4,267.1 627.8,266.2 631.2,265.1 634.6,263.9 638.0,262.6 641.4,261.2 644.8,259.7 648.2,258.0 651.6,256.2 655.0,254.3 658.4,252.3 661.8,250.1 665.2,247.8 668.6,245.4 672.0,242.8 675.4,240.1 678.8,237.2 682.2,234.2 685.6,231.1 689.0,227.8 692.4,224.4 695.8,220.8 699.2,217.1 702.6,213.2 706.0,209.2 709.4,205.0 712.8,200.6 716.2,196.1 719.6,191.5 723.0,186.6 726.4,181.6 729.8,176.5 733.2,171.2 736.6,165.7 740.0,160.0" fill="none" stroke="#103b3c" stroke-width="3"/>
+<circle cx="400" cy="160" r="5.5" fill="#8a5d00"/><circle cx="740" cy="160" r="5.5" fill="#103b3c"/><circle cx="60" cy="160" r="4" fill="#152727"/>
+<text x="230" y="262" font-size="25" text-anchor="middle">(4,0,0)</text><text x="570" y="68" font-size="25" text-anchor="middle">(3,1,0)</text>
+<text x="60" y="310" font-size="19" text-anchor="middle">0</text><text x="400" y="310" font-size="19" text-anchor="middle">p = ½</text><text x="740" y="310" font-size="19" text-anchor="middle">1</text>
+<text x="70" y="24" font-size="17">g₀₀/κ² = p(1−p)(1−2p)</text></svg><figcaption>sgn g₀₀ = sgn(1−2p). At p = ½ and p = 1 the signature is (3,0,1).</figcaption></figure>
+</section>
+<section class="wrap" id="s4">
+  <div class="srule"><span class="num">§4</span><h2>Attractor</h2></div>
+  <p class="lede eq">(Re⟨JᵢPΨ₀,JⱼPΨ₀⟩) ≻ 0  ⇒  ∃n₀ ∀n≥n₀ :  sgn g = (3,1)</p>
+  <div class="math" tabindex="0" role="region" aria-label="Attractor">m ≔ 11664
+q ≔ 1−‖PΨ‖² ,   0 &lt; q &lt; 1/16
+a ≤ 16mq
+∂₀Ψ = ε⋆aPΨ − ε⋆(A−a)QΨ
+
+g₀₀ = ε⋆²[ a²(1−q) − ‖(A−a)QΨ‖² ]
+    ≤ ε⋆²m²q ·
+      [ 256q(1−q) − (1−16q)² ]
+
+0 &lt; q ≤ 1/400
+  ⇒ 256q(1−q) &lt; (1−16q)²
+  ⇒ g₀₀ &lt; 0
+
+Ψₙ₊₁ ∝ (1−ε⋆A)Ψₙ ,   p ≔ 1−q
+pₙ₊₁/(1−pₙ₊₁)
+  ≥ (289/225) · pₙ/(1−pₙ)
+225ⁿ(225+64n) ≤ 225 · 289ⁿ
+p₀ &gt; 0   ⇒   pₙ → 1
+gᵢⱼ → Re⟨JᵢPΨ,JⱼPΨ⟩/‖PΨ‖²
+
+n₀ ≤ n &lt; ∞ ,  qₙ &gt; 0
+  ⇒ sgn g = (3,1)
+n → ∞
+  ⇒ g₀₀ → 0⁻ ,   (3,1) → (3,0)</div>
+</section>
+<section class="wrap" id="s5">
+  <div class="srule"><span class="num">§5</span><h2>Spectral mass</h2></div>
+  <p class="lede eq">S₂/S₁² = 145529/3641400</p>
+  <div class="math" tabindex="0" role="region" aria-label="Spectral mass">Sₖ ≔ tr Aᵏ
+S₁ = 3427200
+S₂ = 469418342400
+S₂/S₁²   = 145529/3641400
+½ S₂/S₁² = 145529/7282800
+
+𝒟 ≔ −□ + A ,   ξ = 0 ,   δ ≔ Λ⁻²
+−2Λᵢ/(16πGᵢ)
+  = (1/32π²) ∫<sub>[δ,∞)</sub> s⁻³ tr e⁻ˢᴬ ds
+1/(16πGᵢ)
+  = (1/192π²) ∫<sub>[δ,∞)</sub> s⁻² tr e⁻ˢᴬ ds
+
+ΛᵢGᵢ → −18π/125      (Λ → ∞)
+
+L ≔ ln Λ²
+L · [ΛᵢGᵢ]<sub>log</sub>
+  → −18π · S₂/S₁²
+  = −145529π/202300</div>
+  <p class="qed">∎</p>
+</section>
+<section class="wrap" id="runs">
+  <div class="srule"><span class="num">§6</span><h2>Three runs</h2></div>
+  <p class="lede">Python, Lean and Coq, each built from the same integer spin action.</p>
+  <div class="ledger"><div class="row head"><div>File</div><div>Result</div><div>Exit</div><div>Contents</div></div>
+<div class="row"><div class="nm"><span class="idc"><a href="e47_signature.py">e47_signature.py</a></span><span class="ttl">Python 3 · SymPy · mpmath · NumPy</span></div><div class="stat ok" data-l="RESULT">21 / 21</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">§1–§5. Exact integer and rational arithmetic; the random-state checks in §3–§4 in floating point; the cutoff integrals and both limits in §5 to 40 digits.<br><span class="hash">sha256 f2bef690f66588df1e89d90757161643784f86a9f6a08d209b0bb974c6e99a80</span></div></div>
+<div class="row"><div class="nm"><span class="idc"><a href="E47Signature.lean">E47Signature.lean</a></span><span class="ttl">Lean 4.35.0 · core</span></div><div class="stat ok" data-l="RESULT">27 theorems</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">§1–§2 on all 125 states; sgn g₀₀, the 1/400 bound and p → 1; every fraction in §5. Axioms: propext, Classical.choice, Quot.sound.<br><span class="hash">sha256 81503cac944d99d7756ab489a177cc096ae21b322af3e6ac1b875548c3eff41f</span></div></div>
+<div class="row"><div class="nm"><span class="idc"><a href="E47Signature.v">E47Signature.v</a></span><span class="ttl">Coq 8.18.0 · standard library</span></div><div class="stat ok" data-l="RESULT">24 / 24 closed</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">The same statements, on the full 125 × 125 matrices. coqchk: Axioms: &lt;none&gt;.<br><span class="hash">sha256 d5cb7864a9378ded7af579de5dbcf64085f71aa7416eeb5fa6a2dd28267d888d</span></div></div>
+  </div>
+  <p class="sub">Control: replacing 47 by 48 is rejected by all three.</p>
+  <div class="math"><span class="c"># reproduce</span>
+python3 e47_signature.py
+lean E47Signature.lean
+coqc -q E47Signature.v
+coqchk -silent -o E47Signature</div>
+  <details><summary>Python · run log</summary><pre tabindex="0">PASS  dim H = 125
+PASS  [E,F] = 2h on all 125 states
+PASS  [C,E] = [C,F] = 0 on all 125 states
+PASS  prod_c (C - c) = 0
+PASS  dim ker(C - c) = 1,9,25,28,27,22,13
+PASS  P = Q/D: P^2 = P
+PASS  K P = 0
+PASS  tr P = 47
+PASS  mu = 18, sigma^2 = 144, mu -+ sigma = 6, 30
+PASS  eps* = 1/99144, rho* = 15/17
+PASS  g00 = kappa^2 p(1-p)(1-2p) = p&quot;/4
+PASS  tr(J_i J_j)/5 = 2 delta_ij on V2
+PASS  [float] 2000 random states, 0&lt;q&lt;=1/400: g00&lt;0, g0k=0, g_ij&gt;0 -&gt; (3,1)
+PASS  [float] 2000 random states, 0&lt;q&lt;1/16: g00 &lt;= (eps* m)^2 q [256q(1-q) - (1-16q)^2]
+PASS  47/125 -&gt; 13583/31133 -&gt; 3925487/7874237 -&gt; 1134465743/2022934493
+PASS  S2 = 3427200, S4 = 469418342400
+PASS  S4/S2^2 = 145529/3641400 ; half = 145529/7282800
+PASS  18 S4/S2^2 = 145529/202300
+      Lambda_UV^2 = 1e6    Lambda*G = -0.50970724099388
+      Lambda_UV^2 = 1e8    Lambda*G = -0.45398904751904
+      Lambda_UV^2 = 1e12   Lambda*G = -0.45238972996335
+      Lambda_UV^2 = 1e16   Lambda*G = -0.45238934217856
+PASS  [mp] Lambda*G varies with the cutoff; limit = -18 pi/125 = -0.45238934211693
+PASS  [mp] heat-kernel expansions, powers and logs
+PASS  [mp] L (Lambda G)|log -&gt; -145529 pi/202300 = -2.2599744799025
+
+21/21 PASS
+</pre></details>
+  <details><summary>Lean 4 · run log</summary><pre tabindex="0">$ lean --version
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+$ lean E47Signature.lean
+&#x27;E47Signature.dim_H&#x27; does not depend on any axioms
+&#x27;E47Signature.action&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.su2&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.casimir&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.commute&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.eigen&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.invertible&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.dims&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.rank47&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.moments&#x27; depends on axioms: [propext]
+&#x27;E47Signature.masses&#x27; does not depend on any axioms
+&#x27;E47Signature.rate&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.optimal&#x27; depends on axioms: [propext, Quot.sound]
+&#x27;E47Signature.g00&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.lorentz&#x27; depends on axioms: [propext, Quot.sound]
+&#x27;E47Signature.null&#x27; depends on axioms: [propext, Quot.sound]
+&#x27;E47Signature.universal&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.growth&#x27; depends on axioms: [propext, Quot.sound]
+&#x27;E47Signature.attractor&#x27; depends on axioms: [propext, Quot.sound]
+&#x27;E47Signature.never&#x27; does not depend on any axioms
+&#x27;E47Signature.orbit&#x27; does not depend on any axioms
+&#x27;E47Signature.S2&#x27; depends on axioms: [propext]
+&#x27;E47Signature.S4&#x27; depends on axioms: [propext]
+&#x27;E47Signature.ratio&#x27; does not depend on any axioms
+&#x27;E47Signature.half&#x27; does not depend on any axioms
+&#x27;E47Signature.coeff&#x27; does not depend on any axioms
+&#x27;E47Signature.log_survives&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+</pre></details>
+  <details><summary>Coq · run log</summary><pre tabindex="0">$ coqc --version
+The Coq Proof Assistant, version 8.18.0
+compiled with OCaml 4.14.1
+$ coqc -q E47Signature.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit 0
+$ coqchk -silent -o E47Signature
+
+CONTEXT SUMMARY
+===============
+
+* Theory: Set is predicative
+  
+* Axioms: &lt;none&gt;
+  
+* Constants/Inductives relying on type-in-type: &lt;none&gt;
+  
+* Constants/Inductives relying on unsafe (co)fixpoints: &lt;none&gt;
+  
+* Inductives whose positivity is assumed: &lt;none&gt;
+  
+exit 0
+</pre></details>
+</section>
+<section class="wrap" id="lineage">
+  <div class="srule"><span class="num">§7</span><h2>Lineage</h2></div>
+  <p class="lede">What this builds on, and what is new here.</p>
+  <ul class="refs">
+    <li><strong>Induced gravity.</strong> A. D. Sakharov, 1967. The one-loop form used in §5 follows M. Visser, <a href="https://arxiv.org/abs/gr-qc/0204062">Sakharov’s induced gravity: a modern perspective</a>, Mod. Phys. Lett. A 17, 977 (2002).</li>
+    <li><strong>Euclidean to Lorentzian signature.</strong> Signature change by a clock field: J. Kehayias, S. Mukohyama and J.-P. Uzan, <a href="https://arxiv.org/abs/1403.0580">Phys. Rev. D 89, 105017 (2014)</a>. Signature change of induced metrics in matrix models: A. Stern and C. Xu, <a href="https://arxiv.org/abs/1808.07963">Phys. Rev. D 98, 086015 (2018)</a>.</li>
+    <li><strong>Lorentzian structure as an attractor.</strong> The preprint <a href="https://d197for5662m48.cloudfront.net/documents/publicationstatus/292319/preprint_pdf/8b9c2701fda0672d1fff4597173d2969.pdf">Emergent Lorentzian Consistency</a> reaches a Lorentzian attractor from a projector-generated operator flow.</li>
+    <li><strong>This corpus.</strong> <a href="../../research/e47_gr/half_occupancy_theorem_2026-11-26.md">The Half-Occupancy Theorem</a>, <a href="../../research/e47_gr/crf_coframe_derivation_2026-11-25.md">The coframe, derived from CRF flow</a> and <a href="../../research/e47_gr/e47_spacetime_theorem_unicode.txt">The E₄₇ Spacetime Theorem</a>.</li>
+    <li><strong>New here.</strong> The bound 0 &lt; q ≤ 1/400 ⇒ g₀₀ &lt; 0 for every state, which carries the (3,1) attractor from the explicit family to every Ψ₀ with (Re⟨JᵢPΨ₀,JⱼPΨ₀⟩) ≻ 0; and the role of 145529/3641400 as the logarithmic coefficient −145529π/202300. A literature search on 24 December 2026 found neither stated elsewhere.</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap"><p class="note"><a href="../../">Identity — E47 formal layer and the Kouns–Killion Paradigm</a></p></footer>
+<!-- KKP-GRID-DOOR-1 · doorway to Grid, the live U.S. power-grid monitor (Identity/tools/grid/install_door.py) -->
+<a id="kkp-grid-door" href="https://nicholaskouns-create.github.io/Identity/grid/" title="Grid · live U.S. power-grid monitor with a certified spectral auditor" aria-label="Open Grid, the live U.S. power-grid monitor" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:rgba(9,11,13,.86);border:1px solid rgba(110,223,212,.38);color:#6edfd4;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.16em;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.35)">GRID</a>
+<script src="https://nicholaskouns-create.github.io/Identity/grid/door.js" defer></script>
+<!-- /KKP-GRID-DOOR-1 -->
+</body></html>

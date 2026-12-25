@@ -1,0 +1,31 @@
+$ lean --version
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+$ lean E47Signature.lean
+'E47Signature.dim_H' does not depend on any axioms
+'E47Signature.action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.su2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.casimir' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.invertible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.dims' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.rank47' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.moments' depends on axioms: [propext]
+'E47Signature.masses' does not depend on any axioms
+'E47Signature.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.optimal' depends on axioms: [propext, Quot.sound]
+'E47Signature.g00' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.lorentz' depends on axioms: [propext, Quot.sound]
+'E47Signature.null' depends on axioms: [propext, Quot.sound]
+'E47Signature.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.growth' depends on axioms: [propext, Quot.sound]
+'E47Signature.attractor' depends on axioms: [propext, Quot.sound]
+'E47Signature.never' does not depend on any axioms
+'E47Signature.orbit' does not depend on any axioms
+'E47Signature.S2' depends on axioms: [propext]
+'E47Signature.S4' depends on axioms: [propext]
+'E47Signature.ratio' does not depend on any axioms
+'E47Signature.half' does not depend on any axioms
+'E47Signature.coeff' does not depend on any axioms
+'E47Signature.log_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

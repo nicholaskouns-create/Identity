@@ -1,0 +1,27 @@
+PASS  dim H = 125
+PASS  [E,F] = 2h on all 125 states
+PASS  [C,E] = [C,F] = 0 on all 125 states
+PASS  prod_c (C - c) = 0
+PASS  dim ker(C - c) = 1,9,25,28,27,22,13
+PASS  P = Q/D: P^2 = P
+PASS  K P = 0
+PASS  tr P = 47
+PASS  mu = 18, sigma^2 = 144, mu -+ sigma = 6, 30
+PASS  eps* = 1/99144, rho* = 15/17
+PASS  g00 = kappa^2 p(1-p)(1-2p) = p"/4
+PASS  tr(J_i J_j)/5 = 2 delta_ij on V2
+PASS  [float] 2000 random states, 0<q<=1/400: g00<0, g0k=0, g_ij>0 -> (3,1)
+PASS  [float] 2000 random states, 0<q<1/16: g00 <= (eps* m)^2 q [256q(1-q) - (1-16q)^2]
+PASS  47/125 -> 13583/31133 -> 3925487/7874237 -> 1134465743/2022934493
+PASS  S2 = 3427200, S4 = 469418342400
+PASS  S4/S2^2 = 145529/3641400 ; half = 145529/7282800
+PASS  18 S4/S2^2 = 145529/202300
+      Lambda_UV^2 = 1e6    Lambda*G = -0.50970724099388
+      Lambda_UV^2 = 1e8    Lambda*G = -0.45398904751904
+      Lambda_UV^2 = 1e12   Lambda*G = -0.45238972996335
+      Lambda_UV^2 = 1e16   Lambda*G = -0.45238934217856
+PASS  [mp] Lambda*G varies with the cutoff; limit = -18 pi/125 = -0.45238934211693
+PASS  [mp] heat-kernel expansions, powers and logs
+PASS  [mp] L (Lambda G)|log -> -145529 pi/202300 = -2.2599744799025
+
+21/21 PASS
