@@ -64,19 +64,39 @@ import numpy as np
 rng=np.random.default_rng(47); jx,jy,jz=[np.array(x.evalf().tolist(),complex) for x in J2]; I=np.eye(5)
 T=[np.kron(np.kron(a,I),I)+np.kron(np.kron(I,a),I)+np.kron(np.kron(I,I),a) for a in(jx,jy,jz)]
 w,V=np.linalg.eigh(sum(t@t for t in T)); w=np.round(w); z=(w-6)*(w-30); Pn=V[:,z==0]@V[:,z==0].conj().T; A=(V*z**2)@V.conj().T; eta=2*Pn-np.eye(125)
-bad=[0,0,0]; N=2000
-for _ in range(N):
-    r=rng.normal(size=125)+1j*rng.normal(size=125); u=Pn@r; u/=np.linalg.norm(u); v=r-Pn@r; v/=np.linalg.norm(v)
-    q=10**rng.uniform(-6,np.log10(1/400)); s=np.sqrt(1-q)*u+np.sqrt(q)*v; a=np.vdot(s,A@s).real
-    d=[-(A@s-a*s)/99144]+[1j*(t@s) for t in T]; g=np.array([[np.vdot(x,eta@y).real for y in d] for x in d])
-    bad[0]+=g[0,0]>=0; bad[1]+=np.abs(g[0,1:]).max()>1e-10; bad[2]+=np.linalg.eigvalsh(g[1:,1:]).min()<=0
-ok(f'[float] {N} random states, 0<q<=1/400: g00<0, g0k=0, g_ij>0 -> (3,1)',bad==[0,0,0])
-worst=-1e9
-for _ in range(N):
-    r=rng.normal(size=125)+1j*rng.normal(size=125); u=Pn@r; u/=np.linalg.norm(u); v=r-Pn@r; v/=np.linalg.norm(v)
-    q=10**rng.uniform(-6,np.log10(1/16)); s=np.sqrt(1-q)*u+np.sqrt(q)*v; a=np.vdot(s,A@s).real; x=(A@s-a*s)/11664
-    worst=max(worst,(np.vdot(x,eta@x).real-q*q*(256*(1-q))+q*(1-16*q)**2)/q)
-ok(f'[float] {N} random states, 0<q<1/16: g00 <= (eps* m)^2 q [256q(1-q) - (1-16q)^2]',worst<=1e-9)
+N=4000
+lam=np.array([11664,12544,19600,32400,186624.])
+def mk(q,sup=None):
+    r=rng.normal(size=125)+1j*rng.normal(size=125)
+    if sup is not None: r=Pn@r+sum(V[:,z**2==x]@(V[:,z**2==x].conj().T@r) for x in sup)
+    u=Pn@r; u/=np.linalg.norm(u); v=r-Pn@r; v/=np.linalg.norm(v); return np.sqrt(1-q)*u+np.sqrt(q)*v,u
+def metric(s):
+    a=np.vdot(s,A@s).real; d=[-(A@s-a*s)/99144]+[1j*(t@s) for t in T]
+    return np.array([[np.vdot(x,eta@y).real for y in d] for x in d]),a
+gram=lambda u:np.array([[np.vdot(x@u,y@u).real for y in T] for x in T])
+e1=e2=e3=0; bad=0
+for n in range(N):
+    q=rng.uniform(1e-6,1-1e-6) if n%2 else 10**rng.uniform(-6,-.31); sup=None if n%3 else [rng.choice(lam)]
+    s,u=mk(q,sup); g,a=metric(s); y=s-Pn@s; w=(np.vdot(A@y,A@y)/q-(np.vdot(y,A@y)/q)**2).real
+    e1=max(e1,abs(g[0,0]+(q*w+a*a*(1-q)*(1-2*q)/q)/99144**2)); e2=max(e2,abs(g[0,1:]).max())
+    if q<.5: bad+=g[0,0]>=0
+    g0=np.linalg.eigvalsh(gram(u))[0]
+    if 1-q>max(.5,36/(36+g0)): bad+=not(g[0,0]<0 and np.linalg.eigvalsh(g[1:,1:])[0]>0)
+ok(f'[float] g00 = -eps*^2 [ q Var_Q(A) + a^2 p(2p-1)/q ], {N} random states, 0<q<1',e1<1e-9)
+ok('[float] g0k = 0',e2<1e-9)
+ok('[float] p > 1/2 => g00 < 0 ; p > max(1/2, 36/(36+g0)) => (3,1)',bad==0)
+bad=0; Lm=np.eye(125)-A/99144
+for _ in range(60):
+    s,u=mk(rng.uniform(.01,.999)); g0=np.linalg.eigvalsh(gram(u))[0]; p=np.vdot(s,Pn@s).real
+    n0=max(0,int(np.floor(np.log(max(1,36/g0)*(1-p)/p)/(2*np.log(17/15))))+1)
+    for n in range(n0+12):
+        if n>=n0: g,_a=metric(s); bad+=not(g[0,0]<0 and np.linalg.eigvalsh(g[1:,1:])[0]>0)
+        s=Lm@s; s/=np.linalg.norm(s)
+ok('[float] (3,1) for every n >= n0, 60 random starts, explicit n0',bad==0)
+wz,Vz=np.linalg.eigh(Pn@(T[2]@T[2])@Pn+100*(np.eye(125)-Pn)); u=Vz[:,0]; s=np.sqrt(.9)*u+np.sqrt(.1)*mk(.5)[0]*0
+v=rng.normal(size=125)+0j; v-=Pn@v; v/=np.linalg.norm(v); s=np.sqrt(.9)*u+np.sqrt(.1)*v; hit=0
+for n in range(60): g,_a=metric(s); hit+=np.linalg.eigvalsh(g[1:,1:])[0]>1e-12; s=Lm@s; s/=np.linalg.norm(s)
+ok('[float] J_n P Psi = 0 for one axis n => never (3,1)',abs(wz[0])<1e-9 and hit==0)
 # §4 flow
 f=lambda p:p/(p+(1-p)*F(225,289)); x=F(47,125); tr=[x]
 for _ in range(3): x=f(x); tr.append(x)
@@ -99,6 +119,9 @@ ok('[mp] heat-kernel expansions, powers and logs',e<100 and e2<1e-3)
 Lg=lambda e:[e*mp.log(10)-mp.log(M) if M else 0 for M in m]
 def LL(e):
     l=Lg(e); a=sum(int(x)*mp.mpf(int(M))**2*y for x,M,y in zip(dims,m,l)); b=sum(int(x)*int(M)*y for x,M,y in zip(dims,m,l)); return -18*mp.pi*a/b**2*e*mp.log(10)
+g1=lambda e:-18*mp.pi/125*(1+2*mp.mpf(10)**-e/125*(int(S1_)*(e*mp.log(10)-mp.euler)-sum(int(x)*int(M)*mp.log(int(M)) for x,M in zip(dims,m) if M)))
+S1_=S2
+ok('[mp] first correction to -18 pi/125',all(abs(LG(mp.mpf(10)**-e)-g1(e))<mp.mpf(10)**(-2*e+17) for e in(10,12,14)))
 t=-145529*mp.pi/202300
 ok('[mp] L (Lambda G)|log -> -145529 pi/202300 = '+mp.nstr(t,14),abs(LL(10**12)-t)<1e-9 and abs(LL(10**6)-t)<abs(LL(10**4)-t))
 print(f'\n{n_ok}/{n_ok} PASS')

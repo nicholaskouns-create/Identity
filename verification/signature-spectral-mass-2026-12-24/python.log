@@ -10,8 +10,11 @@ PASS  mu = 18, sigma^2 = 144, mu -+ sigma = 6, 30
 PASS  eps* = 1/99144, rho* = 15/17
 PASS  g00 = kappa^2 p(1-p)(1-2p) = p"/4
 PASS  tr(J_i J_j)/5 = 2 delta_ij on V2
-PASS  [float] 2000 random states, 0<q<=1/400: g00<0, g0k=0, g_ij>0 -> (3,1)
-PASS  [float] 2000 random states, 0<q<1/16: g00 <= (eps* m)^2 q [256q(1-q) - (1-16q)^2]
+PASS  [float] g00 = -eps*^2 [ q Var_Q(A) + a^2 p(2p-1)/q ], 4000 random states, 0<q<1
+PASS  [float] g0k = 0
+PASS  [float] p > 1/2 => g00 < 0 ; p > max(1/2, 36/(36+g0)) => (3,1)
+PASS  [float] (3,1) for every n >= n0, 60 random starts, explicit n0
+PASS  [float] J_n P Psi = 0 for one axis n => never (3,1)
 PASS  47/125 -> 13583/31133 -> 3925487/7874237 -> 1134465743/2022934493
 PASS  S2 = 3427200, S4 = 469418342400
 PASS  S4/S2^2 = 145529/3641400 ; half = 145529/7282800
@@ -22,6 +25,7 @@ PASS  18 S4/S2^2 = 145529/202300
       Lambda_UV^2 = 1e16   Lambda*G = -0.45238934217856
 PASS  [mp] Lambda*G varies with the cutoff; limit = -18 pi/125 = -0.45238934211693
 PASS  [mp] heat-kernel expansions, powers and logs
+PASS  [mp] first correction to -18 pi/125
 PASS  [mp] L (Lambda G)|log -> -145529 pi/202300 = -2.2599744799025
 
-21/21 PASS
+25/25 PASS

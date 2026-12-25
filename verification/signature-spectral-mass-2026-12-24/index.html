@@ -180,22 +180,35 @@ max σ(A)     = 186624
 </section>
 <section class="wrap" id="s3">
   <div class="srule"><span class="num">§3</span><h2>Metric</h2></div>
-  <p class="lede eq">g<sub>μν</sub> = Re⟨∂<sub>μ</sub>Ψ, η∂<sub>ν</sub>Ψ⟩ ,  η = 2P−1</p>
-  <div class="math" tabindex="0" role="region" aria-label="Metric">‖Ψ‖ = 1 ,   a ≔ ⟨Ψ,AΨ⟩
+  <p class="lede eq">½ < p < 1  ⇒  g₀₀ < 0   ∀Ψ</p>
+  <div class="math" tabindex="0" role="region" aria-label="Metric">‖Ψ‖ = 1 ,   η ≔ 2P−1
+g<sub>μν</sub> ≔ Re⟨∂<sub>μ</sub>Ψ, η∂<sub>ν</sub>Ψ⟩
+a ≔ ⟨Ψ,AΨ⟩
 ∂₀Ψ = −ε⋆(A−a)Ψ
 ∂ₖΨ = iJₖΨ
 [A,Jₖ] = [η,Jₖ] = 0
 Dₖ ≔ (A−a)ηJₖ = Dₖ†
 g₀ₖ = −ε⋆ Re(i⟨Ψ,DₖΨ⟩) = 0
 
-Ψ = √p u + √(1−p) v
-Au = 0 ,   Jₖv = 0
-⟨Jᵢu,Jⱼu⟩ = tr(JᵢJⱼ)/5 = 2δᵢⱼ
-κ ≔ 32400 ε⋆ ,   ṗ = 2κp(1−p)
+p ≔ ‖PΨ‖² ,   q ≔ 1−p ,   0 &lt; p &lt; 1
+u ≔ PΨ/√p ,   v ≔ QΨ/√q
+a = q⟨v,Av⟩ ≥ 11664 q &gt; 0
+⟨v,Av⟩ − a = ap/q
 
-g₀₀ = (∂₀√p)² − (∂₀√(1−p))²
-    = κ²p(1−p)(1−2p)
-    = p̈/4
+g₀₀ = ε⋆²[ a²p − q‖(A−a)v‖² ]
+‖(A−a)v‖² = Var<sub>v</sub>(A) + (ap/q)²
+
+g₀₀ = −ε⋆²[ q Var<sub>v</sub>(A)
+            + a²p(2p−1)/q ]
+
+G(w)ᵢⱼ ≔ Re⟨Jᵢw,Jⱼw⟩ ⪰ 0
+gᵢⱼ = p G(u)ᵢⱼ − q G(v)ᵢⱼ
+
+v ∈ ker C ,   G(u) = 2·1
+  ⇒ Jₖv = 0 ,   Var<sub>v</sub>(A) = 0
+κ ≔ 32400 ε⋆ = 50/153
+ṗ = 2κpq
+g₀₀ = κ²pq(1−2p) = p̈/4
 gᵢⱼ = 2p δᵢⱼ
 
 0 &lt; p &lt; ½   ⇒   (4,0,0)
@@ -209,33 +222,38 @@ p = 1       ⇒   (3,0,1)</div>
 <circle cx="400" cy="160" r="5.5" fill="#8a5d00"/><circle cx="740" cy="160" r="5.5" fill="#103b3c"/><circle cx="60" cy="160" r="4" fill="#152727"/>
 <text x="230" y="262" font-size="25" text-anchor="middle">(4,0,0)</text><text x="570" y="68" font-size="25" text-anchor="middle">(3,1,0)</text>
 <text x="60" y="310" font-size="19" text-anchor="middle">0</text><text x="400" y="310" font-size="19" text-anchor="middle">p = ½</text><text x="740" y="310" font-size="19" text-anchor="middle">1</text>
-<text x="70" y="24" font-size="17">g₀₀/κ² = p(1−p)(1−2p)</text></svg><figcaption>sgn g₀₀ = sgn(1−2p). At p = ½ and p = 1 the signature is (3,0,1).</figcaption></figure>
+<text x="70" y="24" font-size="17">g₀₀/κ² = p(1−p)(1−2p)</text></svg><figcaption>The family v ∈ ker C, G(u) = 2·1:  sgn g₀₀ = sgn(1−2p). At p = ½ and p = 1 the signature is (3,0,1).</figcaption></figure>
 </section>
 <section class="wrap" id="s4">
   <div class="srule"><span class="num">§4</span><h2>Attractor</h2></div>
-  <p class="lede eq">(Re⟨JᵢPΨ₀,JⱼPΨ₀⟩) ≻ 0  ⇒  ∃n₀ ∀n≥n₀ :  sgn g = (3,1)</p>
-  <div class="math" tabindex="0" role="region" aria-label="Attractor">m ≔ 11664
-q ≔ 1−‖PΨ‖² ,   0 &lt; q &lt; 1/16
-a ≤ 16mq
-∂₀Ψ = ε⋆aPΨ − ε⋆(A−a)QΨ
+  <p class="lede eq">γ > 0  ⇔  ∃n₀ ∀n ≥ n₀ :  sgn g(Ψₙ) = (3,1)</p>
+  <div class="math" tabindex="0" role="region" aria-label="Attractor">Ψₙ₊₁ ∝ (1−ε⋆A)Ψₙ ,   0 &lt; p₀ &lt; 1
+γ ≔ min σ(G(u))
+uₙ = u₀   ⇒   γₙ = γ
+qₙ₊₁/pₙ₊₁ ≤ (225/289) · qₙ/pₙ
+pₙ → 1
 
-g₀₀ = ε⋆²[ a²(1−q) − ‖(A−a)QΨ‖² ]
-    ≤ ε⋆²m²q ·
-      [ 256q(1−q) − (1−16q)² ]
+|x| = 1 ,   Jₓ ≔ Σ xₖJₖ
+‖Jₓv‖² ≤ 6² = 36
+xᵀ(gᵢⱼ)x ≥ pγ − 36q
 
-0 &lt; q ≤ 1/400
-  ⇒ 256q(1−q) &lt; (1−16q)²
-  ⇒ g₀₀ &lt; 0
-
-Ψₙ₊₁ ∝ (1−ε⋆A)Ψₙ ,   p ≔ 1−q
-pₙ₊₁/(1−pₙ₊₁)
-  ≥ (289/225) · pₙ/(1−pₙ)
-225ⁿ(225+64n) ≤ 225 · 289ⁿ
-p₀ &gt; 0   ⇒   pₙ → 1
-gᵢⱼ → Re⟨JᵢPΨ,JⱼPΨ⟩/‖PΨ‖²
-
-n₀ ≤ n &lt; ∞ ,  qₙ &gt; 0
+γ &gt; 0 ,   p &gt; max(½, 36/(36+γ))
   ⇒ sgn g = (3,1)
+
+(225/289)ⁿ · q₀/p₀ &lt; min(1, γ/36)
+  ⇒ sgn g(Ψₙ) = (3,1)
+
+γ = 0
+  ⇒ ∃x :  JₓPΨ = 0
+  ⇒ xᵀ(gᵢⱼ)x = −‖JₓQΨₙ‖² ≤ 0
+  ⇒ ∀pₙ &gt; ½ :  sgn g ≠ (3,1)
+
+dim<sub>ℝ</sub>{γ = 0} ≤ 16 &lt; 94 = dim<sub>ℝ</sub> ker K
+  ⇒ γ &gt; 0   for almost every Ψ₀
+
+p₀ = 47/125
+  ⇒ g₀₀(Ψₙ) &lt; 0   ∀n ≥ 3
+
 n → ∞
   ⇒ g₀₀ → 0⁻ ,   (3,1) → (3,0)</div>
 </section>
@@ -259,16 +277,22 @@ S₂/S₁²   = 145529/3641400
 L ≔ ln Λ²
 L · [ΛᵢGᵢ]<sub>log</sub>
   → −18π · S₂/S₁²
-  = −145529π/202300</div>
+  = −145529π/202300
+
+f(t) = 0  (t → 0) ,   f(t) = 1  (t → ∞)
+s⁻ʳ ↦ s⁻ʳ f(s/δ)
+  ⇒ [·]<sub>log</sub> unchanged
+  ⇒ −18π/125 ↦ −36π c₃/(125 c₂²)
+cᵣ ≔ ∫<sub>[0,∞)</sub> t⁻ʳ f(t) dt</div>
   <p class="qed">∎</p>
 </section>
 <section class="wrap" id="runs">
   <div class="srule"><span class="num">§6</span><h2>Three runs</h2></div>
   <p class="lede">Python, Lean and Coq, each built from the same integer spin action.</p>
   <div class="ledger"><div class="row head"><div>File</div><div>Result</div><div>Exit</div><div>Contents</div></div>
-<div class="row"><div class="nm"><span class="idc"><a href="e47_signature.py">e47_signature.py</a></span><span class="ttl">Python 3 · SymPy · mpmath · NumPy</span></div><div class="stat ok" data-l="RESULT">21 / 21</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">§1–§5. Exact integer and rational arithmetic; the random-state checks in §3–§4 in floating point; the cutoff integrals and both limits in §5 to 40 digits.<br><span class="hash">sha256 f2bef690f66588df1e89d90757161643784f86a9f6a08d209b0bb974c6e99a80</span></div></div>
-<div class="row"><div class="nm"><span class="idc"><a href="E47Signature.lean">E47Signature.lean</a></span><span class="ttl">Lean 4.35.0 · core</span></div><div class="stat ok" data-l="RESULT">27 theorems</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">§1–§2 on all 125 states; sgn g₀₀, the 1/400 bound and p → 1; every fraction in §5. Axioms: propext, Classical.choice, Quot.sound.<br><span class="hash">sha256 81503cac944d99d7756ab489a177cc096ae21b322af3e6ac1b875548c3eff41f</span></div></div>
-<div class="row"><div class="nm"><span class="idc"><a href="E47Signature.v">E47Signature.v</a></span><span class="ttl">Coq 8.18.0 · standard library</span></div><div class="stat ok" data-l="RESULT">24 / 24 closed</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">The same statements, on the full 125 × 125 matrices. coqchk: Axioms: &lt;none&gt;.<br><span class="hash">sha256 d5cb7864a9378ded7af579de5dbcf64085f71aa7416eeb5fa6a2dd28267d888d</span></div></div>
+<div class="row"><div class="nm"><span class="idc"><a href="e47_signature.py">e47_signature.py</a></span><span class="ttl">Python 3 · SymPy · mpmath · NumPy</span></div><div class="stat ok" data-l="RESULT">25 / 25</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">§1–§5. Exact integer and rational arithmetic; g₀₀ and gᵢⱼ on 4000 random states and n₀ on 60 random starts in floating point; the cutoff integrals and limits in §5 to 40 digits.<br><span class="hash">sha256 6d0091d59e84f5d57a6d52e73af38fe6306e223259a16f5bbdb3a0b8c21936b2</span></div></div>
+<div class="row"><div class="nm"><span class="idc"><a href="E47Signature.lean">E47Signature.lean</a></span><span class="ttl">Lean 4.35.0 · core</span></div><div class="stat ok" data-l="RESULT">29 theorems</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">§1–§2 on all 125 states; g₀₀ &lt; 0 for all ½ &lt; p &lt; 1, from the variance form in the spectral weights of Ψ; p → 1; every fraction in §5. Axioms: propext, Classical.choice, Quot.sound.<br><span class="hash">sha256 bb03d89ccdebb847f160006182dce3d70f52a7d63ceb4156312980db5a9b2968</span></div></div>
+<div class="row"><div class="nm"><span class="idc"><a href="E47Signature.v">E47Signature.v</a></span><span class="ttl">Coq 8.18.0 · standard library</span></div><div class="stat ok" data-l="RESULT">26 / 26 closed</div><div class="stat ok" data-l="EXIT">0</div><div class="detail">The same statements, on the full 125 × 125 matrices. coqchk: Axioms: &lt;none&gt;.<br><span class="hash">sha256 caa2f6ded827ea5a98c0d7511cea01900c3a39141e2d6c3c262e340efe600fac</span></div></div>
   </div>
   <p class="sub">Control: replacing 47 by 48 is rejected by all three.</p>
   <div class="math"><span class="c"># reproduce</span>
@@ -288,8 +312,11 @@ PASS  mu = 18, sigma^2 = 144, mu -+ sigma = 6, 30
 PASS  eps* = 1/99144, rho* = 15/17
 PASS  g00 = kappa^2 p(1-p)(1-2p) = p&quot;/4
 PASS  tr(J_i J_j)/5 = 2 delta_ij on V2
-PASS  [float] 2000 random states, 0&lt;q&lt;=1/400: g00&lt;0, g0k=0, g_ij&gt;0 -&gt; (3,1)
-PASS  [float] 2000 random states, 0&lt;q&lt;1/16: g00 &lt;= (eps* m)^2 q [256q(1-q) - (1-16q)^2]
+PASS  [float] g00 = -eps*^2 [ q Var_Q(A) + a^2 p(2p-1)/q ], 4000 random states, 0&lt;q&lt;1
+PASS  [float] g0k = 0
+PASS  [float] p &gt; 1/2 =&gt; g00 &lt; 0 ; p &gt; max(1/2, 36/(36+g0)) =&gt; (3,1)
+PASS  [float] (3,1) for every n &gt;= n0, 60 random starts, explicit n0
+PASS  [float] J_n P Psi = 0 for one axis n =&gt; never (3,1)
 PASS  47/125 -&gt; 13583/31133 -&gt; 3925487/7874237 -&gt; 1134465743/2022934493
 PASS  S2 = 3427200, S4 = 469418342400
 PASS  S4/S2^2 = 145529/3641400 ; half = 145529/7282800
@@ -300,9 +327,10 @@ PASS  18 S4/S2^2 = 145529/202300
       Lambda_UV^2 = 1e16   Lambda*G = -0.45238934217856
 PASS  [mp] Lambda*G varies with the cutoff; limit = -18 pi/125 = -0.45238934211693
 PASS  [mp] heat-kernel expansions, powers and logs
+PASS  [mp] first correction to -18 pi/125
 PASS  [mp] L (Lambda G)|log -&gt; -145529 pi/202300 = -2.2599744799025
 
-21/21 PASS
+25/25 PASS
 </pre></details>
   <details><summary>Lean 4 · run log</summary><pre tabindex="0">$ lean --version
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
@@ -323,7 +351,9 @@ $ lean E47Signature.lean
 &#x27;E47Signature.g00&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
 &#x27;E47Signature.lorentz&#x27; depends on axioms: [propext, Quot.sound]
 &#x27;E47Signature.null&#x27; depends on axioms: [propext, Quot.sound]
-&#x27;E47Signature.universal&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.variance&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.identity&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;E47Signature.every_state&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
 &#x27;E47Signature.growth&#x27; depends on axioms: [propext, Quot.sound]
 &#x27;E47Signature.attractor&#x27; depends on axioms: [propext, Quot.sound]
 &#x27;E47Signature.never&#x27; does not depend on any axioms
@@ -340,6 +370,8 @@ exit 0
 The Coq Proof Assistant, version 8.18.0
 compiled with OCaml 4.14.1
 $ coqc -q E47Signature.v
+Closed under the global context
+Closed under the global context
 Closed under the global context
 Closed under the global context
 Closed under the global context
@@ -391,7 +423,7 @@ exit 0
     <li><strong>Euclidean to Lorentzian signature.</strong> Signature change by a clock field: J. Kehayias, S. Mukohyama and J.-P. Uzan, <a href="https://arxiv.org/abs/1403.0580">Phys. Rev. D 89, 105017 (2014)</a>. Signature change of induced metrics in matrix models: A. Stern and C. Xu, <a href="https://arxiv.org/abs/1808.07963">Phys. Rev. D 98, 086015 (2018)</a>.</li>
     <li><strong>Lorentzian structure as an attractor.</strong> The preprint <a href="https://d197for5662m48.cloudfront.net/documents/publicationstatus/292319/preprint_pdf/8b9c2701fda0672d1fff4597173d2969.pdf">Emergent Lorentzian Consistency</a> reaches a Lorentzian attractor from a projector-generated operator flow.</li>
     <li><strong>This corpus.</strong> <a href="../../research/e47_gr/half_occupancy_theorem_2026-11-26.md">The Half-Occupancy Theorem</a>, <a href="../../research/e47_gr/crf_coframe_derivation_2026-11-25.md">The coframe, derived from CRF flow</a> and <a href="../../research/e47_gr/e47_spacetime_theorem_unicode.txt">The E₄₇ Spacetime Theorem</a>.</li>
-    <li><strong>New here.</strong> The bound 0 &lt; q ≤ 1/400 ⇒ g₀₀ &lt; 0 for every state, which carries the (3,1) attractor from the explicit family to every Ψ₀ with (Re⟨JᵢPΨ₀,JⱼPΨ₀⟩) ≻ 0; and the role of 145529/3641400 as the logarithmic coefficient −145529π/202300. A literature search on 24 December 2026 found neither stated elsewhere.</li>
+    <li><strong>New here.</strong> The exact form of g₀₀ and its sharp threshold p = ½, valid for every state; the criterion γ &gt; 0 with the explicit step n₀, which makes (3,1) the attractor for almost every Ψ₀; and 145529/3641400 as the logarithmic coefficient −145529π/202300, independent of the cutoff function. A literature search on 24 December 2026 found none of these stated elsewhere.</li>
   </ul>
 </section>
 </main>

@@ -178,12 +178,41 @@ theorem null (a b : Int) (ha : 0 < a) (hb : a < b) : a*(b-a)*(b-2*a) = 0 ↔ b =
     · exact absurd h hp
     · omega
   · intro h; subst h; simp
-/-- 0 < q ≤ 1/400 ⇒ 256q(1−q) < (1−16q)²  ⇒ g₀₀ < 0 ∀Ψ -/
-theorem universal (c b : Int) (hc : 0 < c) (h : 400*c ≤ b) : 256*c*(b-c) < (b-16*c)*(b-16*c) := by
-  have h1 : 0 ≤ (b-400*c)*b := Int.mul_nonneg (by omega) (by omega)
-  have h2 : 0 ≤ (b-400*c)*c := Int.mul_nonneg (by omega) (by omega)
-  have h3 : 0 < c*c := Int.mul_pos hc hc
-  have e : (b-16*c)*(b-16*c) - 256*c*(b-c) = (b-400*c)*b + 112*((b-400*c)*c) + 45312*(c*c) := by grind
+/-- Weights of Ψ : a on ker K ; w₁…w₅ on A = 16·{729,784,1225,2025,11664}. -/
+def wt0 (w1 w2 w3 w4 w5 : Int) : Int := w1+w2+w3+w4+w5
+def N1 (w1 w2 w3 w4 w5 : Int) : Int := 729*w1+784*w2+1225*w3+2025*w4+11664*w5
+def N2 (w1 w2 w3 w4 w5 : Int) : Int := 729*729*w1+784*784*w2+1225*1225*w3+2025*2025*w4+11664*11664*w5
+/-- c N₂ − N₁² = Σ_{i<j} wᵢwⱼ(λᵢ−λⱼ)² ≥ 0 -/
+theorem variance (w1 w2 w3 w4 w5 : Int) (h1 : 0 ≤ w1) (h2 : 0 ≤ w2) (h3 : 0 ≤ w3) (h4 : 0 ≤ w4) (h5 : 0 ≤ w5) :
+    N1 w1 w2 w3 w4 w5 * N1 w1 w2 w3 w4 w5 ≤ wt0 w1 w2 w3 w4 w5 * N2 w1 w2 w3 w4 w5 := by
+  have e : wt0 w1 w2 w3 w4 w5 * N2 w1 w2 w3 w4 w5 - N1 w1 w2 w3 w4 w5 * N1 w1 w2 w3 w4 w5
+      = 3025*(w1*w2) + 246016*(w1*w3) + 1679616*(w1*w4) + 119574225*(w1*w5) + 194481*(w2*w3)
+      + 1540081*(w2*w4) + 118374400*(w2*w5) + 640000*(w3*w4) + 108972721*(w3*w5) + 92910321*(w4*w5) := by
+    unfold wt0 N1 N2; grind
+  have p12 := Int.mul_nonneg h1 h2; have p13 := Int.mul_nonneg h1 h3; have p14 := Int.mul_nonneg h1 h4
+  have p15 := Int.mul_nonneg h1 h5; have p23 := Int.mul_nonneg h2 h3; have p24 := Int.mul_nonneg h2 h4
+  have p25 := Int.mul_nonneg h2 h5; have p34 := Int.mul_nonneg h3 h4; have p35 := Int.mul_nonneg h3 h5
+  have p45 := Int.mul_nonneg h4 h5
+  omega
+/-- b³g₀₀/(16ε⋆)² = a n₁² − (b² n₂ − 2b n₁² + c n₁²),  b = a+c ;  c·(…) = −[b²(c n₂−n₁²) + n₁² a(a−c)] -/
+theorem identity (a c n1 n2 : Int) :
+    c * (a*(n1*n1) - ((a+c)*(a+c)*n2 - 2*(a+c)*(n1*n1) + c*(n1*n1)))
+      = -((a+c)*(a+c)*(c*n2 - n1*n1) + n1*n1*(a*(a-c))) := by grind
+/-- ∀Ψ :  ½ < p < 1  ⇒  g₀₀ < 0 -/
+theorem every_state (a w1 w2 w3 w4 w5 : Int) (h1 : 0 ≤ w1) (h2 : 0 ≤ w2) (h3 : 0 ≤ w3) (h4 : 0 ≤ w4) (h5 : 0 ≤ w5)
+    (hc : 0 < wt0 w1 w2 w3 w4 w5) (ha : wt0 w1 w2 w3 w4 w5 < a) :
+    a*(N1 w1 w2 w3 w4 w5 * N1 w1 w2 w3 w4 w5)
+      - ((a + wt0 w1 w2 w3 w4 w5)*(a + wt0 w1 w2 w3 w4 w5)*N2 w1 w2 w3 w4 w5
+        - 2*(a + wt0 w1 w2 w3 w4 w5)*(N1 w1 w2 w3 w4 w5 * N1 w1 w2 w3 w4 w5)
+        + wt0 w1 w2 w3 w4 w5*(N1 w1 w2 w3 w4 w5 * N1 w1 w2 w3 w4 w5)) < 0 := by
+  have v := variance w1 w2 w3 w4 w5 h1 h2 h3 h4 h5
+  have n : 0 < N1 w1 w2 w3 w4 w5 := by unfold wt0 at hc; unfold N1; omega
+  have I := identity a (wt0 w1 w2 w3 w4 w5) (N1 w1 w2 w3 w4 w5) (N2 w1 w2 w3 w4 w5)
+  generalize wt0 w1 w2 w3 w4 w5 = c at *; generalize N1 w1 w2 w3 w4 w5 = x at *; generalize N2 w1 w2 w3 w4 w5 = y at *
+  have A := Int.mul_nonneg (Int.mul_nonneg (show 0 ≤ a+c by omega) (show 0 ≤ a+c by omega)) (show 0 ≤ c*y - x*x by omega)
+  have B := Int.mul_pos (Int.mul_pos n n) (Int.mul_pos (show 0 < a by omega) (show 0 < a-c by omega))
+  apply Int.lt_of_not_ge; intro h
+  have := Int.mul_nonneg (Int.le_of_lt hc) h
   omega
 
 /-! §4  p/(1−p) ↦ (289/225)·p/(1−p) -/
@@ -252,7 +281,9 @@ open E47Signature
 #print axioms g00
 #print axioms lorentz
 #print axioms null
-#print axioms universal
+#print axioms variance
+#print axioms identity
+#print axioms every_state
 #print axioms growth
 #print axioms attractor
 #print axioms never

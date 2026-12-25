@@ -63,10 +63,36 @@ Theorem lorentz : forall a b, 0<a<b -> (a*(b-a)*(b-2*a) < 0 <-> b < 2*a).
 Proof. intros a b H; assert (0 < a*(b-a)) by (apply Z.mul_pos_pos; lia); split; intro; nia. Qed.
 Theorem null : forall a b, 0<a<b -> (a*(b-a)*(b-2*a) = 0 <-> b = 2*a).
 Proof. intros a b H; assert (0 < a*(b-a)) by (apply Z.mul_pos_pos; lia); split; intro; nia. Qed.
-Theorem universal : forall c b, 0<c -> 400*c <= b -> 256*c*(b-c) < (b-16*c)^2.
-Proof. intros c b Hc H; assert (0 <= (b-400*c)*b) by (apply Z.mul_nonneg_nonneg; lia);
-  assert (0 <= (b-400*c)*c) by (apply Z.mul_nonneg_nonneg; lia); assert (0 < c*c) by (apply Z.mul_pos_pos; lia);
-  replace ((b-16*c)^2) with (256*c*(b-c) + ((b-400*c)*b + 112*((b-400*c)*c) + 45312*(c*c))) by ring; lia. Qed.
+(* Weights of Ψ : a on ker K ; w₁…w₅ on A = 16·{729,784,1225,2025,11664}. *)
+Definition wt0 w1 w2 w3 w4 w5 := w1+w2+w3+w4+w5.
+Definition N1 w1 w2 w3 w4 w5 := 729*w1+784*w2+1225*w3+2025*w4+11664*w5.
+Definition N2 w1 w2 w3 w4 w5 := 729^2*w1+784^2*w2+1225^2*w3+2025^2*w4+11664^2*w5.
+(* c N₂ − N₁² = Σ_{i<j} wᵢwⱼ(λᵢ−λⱼ)² ≥ 0 *)
+Theorem variance : forall w1 w2 w3 w4 w5, 0<=w1 -> 0<=w2 -> 0<=w3 -> 0<=w4 -> 0<=w5 ->
+  (N1 w1 w2 w3 w4 w5)^2 <= wt0 w1 w2 w3 w4 w5 * N2 w1 w2 w3 w4 w5.
+Proof. intros w1 w2 w3 w4 w5 H1 H2 H3 H4 H5.
+  assert (E : wt0 w1 w2 w3 w4 w5 * N2 w1 w2 w3 w4 w5 - (N1 w1 w2 w3 w4 w5)^2 =
+    55^2*(w1*w2)+496^2*(w1*w3)+1296^2*(w1*w4)+10935^2*(w1*w5)+441^2*(w2*w3)+1241^2*(w2*w4)+10880^2*(w2*w5)
+    +800^2*(w3*w4)+10439^2*(w3*w5)+9639^2*(w4*w5)) by (unfold wt0, N1, N2; ring).
+  pose proof (Z.mul_nonneg_nonneg _ _ H1 H2); pose proof (Z.mul_nonneg_nonneg _ _ H1 H3);
+  pose proof (Z.mul_nonneg_nonneg _ _ H1 H4); pose proof (Z.mul_nonneg_nonneg _ _ H1 H5);
+  pose proof (Z.mul_nonneg_nonneg _ _ H2 H3); pose proof (Z.mul_nonneg_nonneg _ _ H2 H4);
+  pose proof (Z.mul_nonneg_nonneg _ _ H2 H5); pose proof (Z.mul_nonneg_nonneg _ _ H3 H4);
+  pose proof (Z.mul_nonneg_nonneg _ _ H3 H5); pose proof (Z.mul_nonneg_nonneg _ _ H4 H5); lia. Qed.
+(* b³g₀₀/(16ε⋆)² = a n₁² − (b² n₂ − 2b n₁² + c n₁²),  b = a+c *)
+Theorem identity : forall a c n1 n2, c*(a*n1^2 - ((a+c)^2*n2 - 2*(a+c)*n1^2 + c*n1^2))
+  = -((a+c)^2*(c*n2-n1^2) + n1^2*(a*(a-c))). Proof. intros; ring. Qed.
+(* ∀Ψ :  ½ < p < 1  ⇒  g₀₀ < 0 *)
+Theorem every_state : forall a w1 w2 w3 w4 w5, 0<=w1 -> 0<=w2 -> 0<=w3 -> 0<=w4 -> 0<=w5 ->
+  let c := wt0 w1 w2 w3 w4 w5 in let n1 := N1 w1 w2 w3 w4 w5 in let n2 := N2 w1 w2 w3 w4 w5 in
+  0 < c < a -> a*n1^2 - ((a+c)^2*n2 - 2*(a+c)*n1^2 + c*n1^2) < 0.
+Proof. intros a w1 w2 w3 w4 w5 H1 H2 H3 H4 H5 c n1 n2 [Hc Ha].
+  pose proof (variance w1 w2 w3 w4 w5 H1 H2 H3 H4 H5) as V. fold c n1 n2 in V.
+  assert (P : 0 < n1) by (unfold n1, N1; unfold c, wt0 in Hc; lia).
+  pose proof (identity a c n1 n2) as I. clearbody c n1 n2.
+  assert (0 <= (a+c)^2*(c*n2-n1^2)) by (apply Z.mul_nonneg_nonneg; [apply Z.pow_nonneg; lia|lia]).
+  assert (0 < n1^2*(a*(a-c))) by (apply Z.mul_pos_pos; [apply Z.pow_pos_nonneg; lia|apply Z.mul_pos_pos; lia]).
+  apply Z.nle_gt; intro N. pose proof (Z.mul_nonneg_nonneg _ _ (Z.lt_le_incl _ _ Hc) N). lia. Qed.
 
 (* §4  p/(1−p) ↦ (289/225)·p/(1−p) *)
 Lemma growth : forall n, 0<=n -> 225^n*(225+64*n) <= 225*289^n.
@@ -98,6 +124,6 @@ Proof. intros s4 s2 L L' H4 H2 HL HL'; split; [intro H|intros ->; reflexivity].
 Print Assumptions dim_H. Print Assumptions su2. Print Assumptions casimir_EF. Print Assumptions spectrum.
 Print Assumptions dims. Print Assumptions projector. Print Assumptions moments. Print Assumptions masses.
 Print Assumptions rate. Print Assumptions optimal. Print Assumptions g00. Print Assumptions lorentz.
-Print Assumptions null. Print Assumptions universal. Print Assumptions growth. Print Assumptions attractor.
+Print Assumptions null. Print Assumptions variance. Print Assumptions identity. Print Assumptions every_state. Print Assumptions growth. Print Assumptions attractor.
 Print Assumptions never. Print Assumptions orbit. Print Assumptions S2. Print Assumptions S4.
 Print Assumptions ratio. Print Assumptions half. Print Assumptions coeff. Print Assumptions log_survives.

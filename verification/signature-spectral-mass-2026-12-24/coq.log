@@ -26,6 +26,8 @@ Closed under the global context
 Closed under the global context
 Closed under the global context
 Closed under the global context
+Closed under the global context
+Closed under the global context
 exit 0
 $ coqchk -silent -o E47Signature
 

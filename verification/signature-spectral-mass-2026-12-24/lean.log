@@ -17,7 +17,9 @@ $ lean E47Signature.lean
 'E47Signature.g00' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E47Signature.lorentz' depends on axioms: [propext, Quot.sound]
 'E47Signature.null' depends on axioms: [propext, Quot.sound]
-'E47Signature.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E47Signature.every_state' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E47Signature.growth' depends on axioms: [propext, Quot.sound]
 'E47Signature.attractor' depends on axioms: [propext, Quot.sound]
 'E47Signature.never' does not depend on any axioms
