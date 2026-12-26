@@ -155,7 +155,7 @@ async function bootMap() {
     catch { /* fall back to the same defaults */ }
   }
   gm = new GridMap($('#map'), { worldSources, onError: (id, msg) => { if (id === 'night' || id === 'dnb') setStatus('night', 'error', msg); if (id === 'dem-hill' || id === 'dem-terrain') setStatus('terrain', 'error', msg); if (id === 'imagery') setStatus('imagery', 'error', msg); } });
-  gm.map.on('load', async () => {
+  gm.whenReady(async () => {
     window.__gridMap = gm.map;
     gm.map.once('idle', dismissBoot); setTimeout(dismissBoot, 1200);
     gm.setScene('night');

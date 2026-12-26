@@ -43,6 +43,8 @@ function chipImage() {
 // Registry fallbacks mirror E47-Kartekeya/interfaces/skyrmion/world-registry.js.
 export const TILE_SOURCES = {
   imagery: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  // The whole Earth in a few small pictures, shown wherever the detailed imagery has not arrived yet.
+  ground: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
   hillshade: 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
   labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
   demTerrarium: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
@@ -65,6 +67,7 @@ function baseStyle(imageryUrl, demUrl, demEncoding, nightUrl, dnbUrl) {
     version: 8,
     sources: {
       imagery: { type: 'raster', tiles: [imageryUrl], tileSize: 256, maxzoom: 19, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics' },
+      ground: { type: 'raster', tiles: [TILE_SOURCES.ground], tileSize: 256, maxzoom: 6, attribution: 'Blue Marble: NASA' },
       labels: { type: 'raster', tiles: [TILE_SOURCES.labels], tileSize: 256, maxzoom: 19, attribution: 'Boundaries & places © Esri' },
       night: { type: 'raster', tiles: [nightUrl], tileSize: 256, maxzoom: 8, attribution: 'Night lights: NASA GIBS / VIIRS' },
       dnb: { type: 'raster', tiles: [dnbUrl], tileSize: 256, maxzoom: 8, attribution: 'VIIRS Day/Night Band: NASA GIBS' },
@@ -94,7 +97,8 @@ function baseStyle(imageryUrl, demUrl, demEncoding, nightUrl, dnbUrl) {
     sky: { 'sky-color': '#07131c', 'horizon-color': '#1d4b52', 'fog-color': '#060d11', 'fog-ground-blend': 0.55, 'horizon-fog-blend': 0.6, 'sky-horizon-blend': 0.7, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 7, 0.9, 11, 0] },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#03070a' } },
-      { id: 'imagery', type: 'raster', source: 'imagery', paint: { 'raster-saturation': -0.12, 'raster-contrast': 0.06, 'raster-brightness-max': 0.95, 'raster-fade-duration': 250 } },
+      { id: 'ground', type: 'raster', source: 'ground', layout: { visibility: 'none' }, paint: { 'raster-saturation': -0.12, 'raster-fade-duration': 150 } },
+      { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' }, paint: { 'raster-saturation': -0.12, 'raster-contrast': 0.06, 'raster-brightness-max': 0.95, 'raster-fade-duration': 250 } },
       { id: 'night', type: 'raster', source: 'night', layout: { visibility: 'none' }, paint: { 'raster-brightness-max': 1, 'raster-saturation': 0.15, 'raster-contrast': 0.12, 'raster-fade-duration': 250 } },
       { id: 'dnb', type: 'raster', source: 'dnb', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.85 } },
       { id: 'hillshade', type: 'hillshade', source: 'dem-hill', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': 'rgba(0,0,0,0.55)', 'hillshade-highlight-color': 'rgba(255,255,255,0.08)', 'hillshade-accent-color': 'rgba(0,0,0,0.2)' } },
@@ -178,8 +182,15 @@ export class GridMap {
       if (e.id.startsWith('drop-') && !this.map.hasImage(e.id)) this.map.addImage(e.id, dropImage(FLOOD_COLORS[k] || FLOOD_COLORS.action), { pixelRatio: 2 });
       if (e.id === 'dc-chip' && !this.map.hasImage(e.id)) this.map.addImage(e.id, chipImage(), { pixelRatio: 2 });
     });
-    this.map.on('load', () => { this.ready = true; if (onReady) onReady(this); });
+    this.whenReady(() => { this.ready = true; if (onReady) onReady(this); });
     this.gpsMarker = null;
+  }
+
+  // MapLibre's 'load' waits for every first picture, so one slow server would hold up the whole instrument.
+  // Start at 'load' or two seconds after the style is in place, whichever comes first.
+  whenReady(fn) {
+    let done = false; const go = () => { if (!done) { done = true; fn(); } };
+    this.map.once('load', go); this.map.once('style.load', () => setTimeout(go, 2000));
   }
 
   static padding() {
@@ -260,9 +271,9 @@ export class GridMap {
   setScene(name) {
     const m = this.map; this.scene = name;
     const night = name === 'night', sat = name === 'satellite', terr = name === 'terrain', schem = name === 'schematic';
-    this.vis('imagery', sat || terr);
+    this.vis('ground', sat || terr); this.vis('imagery', sat || terr);
     this.vis('night', night);
-    this.paint('bg', 'background-color', schem ? '#061015' : '#03070a');
+    this.paint('bg', 'background-color', schem ? '#061015' : sat || terr ? '#26332c' : '#03070a');
     this.paint('hillshade', 'hillshade-exaggeration', schem ? 0.6 : terr ? 0.45 : night ? 0.25 : 0.3);
     this.paint('hillshade', 'hillshade-shadow-color', schem ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.55)');
     this.paint('hillshade', 'hillshade-highlight-color', schem ? 'rgba(110,223,212,0.22)' : night ? 'rgba(110,223,212,0.05)' : 'rgba(255,255,255,0.08)');

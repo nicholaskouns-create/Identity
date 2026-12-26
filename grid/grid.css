@@ -189,9 +189,13 @@ canvas.chart { width: 100%; display: block; margin-top: 8px; }
 @media (max-width: 860px) { .view-map .maplibregl-ctrl-top-right, .view-map .maplibregl-ctrl-bottom-right { margin-right: 0; } .view-map .maplibregl-ctrl-bottom-left { margin-left: 0; } .view-map .maplibregl-ctrl-bottom-right, .view-map .maplibregl-ctrl-bottom-left { margin-bottom: 110px; } }
 
 /* map popups */
-.maplibregl-popup-content { background: rgba(9, 13, 16, .94); color: var(--fg); border: 1px solid var(--glass-line); border-radius: 10px; padding: 10px 12px; font: 400 12px/1.45 var(--sans); box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
-.maplibregl-popup-tip { border-top-color: rgba(9, 13, 16, .94) !important; border-bottom-color: rgba(9, 13, 16, .94) !important; }
-.maplibregl-popup-close-button { color: var(--muted); font-size: 16px; }
+.maplibregl-popup-content { background: rgba(246, 244, 237, .97); color: var(--fg); border: 1px solid var(--glass-line); border-radius: 10px; padding: 10px 12px; font: 400 12px/1.45 var(--sans); box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: #f6f4ed; }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: #f6f4ed; }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #f6f4ed; } .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #f6f4ed; }
+.pop b[style*="color"] { background: #101b20; border-radius: 5px; padding: 1px 7px; justify-self: end; }
+.pop > .k:first-child { padding-right: 24px; }
+.maplibregl-popup-close-button { color: var(--muted); font-size: 20px; min-width: 36px; min-height: 36px; }
 .pop h3 { margin: 0 0 4px; font: 500 15px/1.2 var(--serif); }
 .pop .k { font: 500 10px var(--mono); letter-spacing: .1em; color: var(--faint); text-transform: uppercase; }
 .maplibregl-ctrl-attrib { background: rgba(9, 13, 16, .7) !important; color: var(--faint) !important; font: 400 10px var(--sans) !important; }
