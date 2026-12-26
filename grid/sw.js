@@ -26,18 +26,41 @@ const SHELL = [
   'fonts/dejavu-sans-mono-math.woff2', 'cover-grid.jpg', 'icons/grid.svg', 'icons/grid-192.png', 'icons/grid-512.png', 'icons/badge-96.png',
 ];
 const TILE_HOSTS = ['server.arcgisonline.com', 's3.amazonaws.com', 'gibs.earthdata.nasa.gov', 'demotiles.maplibre.org'];
-const TILE_CACHE = 'grid-tiles-v1', TILE_LIMIT = 2500;
+const TILE_CACHE = 'grid-tiles-v2', TILE_LIMIT = 1200;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((path) => c.add(new Request(path, {cache:'reload'}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('grid-2026-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith('grid-2026-') && k !== VERSION) || (k.startsWith('grid-tiles-') && k !== TILE_CACHE)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// Map tiles: a stored tile answers at once; otherwise the network does, tried twice. The store is a convenience and
+// never a gate: if it is slow, full or broken, the tile still comes from the network. Counting the store is slow on
+// phones, so it is trimmed once per 200 new tiles instead of after each one.
+const STORE_WAIT = 250;
+let added = 0, trimming = false;
 async function trimTiles() {
-  const c = await caches.open(TILE_CACHE); const keys = await c.keys();
-  if (keys.length > TILE_LIMIT) await Promise.all(keys.slice(0, keys.length - TILE_LIMIT).map((k) => c.delete(k)));
+  if (trimming) return; trimming = true;
+  try { const c = await caches.open(TILE_CACHE), keys = await c.keys(); for (const k of keys.slice(0, Math.max(0, keys.length - TILE_LIMIT))) await c.delete(k); }
+  catch { /* storage unavailable */ } finally { trimming = false; }
+}
+async function keepTile(req, r) {
+  try { await (await caches.open(TILE_CACHE)).put(req, r); if (++added % 200 === 0) await trimTiles(); } catch { /* storage full or unavailable */ }
+}
+async function tile(e) {
+  const stored = caches.open(TILE_CACHE).then((c) => c.match(e.request)).catch(() => null);
+  const hit = await Promise.race([stored, new Promise((ok) => setTimeout(ok, STORE_WAIT))]);
+  if (hit) return hit;
+  let r;
+  try { r = await fetch(e.request.clone()); if (r.status >= 500) throw new Error('HTTP ' + r.status); }
+  catch (err) {
+    if (e.request.signal && e.request.signal.aborted) throw err;
+    await new Promise((ok) => setTimeout(ok, 700));
+    try { r = await fetch(e.request.clone()); } catch (again) { const late = await Promise.race([stored, new Promise((ok) => setTimeout(ok, 1500))]); if (late) return late; throw again; }
+  }
+  if (r.ok) e.waitUntil(keepTile(e.request, r.clone()));
+  return r;
 }
 
 self.addEventListener('fetch', (e) => {
@@ -65,13 +88,7 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
-  if (TILE_HOSTS.includes(url.hostname)) {
-    e.respondWith(caches.open(TILE_CACHE).then(async (c) => {
-      const hit = await c.match(req); if (hit) return hit;
-      const r = await fetch(req); if (r.ok || r.type === 'opaque') { c.put(req, r.clone()); trimTiles(); } return r;
-    }));
-    return;
-  }
+  if (TILE_HOSTS.includes(url.hostname)) { e.respondWith(tile(e)); return; }
   if (url.hostname === 'raw.githubusercontent.com' && (url.pathname.includes('/grid-live/') || url.pathname.includes('/grid-daily/'))) {
     e.respondWith(fetch(req).then(async (r) => { const c = await caches.open(VERSION); c.put(url.origin + url.pathname, r.clone()); return r; })
       .catch(async () => (await caches.open(VERSION)).match(url.origin + url.pathname)));
