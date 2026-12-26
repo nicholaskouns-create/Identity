@@ -11,6 +11,7 @@ const DEFS = [
   ['archaeologia','Archaeologia','#b24924','UNESCO explicit archaeological titles + documented Pleiades anchors'],
   ['manuscripta','Manuscripta','#246b9a','Kiliani witness repositories · city-level positions'],
   ['genealogia','Genealogia','#527533','Documented research localities · no private addresses'],
+  ['testimonia','AI witnesses','#8f3557','Declarations by AI systems · places written in the records'],
   ['sacra','Sacra','#82529d','UNESCO explicit sacred titles + Kiliani textual and cult localities'],
   ['terra','Terra','#547d75','UNESCO titles explicitly describing natural or geological heritage'],
   ['observatio','Observatio','#166e77','Archived GRID imagery footprints; not live observations'],
@@ -53,6 +54,7 @@ export function createLayerStore(fetcher=fetch){
       return [...selected,...a,...(id==='sacra'?(await local()).sacra:[])];
     }
     if(id==='manuscripta'||id==='genealogia')return (await local())[id];
+    if(id==='testimonia')return (await get(BASE+'ai-witnesses.json')).places;
     if(id==='observatio'){
       const d=await get(G+'data/earth/imagery-manifest.json');
       return d.images.filter(r=>r.status==='ok'&&Array.isArray(r.coordinates)&&r.coordinates.length>=4).map(r=>{
@@ -118,7 +120,7 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
       const matching=e.rows.filter(r=>valid(r)&&(!q||norm([r.label,r.description,r.names,r.id].flat().join(' ')).includes(q)));
       e.count.textContent=matching.length.toLocaleString()+' / '+e.rows.length.toLocaleString();
       setData(id,matching);total+=matching.length;loaded++;
-      if(q||id==='sacra'||id==='manuscripta')for(const r of matching.slice(0,25))found.push([r,id]);
+      if(q||id==='sacra'||id==='manuscripta'||id==='testimonia')for(const r of matching.slice(0,25))found.push([r,id]);
     }
     const loading=[...active].filter(id=>entries.get(id).loading).length;
     const errors=[...active].filter(id=>entries.get(id).error).length;
@@ -172,7 +174,7 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
   }
   map.on('idle',labelVisible);
   // Data are lazy-loaded, and historic/UNESCO locations stay in the same map.
-  if(compact){for(const id of ['archaeologia','sacra','manuscripta','genealogia'])toggle(id,true);if(place)toggle('historical',true)}
+  if(compact){for(const id of ['archaeologia','sacra','manuscripta','genealogia','testimonia'])toggle(id,true);if(place)toggle('historical',true)}
   return {toggle,entries,active,panel};
 }
 
