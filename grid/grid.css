@@ -584,3 +584,7 @@ details.dcmethod code { font-size: 10.5px; color: var(--fg); }
  .bar .tagline {display:none}
  .bar .status {min-width:0;overflow-x:auto;justify-content:safe end}
 }
+
+.map-down { position: absolute; z-index: 6; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); box-sizing: border-box; padding: 16px; background: var(--surface); }
+.map-down b { font: 500 18px/1.2 var(--serif); } .map-down p { margin: 8px 0 12px; }
+#kkp-global-electricity a { color: var(--cyan) !important; }

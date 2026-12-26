@@ -20,7 +20,16 @@ export function loadSettings() {
 }
 export function saveSettings(s) { try { localStorage.setItem(settingsKey, JSON.stringify(s)); } catch { /* private mode */ } }
 
-async function getJSON(url, { timeout = 15000, init = {} } = {}) {
+// One more try, 1.2 s later, for a passing fault (no connection, 429 or 5xx). A timeout or a refusal is final.
+async function getJSON(url, opts = {}) {
+  try { return await getOnce(url, opts); }
+  catch (e) {
+    if (e.name === 'AbortError' || /^HTTP (?!429|5)/.test(e.message || '') || e instanceof SyntaxError) throw e;
+    await new Promise((ok) => setTimeout(ok, 1200));
+    return getOnce(url, opts);
+  }
+}
+async function getOnce(url, { timeout = 15000, init = {} } = {}) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), timeout);
   try {

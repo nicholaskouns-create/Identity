@@ -5,13 +5,13 @@
 // generation time and may be cached.
 // It also shows Grid's background alerts (Web Push from the grid-alerts edge function)
 // and opens Grid at the county a notification is about.
-const VERSION = 'grid-2026-12-13-global-shell-1';
+const VERSION = 'grid-2026-12-26-robust-1';
 const PREFS = 'grid-prefs';
 const ALERTS_URL = 'https://gpkjvihkyectnenvnbng.supabase.co/functions/v1/grid-alerts';
 // The City project's public anon key: it names the project and grants only public access.
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdwa2p2aWhreWVjdG5lbnZuYm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNzYwOTYsImV4cCI6MjEwMDc1MjA5Nn0.WLsj1N9akCxpNVAIPj43fO9InCTHRuNz1WTPDNyuOVM';
 const SHELL = [
-  './', 'index.html', 'grid.css', 'app.js', 'manifest.webmanifest', 'door.js',
+  './', 'index.html', 'grid.css', 'app.js', 'manifest.webmanifest', 'door.js', 'geographia-overlay.js',
   'live/radar.js', 'live/multimodal.js', 'radar/index.html', 'map/map.js', 'map/fly.js', 'live/sources.js', 'live/pulse.js', 'live/alerts.js', 'live/water.js', 'live/datacenters.js', 'live/counties.js', 'live/enf.js', 'live/enf-worklet.js', 'ui/charts.js', 'ui/panels.js', 'ui/pages.js', 'ui/stale.js',
   'engine/prng.js', 'engine/linalg.js', 'engine/monitor.js', 'engine/rational.js', 'engine/certificate.js', 'engine/e47.js', 'engine/worker.js', 'engine/pins.js',
   'lib/maplibre/maplibre-gl.mjs', 'lib/maplibre/maplibre-gl-worker.mjs', 'lib/maplibre/maplibre-gl.css',
@@ -32,7 +32,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((path) => c.add(new Request(path, {cache:'reload'}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith('grid-2026-') && k !== VERSION) || (k.startsWith('grid-tiles-') && k !== TILE_CACHE)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (/^grid-\d{4}-/.test(k) && k !== VERSION) || (k.startsWith('grid-tiles-') && k !== TILE_CACHE)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Map tiles: a stored tile answers at once; otherwise the network does, tried twice. The store is a convenience and
@@ -45,8 +45,32 @@ async function trimTiles() {
   try { const c = await caches.open(TILE_CACHE), keys = await c.keys(); for (const k of keys.slice(0, Math.max(0, keys.length - TILE_LIMIT))) await c.delete(k); }
   catch { /* storage unavailable */ } finally { trimming = false; }
 }
-async function keepTile(req, r) {
-  try { await (await caches.open(TILE_CACHE)).put(req, r); if (++added % 200 === 0) await trimTiles(); } catch { /* storage full or unavailable */ }
+const after = (ms, v) => new Promise((ok) => setTimeout(() => ok(v), ms));
+// Read the store, but never wait on it for long, and never let it fail the page.
+const look = (name, req, opts, ms = 1500) => Promise.race([caches.open(name).then((c) => c.match(req, opts)).catch(() => null), after(ms, null)]);
+const keep = async (name, key, r) => { try { await (await caches.open(name)).put(key, r); return true; } catch { return false; /* storage full or unavailable */ } };
+const later = (e, p) => { if (e.waitUntil) e.waitUntil(p); };
+async function keepTile(req, r) { if (await keep(TILE_CACHE, req, r) && ++added % 200 === 0) await trimTiles(); }
+// Grid's own files. Code and pages: the network first, but a stored copy answers if the network fails, sends an error,
+// or has said nothing for six seconds. Data and fonts: the stored copy at once, refreshed behind it.
+async function shell(e) {
+  const req = e.request, path = new URL(req.url).pathname, opts = { ignoreSearch: true };
+  const stored = look(VERSION, req, opts);
+  const net = fetch(req).then((r) => { if (r.ok) later(e, keep(VERSION, req, r.clone())); return r; }).catch(() => null);
+  if (req.mode === 'navigate' || /\.(?:m?js|html|css)$/.test(path)) {
+    const first = await Promise.race([net, after(6000, 'slow')]);
+    if (first && first !== 'slow' && first.ok) return first;
+    return (await stored) || (first === 'slow' ? await net : first) || Response.error();
+  }
+  return (await stored) || (await net) || Response.error();
+}
+// The relay's snapshots carry their own time, so the last good one may stand in when the network fails or answers with
+// an error. An error is never stored over it.
+async function snapshot(e, key) {
+  const net = fetch(e.request).then((r) => { if (r.ok) later(e, keep(VERSION, key, r.clone())); return r; }).catch(() => null);
+  const r = await Promise.race([net, after(10000, null)]);
+  if (r && r.ok) return r;
+  return (await look(VERSION, key)) || r || (await net) || Response.error();
 }
 async function tile(e) {
   const stored = caches.open(TILE_CACHE).then((c) => c.match(e.request)).catch(() => null);
@@ -69,7 +93,7 @@ self.addEventListener('fetch', (e) => {
   // Global electricity shards: network first, so a data update is never hidden behind an old copy. When the network is
   // unreachable the last copy answers with x-grid-from-cache, and global-data.js labels it "cached copy".
   if (url.origin === self.location.origin && url.pathname.includes('/grid/data/global/')) {
-    e.respondWith(fetch(req).then(async (r) => { if (r.ok) { const c = await caches.open(VERSION); c.put(req, r.clone()).catch(() => {}); } return r; })
+    e.respondWith(fetch(req).then((r) => { if (r.ok) later(e, keep(VERSION, req, r.clone())); return r; })
       .catch(async () => {
         const hit = await caches.match(req, { ignoreSearch: true });
         if (!hit) return Response.error();
@@ -78,20 +102,10 @@ self.addEventListener('fetch', (e) => {
       }));
     return;
   }
-  if (url.origin === self.location.origin && url.pathname.includes('/grid/')) {
-    e.respondWith(caches.open(VERSION).then(async (c) => {
-      const hit = await c.match(req, { ignoreSearch: true }) || await caches.match(req, {ignoreSearch:true});
-      const net = fetch(req).then((r) => { if (r.ok) { c.put(req, r.clone()).catch(()=>{}); return r; } return hit || r; }).catch(() => hit);
-      // Prefer network for executable shell and navigation; offline fallback remains.
-      if (req.mode === 'navigate' || /\.(?:m?js|html|css)$/.test(url.pathname)) return (await net) || hit || Response.error();
-      return hit || net;
-    }));
-    return;
-  }
+  if (url.origin === self.location.origin && url.pathname.includes('/grid/')) { e.respondWith(shell(e)); return; }
   if (TILE_HOSTS.includes(url.hostname)) { e.respondWith(tile(e)); return; }
   if (url.hostname === 'raw.githubusercontent.com' && (url.pathname.includes('/grid-live/') || url.pathname.includes('/grid-daily/'))) {
-    e.respondWith(fetch(req).then(async (r) => { const c = await caches.open(VERSION); c.put(url.origin + url.pathname, r.clone()); return r; })
-      .catch(async () => (await caches.open(VERSION)).match(url.origin + url.pathname)));
+    e.respondWith(snapshot(e, url.origin + url.pathname));
   }
 });
 

@@ -2,7 +2,8 @@ name: GRID hourly keeper
 
 # GitHub starts this repository's scheduled workflows only two or three times a day, so the "hourly"
 # E4 and E5 campaigns were running two or three times a day. This job keeps the hour itself: it
-# dispatches E4 at :17 and E5 at :41, skips a campaign whose next target another run already took,
+# dispatches E4 at :17 and E5 at :41, refreshes Grid's live snapshot (demand and fuel mix, whose own ten-minute
+# schedule GitHub starts only every few hours) at :03, :23 and :43, skips a campaign whose next target another run already took,
 # and after about 5 h 40 min hands over to a fresh copy of itself. Its own schedule, and every E5
 # campaign run, restart the chain if a runner is ever lost.
 
@@ -27,7 +28,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
-      - name: Dispatch E4 at :17 and E5 at :41, every hour
+      - name: Dispatch E4 at :17, E5 at :41 and the live snapshot at :03, :23 and :43
         run: |
           # the campaigns' target rule: the first UTC hour at least 30 minutes after the run starts
           target_of() { echo $(( ($1 + 1800 + 3599) / 3600 * 3600 )); }
@@ -52,13 +53,17 @@ jobs:
           while :; do
             now=$(date -u +%s); hour=$(( now / 3600 * 3600 ))
             at=""; which=""
-            for m in 17 41; do
+            for m in 3 17 23 41 43; do
               t=$(( hour + m * 60 )); [ "$t" -le "$now" ] && t=$(( t + 3600 ))
               if [ -z "$at" ] || [ "$t" -lt "$at" ]; then at=$t; which=$m; fi
             done
             [ "$at" -gt "$deadline" ] && break
             sleep $(( at - now ))
-            if [ "$which" = 17 ]; then fire grid-e4-campaign.yml; else fire grid-e5-campaign.yml; fi
+            case "$which" in
+              17) fire grid-e4-campaign.yml ;;
+              41) fire grid-e5-campaign.yml ;;
+              *) gh workflow run grid-live.yml --repo "$REPO" --ref main || echo "::warning::could not dispatch grid-live.yml" ;;
+            esac
           done
       - name: Hand over to the next keeper
         if: always()

@@ -74,7 +74,7 @@ function showTab(tab) {
   $('#rail-left').style.display = tab === 'fly' ? 'none' : '';
   $('#rail-right').style.display = tab === 'fly' ? 'none' : '';
   if (tab === 'fly') startFlight(); else if (gm) gm.map.resize();
-  if (tab === 'auditor') { ensureAuditorPage(); PG.updateAuditor($('#view-auditor'), auditorView()); }
+  if (tab === 'auditor') { ensureAuditorPage(); const ev = $('#signed-evidence'); if (ev && ev.parentElement !== $('#view-auditor')) $('#view-auditor').prepend(ev); PG.updateAuditor($('#view-auditor'), auditorView()); }
   if (tab === 'formalism') { ensureFormalismPage(); PG.updateFormalism($('#view-formalism'), fx); }
   if (tab === 'sources') { ensureSourcesPage(); PG.updateSources($('#view-sources'), st, settings); }
   if (location.hash.slice(1) !== tab) history.replaceState(null, '', tab === 'map' ? location.pathname + location.search : '#' + tab);
@@ -154,7 +154,9 @@ async function bootMap() {
     try { const r = await reg.loadWorldRegistry({ timeoutMs: 2500 }); worldSources = reg.selectWorldSources(r, {}); setStatus('imagery', 'ok', `City world registry · ${r.online ? 'online' : 'fallback'} · ${worldSources.imagery.name}`); }
     catch { /* fall back to the same defaults */ }
   }
-  gm = new GridMap($('#map'), { worldSources, onError: (id, msg) => { if (id === 'night' || id === 'dnb') setStatus('night', 'error', msg); if (id === 'dem-hill' || id === 'dem-terrain') setStatus('terrain', 'error', msg); if (id === 'imagery') setStatus('imagery', 'error', msg); } });
+  try { gm = new GridMap($('#map'), { worldSources, onError: (id, msg) => { if (id === 'night' || id === 'dnb') setStatus('night', 'error', msg); if (id === 'dem-hill' || id === 'dem-terrain') setStatus('terrain', 'error', msg); if (id === 'imagery') setStatus('imagery', 'error', msg); } }); }
+  catch (e) { gm = null; dismissBoot(); mapDown('This browser could not start the map. It needs WebGL, which may be switched off, or the phone may be short of memory.'); console.warn('map', e); return; }
+  watchGraphics();
   gm.whenReady(async () => {
     window.__gridMap = gm.map;
     gm.map.once('idle', dismissBoot); setTimeout(dismissBoot, 1200);
@@ -172,7 +174,38 @@ async function bootMap() {
     if (st.gps && st.gps.source === 'device') gm.setGps(st.gps);
     pushMapData();
     focusPending();
+    const v = savedView(); if (v) { if (v.scene && v.scene !== 'night') document.querySelector(`[data-scene="${v.scene}"]`)?.click(); gm.map.jumpTo(v.at); }
   });
+}
+// When the map cannot be drawn, say so and leave the rest of Grid working.
+function mapDown(why) {
+  $('#map-down')?.remove();
+  const box = document.createElement('div'); box.id = 'map-down'; box.className = 'map-down glass'; box.setAttribute('role', 'alert');
+  box.innerHTML = `<b>The map isn’t showing</b><p>${P.esc(why)} The panels, alerts and live numbers still work.</p>`;
+  const b = document.createElement('button'); b.className = 'btn accent'; b.textContent = 'Try again'; b.onclick = () => { keepView(); location.reload(); }; box.append(b);
+  $('#view-map').append(box);
+}
+// Phones take the graphics memory back while Grid is in the background, and do not always return it: the map then stays
+// black. Wait for it; if it does not come back, reopen Grid at the same place.
+const VIEW_KEY = 'kkp-grid-view', AGAIN_KEY = 'kkp-grid-reopened';
+function keepView() { try { const m = gm?.map; if (m) sessionStorage.setItem(VIEW_KEY, JSON.stringify({ t: Date.now(), scene: gm.scene, at: { center: m.getCenter().toArray(), zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() } })); } catch { /* start fresh */ } }
+function savedView() { try { const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null'); sessionStorage.removeItem(VIEW_KEY); return v && Date.now() - v.t < 60000 ? v : null; } catch { return null; } }
+function watchGraphics() {
+  let lost = false, timer = 0;
+  const canvas = gm.map.getCanvas();
+  const check = () => {
+    clearTimeout(timer); if (!lost || document.hidden) return;
+    timer = setTimeout(() => {
+      if (!lost || document.hidden) return;
+      let last = 0; try { last = Number(sessionStorage.getItem(AGAIN_KEY)) || 0; } catch { last = Date.now(); }
+      if (Date.now() - last < 60000) { mapDown('The phone took back the map’s graphics memory. Closing other apps can help.'); return; }
+      try { sessionStorage.setItem(AGAIN_KEY, String(Date.now())); } catch { /* the guard above then holds */ }
+      keepView(); location.reload();
+    }, 3000);
+  };
+  canvas.addEventListener('webglcontextlost', () => { lost = true; check(); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; clearTimeout(timer); $('#map-down')?.remove(); });
+  document.addEventListener('visibilitychange', check);
 }
 
 async function updateTerminator() {
@@ -181,15 +214,19 @@ async function updateTerminator() {
 }
 
 let statesGeo = null;
-async function loadStatic() {
-  const [pj, sj] = await Promise.all([fetch('data/plants-us.json').then((r) => r.json()), fetch('data/us-states.json').then((r) => r.json())]);
-  plants = pj; statesGeo = sj;
+let loadStatic = async () => {
+  const get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  const states = statesGeo ? null : get('data/us-states.json').then((d) => { statesGeo = d; pushStatic(); });
+  const pj = plants || await get('data/plants-us.json').catch((e) => { states?.catch(() => {}); throw e; });
+  plants = pj;
   plantsGeo = { type: 'FeatureCollection', features: pj.rows.map(([lon, lat, mw, fuel, name, id], i) => ({ type: 'Feature', id: i, geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { mw, fuel, name, gppd: id } })) };
   setStatus('plants', 'ok', `${pj.count.toLocaleString()} plants · ${(pj.total_mw / 1000).toFixed(0)} GW nameplate`);
-  recomputeExposure();
-}
-function pushStatic() { if (!gm || !gm.ready || !plantsGeo) return; gm.set('plants', plantsGeo); gm.set('skyline', skyline(plantsGeo)); gm.set('states', statesGeo); }
-const staticReady = loadStatic().catch((e) => { setStatus('plants', 'error', String(e.message || e)); });
+  recomputeExposure(); pushStatic();
+  if (states) await states;
+};
+function pushStatic() { if (!gm || !gm.ready) return; if (plantsGeo) { gm.set('plants', plantsGeo); gm.set('skyline', skyline(plantsGeo)); } if (statesGeo) gm.set('states', statesGeo); }
+const loadPlants = loadStatic; loadStatic = () => loadPlants().catch((e) => { setStatus('plants', 'error', String(e.message || e)); });
+const staticReady = loadStatic();
 
 function pushMapData() {
   if (!gm || !gm.ready) return;
@@ -814,7 +851,38 @@ function recomputeExposure() {
 }
 
 // ----------------------------------------------------------------- live loops
-function every(sec, fn) { fn(); return setInterval(() => { if (!document.hidden) fn(); }, sec * 1000); }
+// Each feed on its own clock. A failed read is tried again after 15 s, 30 s, 60 s and so on, never later than its usual
+// time; two reads of one feed never overlap; and coming back to Grid, or back online, refreshes what is late or failed.
+const loops = [];
+function every(sec, fn, id) {
+  const L = { sec, id, last: 0, fails: 0, busy: false, timer: 0 };
+  const failed = () => id && st.status[id]?.state === 'error';
+  L.run = async () => {
+    if (L.busy && Date.now() - L.last < 120000) return;
+    clearTimeout(L.timer); L.busy = true; const mine = L.last = Date.now();
+    try { await fn(); } catch (e) { console.warn(id, e); }
+    if (L.last !== mine) return;
+    L.busy = false; L.fails = failed() ? L.fails + 1 : 0;
+    const wait = 15 * 2 ** (L.fails - 1);
+    if (L.fails && wait < sec) L.timer = setTimeout(() => { if (!document.hidden) L.run(); }, wait * (850 + Math.random() * 300));
+  };
+  L.wake = () => { if (failed() || Date.now() - L.last >= sec * 1000) L.run(); };
+  loops.push(L); L.run();
+  return setInterval(() => { if (!document.hidden && Date.now() - L.last >= sec * 950) L.run(); }, sec * 1000);
+}
+// What is read once: if it failed, try it again, first after 20 s and then less and less often.
+const once = [['plants', () => loadStatic()], ['counties', () => ensureCounties()], ['nrel-county', () => loadDcStatic()], ['empower', () => loadEmpower()], ['osm-dc', () => layerState.datacenters && loadDataCenters()]].map(([id, fn]) => ({ id, fn, n: 0, next: 0 }));
+function retryOnce(now = false) {
+  for (const o of once) {
+    if (st.status[o.id]?.state !== 'error') { o.next = 0; continue; }
+    if (!o.next && !now) { o.next = Date.now() + 20000 * 2 ** Math.min(o.n, 5); continue; }
+    if (now || Date.now() >= o.next) { o.n += 1; o.next = 0; Promise.resolve(o.fn()).catch(() => {}); }
+  }
+}
+setInterval(() => { if (!document.hidden) retryOnce(); }, 10000);
+let woke = 0;
+function wake() { if (document.hidden || Date.now() - woke < 3000) return; woke = Date.now(); for (const L of loops) L.wake(); retryOnce(true); }
+document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake); window.addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
 
 async function pollSpace() {
   setStatus('swpc-kp', st.space ? 'ok' : 'loading');
@@ -1063,7 +1131,8 @@ let reference = null;
 async function bootMonitor() {
   const files = {};
   for (const key of Object.keys(SYS)) {
-    const [t, c] = await Promise.all([fetch(`data/topology-${key}.json`, { cache: 'no-cache' }).then((r) => r.arrayBuffer()), fetch(`data/certificate-${key}.json`, { cache: 'no-cache' }).then((r) => r.arrayBuffer())]);
+    const get = async (f, tries = 5) => { for (let i = 1; ; i++) { try { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status} for ${f}`); return await r.arrayBuffer(); } catch (e) { if (i >= tries) throw e; await new Promise((ok) => setTimeout(ok, 1500 * 2 ** (i - 1))); } } };
+    const [t, c] = await Promise.all([get(`data/topology-${key}.json`), get(`data/certificate-${key}.json`)]);
     files[key] = { t, c };
     const text = new TextDecoder().decode(t);
     SYS[key].topoText = text; SYS[key].cert = JSON.parse(new TextDecoder().decode(c));
@@ -1209,7 +1278,9 @@ function referenceRuns() {
   return out;
 }
 function ensureFormalismPage() { const r = $('#view-formalism'); if (!r.firstChild) PG.buildFormalism(r, { verifyAll: async (key) => { toast('Recomputing every inertia count over ℚ…'); const rep = (await ask(benchW, { type: 'verify', key, scope: 'all' })).report; fx.reports[key] = rep; PG.updateFormalism(r, fx); toast(rep.ok ? `All ${rep.totalCounts} counts exact.` : 'A check failed.'); } }); }
-function ensureSourcesPage() { const r = $('#view-sources'); if (!r.firstChild) PG.buildSources(r, pageHandlers); }
+function ensureSourcesPage() { const r = $('#view-sources'); if (!r.firstChild) PG.buildSources(r, pageHandlers); shelve(r, ['#kkp-global-electricity', '#e47-stability-research-20261206', '#local-predictive-links']); }
+// Boxes written into index.html outside the pages would sit behind the map, out of reach; each belongs at the end of a page.
+function shelve(page, ids) { for (const id of ids) { const el = $(id); if (el && el.parentElement !== page) page.append(el); } }
 
 // ----------------------------------------------------------------- boot
 function dismissBoot() { const b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return; b.classList.add('gone'); setTimeout(() => b.remove(), 900); }
@@ -1222,16 +1293,16 @@ showTab(location.hash.slice(1) || 'map');
 bootMap();
 bootGps();
 bootMonitor().catch((e) => { console.error(e); toast('Auditor failed to start: ' + e.message); });
-every(60, () => pollSpace().catch(() => {}));
-every(900, () => pollAurora());
-every(120, () => pollNws());
-every(120, () => pollQuakes());
-every(600, () => pollFires());
-every(600, () => pollEia());
-every(300, () => pollRelay());
-every(10, () => pollErcot());
-every(60, () => pollOutages());
-every(600, () => pollRivers());
+every(60, () => pollSpace(), 'swpc-kp');
+every(900, () => pollAurora(), 'swpc-aurora');
+every(120, () => pollNws(), 'nws');
+every(120, () => pollQuakes(), 'usgs');
+every(600, () => pollFires(), 'wfigs');
+every(600, () => pollEia(), 'eia');
+every(300, () => pollRelay(), 'relay');
+every(10, () => pollErcot(), 'ercot-rt');
+every(60, () => pollOutages(), 'odin'); ensureCounties();
+every(600, () => pollRivers(), 'nwps');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 loadEmpower();
 loadDcStatic();

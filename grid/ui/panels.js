@@ -317,7 +317,13 @@ const monthYear = (t) => { const d = new Date(t); return Number.isFinite(d.getTi
 export function renderOutages(el, st, names, local, x = {}) {
   const o = st.outages?.data;
   const head = `<div class="sub"><span>Customers without power</span>${ev('RELAY', 'ODIN · DOE/ORNL')}</div>`;
-  if (!o) { el.innerHTML = `${head}<h2>${st.outages?.error ? 'Outage feed unavailable' : 'Reading outages…'}</h2>${st.outages?.error ? `<p class="note">${esc(st.outages.error)}</p>` : ''}`; return; }
+  if (!o) {
+    const err = st.outages?.error;
+    el.innerHTML = err ? `${head}<h2>Outage data is unavailable</h2>
+      <p class="here"><b>This does not mean the power is on.</b> Grid can’t see outages anywhere right now. Check your utility’s own outage map, or call them.</p>
+      <p class="note">${/404/.test(err) ? 'ODIN, the national feed Grid reads (DOE and Oak Ridge National Laboratory), has been offline since 11 December 2026.' : 'ODIN, the national feed Grid reads (DOE and Oak Ridge National Laboratory), isn’t answering.'} Grid keeps trying and will show outages again when it returns. <span class="stale-why">${esc(err)}</span></p>` : `${head}<h2>Reading outages…</h2>`;
+    return;
+  }
   const nm = (f) => (names && names.get(f)) || f;
   const dep = (f) => { const r = x.emp && x.emp(f); return r && Number.isFinite(r[2]) ? r[2] : null; };
   const rows = o.counties.slice(0, 6).map((r) => { const d = dep(r[0]); return `<li><button class="outrow" data-fips="${r[0]}"><span class="n">${esc(nm(r[0]))}</span><b>${r[1].toLocaleString()}</b><small>${d ? `<span class="dep" title="Medicare beneficiaries here who rely on electricity-dependent medical equipment (HHS emPOWER)">⚕ ${d.toLocaleString()}</span> · ` : ''}${esc(utilName(r[3]))}${r[5] ? ' · since ' + hhmm(r[5]) : ''}${r[6] ? ' · back by ' + hhmm(r[6]) : ''}</small></button></li>`; }).join('');
@@ -561,10 +567,14 @@ export function renderAlerts(el, A, local) {
       <p class="note">Keep your phone’s government emergency alerts on as well. Grid adds to them; it does not replace them.</p>`;
   }
   const msg = A.msg ? `<p class="note ${A.err ? 'err' : 'okmsg'}" role="status">${esc(A.msg)}</p>` : '';
-  const sweep = A.lastSweep?.at ? `<p class="note">The alert service last checked ODIN and the Weather Service ${ago(A.lastSweep.at)}.</p>` : '';
+  const L = A.lastSweep, late = L?.at && Date.now() - Date.parse(L.at) > 30 * 60000;
+  const noOut = L?.at && !Number.isFinite(L.odinCounties), noWx = L?.at && !Number.isFinite(L.nwsCounties);
+  const sweep = !L?.at ? '' : late ? `<p class="note err" role="alert"><b>Alerts may not arrive.</b> The alert service last ran ${ago(L.at)}; it should run every five minutes.</p>`
+    : noOut || noWx ? `<p class="note err" role="alert"><b>${noOut && noWx ? 'Alerts can’t be sent right now.' : noOut ? 'Outage alerts can’t be sent right now.' : 'Weather alerts can’t be sent right now.'}</b> ${noOut ? 'The national outage feed (ODIN) is offline, so Grid can’t tell when the power goes out. Sign up for your utility’s own outage alerts too.' : ''}${noWx ? ' The National Weather Service feed isn’t answering.' : ''}${noOut && !noWx ? ' Weather warnings still work.' : ''} Last checked ${ago(L.at)}.</p>`
+    : `<p class="note">The alert service last checked ODIN and the Weather Service ${ago(L.at)}.</p>`;
   const h = A.home;
   const plan = h.medical ? `<ol class="plan">${PLAN.map(([k, t]) => `<li><label><input type="checkbox" data-plan="${k}"${h.done?.[k] ? ' checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ol>${CO_HTML}<p class="note">If a device someone needs to live stops and there is no backup, call 911.</p>` : '';
-  el.innerHTML = `${head}<h2>${on ? `On for ${n} ${n === 1 ? 'county' : 'counties'}` : 'Know when the power goes out'}</h2>${body}${msg}${sweep}
+  el.innerHTML = `${head}<h2>${on ? `On for ${n} ${n === 1 ? 'county' : 'counties'}` : 'Know when the power goes out'}</h2>${sweep}${body}${msg}
     <details class="home"${h.medical ? ' open' : ''}><summary>Powered medical equipment at home</summary>
       <label class="toggle"><input type="checkbox" id="home-med"${h.medical ? ' checked' : ''}><span>Someone here relies on electricity for medical equipment</span></label>
       <p class="note">Kept only on this device; Grid’s server never learns it. With it on, alerts cover any outage in your counties, and Grid shows this plan when your county is out.</p>${plan}</details>
@@ -578,12 +588,15 @@ export function renderNow(el, st, extra = {}) {
   const D = eia?.series?.D?.filter((p) => Number.isFinite(p.v));
   const isos = st.relay?.data?.isos ? Object.values(st.relay.data.isos).filter((x) => Number.isFinite(x.load_mw)) : [];
   const load = D && D.length ? { v: D.at(-1).v / 1000, l: 'Lower-48 demand' } : isos.length ? { v: isos.reduce((a, x) => a + x.load_mw, 0) / 1000, l: `load · ${isos.length} operators` } : null;
-  chips.push(chip('load', '⚡', load ? `${load.v.toFixed(0)} GW` : '— GW', load ? load.l : 'demand', 'p-demand'));
+  const asOf = D && D.length ? eiaTime(D.at(-1).t) : null, hours = asOf ? (Date.now() - asOf) / 3600e3 : 0;
+  const noLoad = st.relay?.error || st.eia?.error;
+  chips.push(chip('load', '⚡', load ? `${load.v.toFixed(0)} GW` : noLoad ? 'No data' : '… GW', load ? load.l + (hours >= 4 ? ` · ${Math.round(hours)} h ago` : '') : noLoad ? 'demand · retrying' : 'demand', 'p-demand'));
   const e = st.ercot?.data;
-  chips.push(chip('freq', '∿', e ? `${e.frequency.toFixed(3)} Hz` : '— Hz', 'Texas frequency', 'p-freq', e ? 'f-' + freqBand(e.frequency).cls : ''));
+  chips.push(chip('freq', '∿', e ? `${e.frequency.toFixed(3)} Hz` : st.ercot?.error ? 'No data' : '… Hz', st.ercot?.error ? 'Texas frequency · retrying' : 'Texas frequency', 'p-freq', e ? 'f-' + freqBand(e.frequency).cls : ''));
   if (extra.enf && extra.enf.running && extra.enf.last?.ok) chips.push(chip('enf', '◉', `${extra.enf.last.f.toFixed(4)} Hz`, 'your outlet', 'p-freq', 'f-' + freqBand(extra.enf.last.f).cls));
   const o = st.outages?.data;
-  chips.push(chip('out', '⚠', o ? `${compact(o.customers)} out` : '— out', extra.localOut ? 'your county is out' : o ? `${o.nCounties.toLocaleString()} counties` : 'outages', 'p-outages', extra.localOut ? 'f-bad' : o && o.customers >= 50000 ? 'f-warn' : ''));
+  const outDown = !!st.outages?.error;
+  chips.push(chip('out', '⚠', o ? `${compact(o.customers)} out` : outDown ? 'No data' : '… out', extra.localOut ? 'your county is out' : o ? `${o.nCounties.toLocaleString()} counties${outDown ? ' · last reading' : ''}` : outDown ? 'outage feed is down' : 'outages', 'p-outages', extra.localOut ? 'f-bad' : outDown || (o && o.customers >= 50000) ? 'f-warn' : ''));
   const rv = extra.rivers;
   chips.push(chip('water', '≈', rv ? String(rv.inFlood) : '—', 'rivers in flood', 'p-water', rv && rv.counts && rv.counts.major ? 'f-warn' : ''));
   chips.push(chip('dc', '◆', Number.isFinite(extra.dcCount) ? extra.dcCount.toLocaleString() : '—', 'data centers', 'p-dc', 'f-dc'));
