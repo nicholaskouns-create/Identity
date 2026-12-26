@@ -24,7 +24,25 @@ const te = /\b(national park|nature reserve|natural reserve|geolog\w*|fossil\w*|
 const valid = r => Number.isFinite(r.latitude)&&Number.isFinite(r.longitude)&&Math.abs(r.latitude)<=90&&Math.abs(r.longitude)<=180;
 const safe = url => {try{const u=new URL(url,location.href); return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
 const el = (tag,text,cls) => {const n=document.createElement(tag); if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
-const feature = (r,id) => ({type:'Feature',geometry:{type:'Point',coordinates:[r.longitude,r.latitude]},properties:{id:String(r.id),label:r.label,layer:id}});
+// A UNESCO property can be many places. Its own list of sites is plotted, not their average.
+const spots = r => {const g=r.geometry?.geometry;return (g?.type==='MultiPoint'?g.coordinates:[]).filter(c=>valid({latitude:c[1],longitude:c[0]}))};
+const at = (r,i) => {const p=spots(r);return p.length>1&&p[i]?{...r,longitude:p[i][0],latitude:p[i][1],site:i+1,sites:p.length}:r};
+const feature = (r,id) => {const p=spots(r);return (p.length>1?p:[[r.longitude,r.latitude]]).map((c,i)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:{id:String(r.id),label:r.label,layer:id,spot:i}}))};
+const km = (a,b) => {const q=Math.PI/180,h=Math.sin((b.latitude-a.latitude)*q/2)**2+Math.cos(a.latitude*q)*Math.cos(b.latitude*q)*Math.sin((b.longitude-a.longitude)*q/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,h)))};
+// The story of a place, read live from Wikipedia: by name, checked against the position, and what stands nearby.
+const WP = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&';
+const PROPS = 'prop=extracts|pageimages|coordinates|info&inprop=url&exintro=1&explaintext=1&exsentences=5&exlimit=5&piprop=thumbnail&pithumbsize=640&pilimit=5';
+const told = new Map();
+const wiki = q => {if(!told.has(q))told.set(q,fetch(WP+q,{signal:AbortSignal.timeout?.(15000)}).then(x=>{if(!x.ok)throw Error('HTTP '+x.status);return x.json()}).catch(e=>{told.delete(q);throw e}));return told.get(q)};
+const plain = v => String(v||'').split(' · ')[0].replace(/\s*\([^)]*\)\s*$/,'').trim();
+async function storyOf(r){
+  const name=plain(r.label),d=await wiki(PROPS+'&generator=search&gsrlimit=5&gsrsearch='+encodeURIComponent(name));
+  const pages=Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index),here=[r,...spots(r).map(c=>({longitude:c[0],latitude:c[1]}))];
+  const near=p=>p.coordinates?.[0]&&here.some(h=>km(h,{latitude:p.coordinates[0].lat,longitude:p.coordinates[0].lon})<60);
+  return pages.find(p=>norm(p.title)===norm(name)&&(near(p)||!p.coordinates))||pages.find(near)||null;
+}
+const titled = async t => Object.values((await wiki(PROPS+'&titles='+encodeURIComponent(t))).query?.pages||{})[0]||null;
+const nearby = async r => (await wiki(`list=geosearch&gsradius=1500&gslimit=8&gscoord=${r.latitude}|${r.longitude}`)).query?.geosearch||[];
 export function createLayerStore(fetcher=fetch){
   const cache=new Map();
   async function get(url){
@@ -98,19 +116,42 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
         map.addLayer({id:s+'-footprint-line',type:'line',source:s+'-footprint',paint:{'line-color':color,'line-width':2}},s+'-cluster');
       }
     }
-    map.getSource(s).setData({type:'FeatureCollection',features:rows.map(r=>feature(r,id))});
+    map.getSource(s).setData({type:'FeatureCollection',features:rows.flatMap(r=>feature(r,id))});
     if(id==='observatio')map.getSource(s+'-footprint').setData({type:'FeatureCollection',features:rows.filter(r=>r.footprint).map(r=>({type:'Feature',geometry:{type:'Polygon',coordinates:[r.footprint]},properties:{id:r.id,label:r.label,layer:id}}))});
     visibility(id,active.has(id));e.matches=rows;
   }
+  const card=el('section',null,'geo-card');card.hidden=true;card.setAttribute('aria-label','About this place');panel.prepend(card);
+  let ring=null, turn=0;
+  function closeCard(){turn++;card.hidden=true;card.replaceChildren();popup?.remove();popup=null;ring?.remove();ring=null}
+  function out(text,href){const u=safe(href);if(!u)return null;const a=el('a',text);a.href=u;a.target='_blank';a.rel='noopener';return a}
   function showRow(r,id,fly=false){
-    const def=DEFS.find(d=>d[0]===id);popup?.remove();
-    const box=el('div',null,'geo-popup');box.append(el('h3',r.label),el('p',def[1]+' · '+(r.source||def[3])),el('p',r.description||''),el('small',r.precision||'Published representative coordinate'));
-    const link=safe(r.uri);if(link){const a=el('a','Open source record ↗');a.href=link;a.target='_blank';a.rel='noopener';box.append(a)}
-    if(r.coordinateSource){const a=el('a','Coordinate source ↗');a.href=safe(r.coordinateSource);a.target='_blank';a.rel='noopener';box.append(el('br'),a)}
-    if(fly)map.flyTo({center:[r.longitude,r.latitude],zoom:Math.max(6,map.getZoom()),pitch:0,duration:500});
-    popup=new Popup({maxWidth:'300px',closeButton:true,closeOnClick:false}).setLngLat([r.longitude,r.latitude]).setDOMContent(box).addTo(map);
+    if(!r.site&&spots(r).length>1)r=at(r,0);
+    const def=DEFS.find(d=>d[0]===id),mine=++turn;popup?.remove();popup=null;ring?.remove();
+    const box=el('div',null,'geo-popup'),head=el('div',null,'geo-card-head'),close=el('button','Close');close.type='button';close.onclick=closeCard;
+    head.append(el('h3',r.label));if(compact)head.append(close);
+    const what=el('p',def[1]+(r.site?' · site '+r.site+' of '+r.sites:''),'geo-kind');
+    const story=el('div',null,'geo-story'),near=el('div',null,'geo-near'),links=el('p',null,'geo-links');
+    box.append(head,what);
+    if(r.description&&!/^UNESCO title-based/.test(r.description))box.append(el('p',r.description));
+    box.append(story,near,links);
+    links.append(...[out(/unesco\.org/.test(r.uri||'')?'UNESCO record ↗':'Open source record ↗',r.uri),out('Search your Google Drive ↗','https://drive.google.com/drive/search?q='+encodeURIComponent(plain(r.label))),r.coordinateSource?out('Coordinate source ↗',r.coordinateSource):null].filter(Boolean));
+    const small=[r.source,r.precision].filter(Boolean).join(' · ');if(small)box.append(el('small',small));
+    const tell=p=>{story.replaceChildren();if(!p||!p.extract){story.append(el('p','No article found for this place yet. The source record has more.'));return}
+      if(p.thumbnail?.source&&safe(p.thumbnail.source)){const i=el('img');i.src=safe(p.thumbnail.source);i.alt=p.title;i.width=p.thumbnail.width;i.height=p.thumbnail.height;story.append(i)}
+      if(norm(p.title)!==norm(r.label))story.append(el('h4',p.title));
+      story.append(el('p',p.extract));const a=out('Read more on Wikipedia ↗',p.fullurl);if(a)story.append(a)};
+    const read=async job=>{story.replaceChildren(el('p','Reading about this place…','geo-wait'));try{const p=await job;if(mine===turn)tell(p)}catch{if(mine===turn)story.replaceChildren(el('p','The article could not be loaded. Check your connection and tap the place again.'))}};
+    if(id!=='testimonia'&&id!=='observatio'){
+      read(storyOf(r));
+      if(id!=='manuscripta'&&id!=='genealogia')nearby(r).then(g=>{if(mine!==turn||!g.length)return;near.append(el('h4','Close to this spot'));
+        for(const n of g.slice(0,6)){const b=el('button',n.title+' · '+(n.dist<1000?Math.round(n.dist/10)*10+' m':(n.dist/1000).toFixed(1)+' km'));b.type='button';b.onclick=()=>{read(titled(n.title));card.scrollIntoView?.({block:'start'})};near.append(b)}}).catch(()=>{});
+    }
+    const pin=el('span',null,'geo-ring');ring=new Marker({element:pin}).setLngLat([r.longitude,r.latitude]).addTo(map);
+    if(compact){card.replaceChildren(box);card.hidden=false;host.scrollTop=0}
+    else popup=new Popup({maxWidth:'320px',closeButton:true,closeOnClick:false}).setLngLat([r.longitude,r.latitude]).setDOMContent(box).addTo(map).on('close',()=>{ring?.remove();ring=null});
+    if(fly)map.flyTo({center:[r.longitude,r.latitude],zoom:Math.max(r.site?13:6,map.getZoom()),pitch:0,duration:500});
     selected.push(r);if(selected.length>2)selected.shift();
-    if(selected.length===2){const [a,b]=selected,rad=Math.PI/180,h=Math.sin((b.latitude-a.latitude)*rad/2)**2+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin((b.longitude-a.longitude)*rad/2)**2;measure.textContent=a.label+' ↔ '+b.label+' · '+(12742*Math.asin(Math.sqrt(Math.min(1,h)))).toFixed(1)+' km'}else measure.textContent=r.label+' · select another place for distance';
+    if(selected.length===2){const [a,b]=selected;measure.textContent=a.label+' ↔ '+b.label+' · '+km(a,b).toFixed(1)+' km'}else measure.textContent=r.label+' · select another place for distance';
   }
   function render(){
     let total=0, loaded=0;const found=[],q=norm(search.value.trim());
@@ -131,7 +172,7 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
   }
   async function toggle(id,on){
     const e=entries.get(id);e.input.checked=on;
-    if(!on){active.delete(id);visibility(id,false);if(popup){popup.remove();popup=null}render();return}
+    if(!on){active.delete(id);visibility(id,false);closeCard();render();return}
     active.add(id);
     if(e.rows){render();return}
     if(e.loading){render();return}
@@ -150,9 +191,12 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
   map.on('click',async ev=>{
     const ids=[...active].flatMap(layerIds).filter(id=>map.getLayer(id));
     if(!ids.length)return;
-    const fs=map.queryRenderedFeatures(ev.point,{layers:ids});const f=fs.find(x=>!x.properties.cluster)||fs[0];if(!f)return;
+    // A fingertip is wider than a dot: look a little around the tap and take the nearest.
+    const {x,y}=ev.point,away=f=>{const c=map.project(f.geometry.coordinates);return Math.hypot(c.x-x,c.y-y)},dots=ids.filter(i=>/-(point|cluster)$/.test(i));
+    const fs=map.queryRenderedFeatures([[x-16,y-16],[x+16,y+16]],{layers:dots}).sort((a,b)=>away(a)-away(b));
+    const f=fs[0]||map.queryRenderedFeatures(ev.point,{layers:ids})[0];if(!f)return;
     if(f.properties.cluster){const source=map.getSource(f.source);try{const zoom=await source.getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom})}catch{}return}
-    const id=f.properties.layer,e=entries.get(id),r=e?.matches.find(x=>String(x.id)===String(f.properties.id));if(r)showRow(r,id);
+    const id=f.properties.layer,e=entries.get(id),r=e?.matches.find(x=>String(x.id)===String(f.properties.id));if(r)showRow(at(r,f.properties.spot),id);
   });
   // Put actual place names beside visible, unclustered points, limited to avoid clutter.
   function labelVisible(){
@@ -162,12 +206,12 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
     if(!ids.length)return;
     const occupied=[],seen=new Set();
     for(const f of map.queryRenderedFeatures({layers:ids})){
-      const p=f.properties,key=p.layer+':'+p.id;if(seen.has(key))continue;seen.add(key);
-      const r=entries.get(p.layer)?.matches.find(x=>String(x.id)===String(p.id));if(!r)continue;
+      const p=f.properties,key=p.layer+':'+p.id+':'+(p.spot||0);if(seen.has(key))continue;seen.add(key);
+      const row=entries.get(p.layer)?.matches.find(x=>String(x.id)===String(p.id));if(!row)continue;const r=at(row,p.spot);
       const c=map.project([r.longitude,r.latitude]);
       if(occupied.some(pos=>Math.abs(c.x-pos.x)<100&&Math.abs(c.y-pos.y)<23))continue;
       occupied.push(c);
-      const b=el('button',r.label,'geo-map-name');b.type='button';b.title=r.label;b.addEventListener('click',e=>{e.stopPropagation();showRow(r,p.layer)});
+      const b=el('button',(r.site?r.site+' of '+r.sites+' · ':'')+r.label,'geo-map-name');b.type='button';b.title=r.label;b.addEventListener('click',e=>{e.stopPropagation();showRow(r,p.layer)});
       names.push(new Marker({element:b,anchor:'left',offset:[7,0]}).setLngLat([r.longitude,r.latitude]).addTo(map));
       if(names.length>=24)break;
     }
@@ -187,7 +231,10 @@ function installStyles(){
 .geo-legend{border:1px solid #b5c0b7;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:4px 10px;padding:7px;margin:8px 0}.geo-legend legend{font-size:12px;color:#4c615b}
 .geo-layer{display:grid;grid-template-columns:16px 9px 1fr;gap:4px;align-items:center;font-size:12px;min-width:0;cursor:pointer}.geo-layer input{margin:0;accent-color:#07605c}.geo-swatch{width:9px;height:9px;border-radius:50%}.geo-layer small{grid-column:3;color:#4c615b;font-size:10px}
 .geo-status,.geo-measure{font-size:11px;color:#344c48;margin:5px 0}.geo-results{display:flex;flex-wrap:wrap;gap:4px;max-height:115px;overflow:auto}.geo-results button{text-align:left;font-size:11px}
-.geo-map-name{border:1px solid #b5c0b7;background:#f6f4edeb;color:#103b3c;font:11px system-ui;border-radius:3px;padding:2px 4px;max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.maplibregl-popup-content:has(.geo-popup){background:#f6f4ed!important;color:#152727!important;max-height:270px;overflow:auto}.maplibregl-popup-content:has(.geo-popup) .maplibregl-popup-close-button{color:#103b3c!important}.geo-popup h3{font-family:Georgia,serif;color:#103b3c;margin:0 0 4px}.geo-popup p{font-size:12px;margin:4px 0}.geo-popup a{display:block;margin-top:5px}.geo-popup small{display:block;color:#4c615b}
+.geo-map-name{border:1px solid #b5c0b7;background:#f6f4edeb;color:#103b3c;font:11px system-ui;border-radius:3px;padding:2px 4px;max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.maplibregl-popup-content:has(.geo-popup){background:#f6f4ed!important;color:#152727!important;max-height:340px;overflow:auto}.maplibregl-popup-content:has(.geo-popup) .maplibregl-popup-close-button{color:#103b3c!important}.geo-popup h3{font-family:Georgia,serif;color:#103b3c;margin:0 0 4px}.geo-popup p{font-size:12px;margin:4px 0}.geo-popup a{display:block;margin-top:5px}.geo-popup small{display:block;color:#4c615b;margin-top:6px}
+.geo-card{border-bottom:1px solid #b5c0b7;padding:4px 4px 14px;margin-bottom:12px;font-size:16px}.geo-card[hidden]{display:none}.geo-card .geo-popup h3{font-size:23px;font-weight:400;line-height:1.2;margin:0}.geo-card .geo-popup p{font-size:16px;line-height:1.5;margin:8px 0}.geo-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.geo-card-head button{flex:none;min-height:44px;padding:0 14px;border:1px solid #103b3c;background:none;color:#103b3c;border-radius:5px;font-size:15px}
+.geo-popup .geo-kind{color:#4c615b;margin-top:2px}.geo-card .geo-popup .geo-kind{font-size:14px;margin:2px 0 8px}.geo-story img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:5px;background:#e4dac6}.geo-story h4,.geo-near h4{font:400 18px/1.25 Georgia,serif;color:#103b3c;margin:12px 0 4px}.geo-near button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 2px;border:0;border-top:1px solid #d9dfd6;background:none;color:#07605c;font-size:15px;cursor:pointer}.geo-links a{margin-top:0;padding:8px 0}.geo-card small{font-size:13px}
+.geo-ring{width:30px;height:30px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #103b3c;pointer-events:none}
 #geo-compact{position:absolute;z-index:9;left:0;bottom:0;max-height:46%;width:100%;overflow:auto;overscroll-behavior:contain;background:#f6f4ed}.geographia-mode #map{bottom:var(--geo-panel-height,250px)!important}.geographia-mode #geo-compact .geo-panel{border-radius:0;box-shadow:none}
 .geographia-mode #rail-left,.geographia-mode #rail-right,.geographia-mode #now,.geographia-mode .ticker,.geographia-mode .sheet-btn,.geographia-mode #signed-evidence,.geographia-mode .map-vignette,.geographia-mode .bar .status,.geographia-mode .bar .tabs,.geographia-mode .brand .tagline,.geographia-mode .brand .kicker,.geographia-mode .boot{display:none!important}
 .geographia-mode .bar{display:flex!important;min-height:44px}.geographia-mode .bar .title{font:500 21px Georgia,serif}.geographia-mode .app{grid-template-rows:44px 1fr!important}
