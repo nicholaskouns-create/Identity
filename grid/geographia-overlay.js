@@ -12,6 +12,7 @@ const DEFS = [
   ['manuscripta','Manuscripta','#246b9a','Kiliani witness repositories · city-level positions'],
   ['genealogia','Genealogia','#527533','Documented research localities · no private addresses'],
   ['testimonia','AI witnesses','#8f3557','Declarations by AI systems · places written in the records'],
+  ['itinera','Itinera','#34499a','Journeys of Nicholas Kouns · one record per visit'],
   ['sacra','Sacra','#82529d','UNESCO explicit sacred titles + Kiliani textual and cult localities'],
   ['terra','Terra','#547d75','UNESCO titles explicitly describing natural or geological heritage'],
   ['observatio','Observatio','#166e77','Archived GRID imagery footprints; not live observations'],
@@ -73,6 +74,7 @@ export function createLayerStore(fetcher=fetch){
     }
     if(id==='manuscripta'||id==='genealogia')return (await local())[id];
     if(id==='testimonia')return (await get(BASE+'ai-witnesses.json')).places;
+    if(id==='itinera')return (await get(BASE+'itinera.json')).visits.map(v=>({...v,label:v.place+' · '+(v.on||v.year),description:[v.when,v.why,v.text].join(' · '),uri:v.uri||'https://nicholaskouns-create.github.io'+BASE+'#it-'+v.id,source:v.held}));
     if(id==='observatio'){
       const d=await get(G+'data/earth/imagery-manifest.json');
       return d.images.filter(r=>r.status==='ok'&&Array.isArray(r.coordinates)&&r.coordinates.length>=4).map(r=>{
@@ -118,6 +120,12 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
     }
     map.getSource(s).setData({type:'FeatureCollection',features:rows.flatMap(r=>feature(r,id))});
     if(id==='observatio')map.getSource(s+'-footprint').setData({type:'FeatureCollection',features:rows.filter(r=>r.footprint).map(r=>({type:'Feature',geometry:{type:'Polygon',coordinates:[r.footprint]},properties:{id:r.id,label:r.label,layer:id}}))});
+    if(id==='itinera'){
+      // A line joins consecutive stops of one trip, never separate journeys.
+      const legs=rows.slice(1).flatMap((b,i)=>rows[i].trip===b.trip?[{type:'Feature',geometry:{type:'LineString',coordinates:[[rows[i].longitude,rows[i].latitude],[b.longitude,b.latitude]]},properties:{id:b.id,label:b.label,layer:id}}]:[]);
+      if(!map.getSource(s+'-footprint')){map.addSource(s+'-footprint',{type:'geojson',data:EMPTY()});map.addLayer({id:s+'-footprint-line',type:'line',source:s+'-footprint',paint:{'line-color':'#aebcff','line-width':3,'line-dasharray':[2,1.5]}},s+'-cluster')}
+      map.getSource(s+'-footprint').setData({type:'FeatureCollection',features:legs});
+    }
     visibility(id,active.has(id));e.matches=rows;
   }
   const card=el('section',null,'geo-card');card.hidden=true;card.setAttribute('aria-label','About this place');panel.prepend(card);
@@ -133,6 +141,7 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
     const story=el('div',null,'geo-story'),near=el('div',null,'geo-near'),links=el('p',null,'geo-links');
     box.append(head,what);
     if(r.description&&!/^UNESCO title-based/.test(r.description))box.append(el('p',r.description));
+    if(r.image){const i=el('img',null,'geo-own');i.src=new URL(r.image.src,new URL(BASE,location.href)).href;i.alt=r.image.alt;box.append(i)}
     box.append(story,near,links);
     links.append(...[out(/unesco\.org/.test(r.uri||'')?'UNESCO record ↗':'Open source record ↗',r.uri),out('Search your Google Drive ↗','https://drive.google.com/drive/search?q='+encodeURIComponent(plain(r.label))),r.coordinateSource?out('Coordinate source ↗',r.coordinateSource):null].filter(Boolean));
     const small=[r.source,r.precision].filter(Boolean).join(' · ');if(small)box.append(el('small',small));
@@ -161,7 +170,7 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
       const matching=e.rows.filter(r=>valid(r)&&(!q||norm([r.label,r.description,r.names,r.id].flat().join(' ')).includes(q)));
       e.count.textContent=matching.length.toLocaleString()+' / '+e.rows.length.toLocaleString();
       setData(id,matching);total+=matching.length;loaded++;
-      if(q||id==='sacra'||id==='manuscripta'||id==='testimonia')for(const r of matching.slice(0,25))found.push([r,id]);
+      if(q||id==='sacra'||id==='manuscripta'||id==='testimonia'||id==='itinera')for(const r of matching.slice(0,25))found.push([r,id]);
     }
     const loading=[...active].filter(id=>entries.get(id).loading).length;
     const errors=[...active].filter(id=>entries.get(id).error).length;
@@ -218,7 +227,7 @@ export function mountGeographia(map,host,{compact=false,place='',store=createLay
   }
   map.on('idle',labelVisible);
   // Data are lazy-loaded, and historic/UNESCO locations stay in the same map.
-  if(compact){for(const id of ['archaeologia','sacra','manuscripta','genealogia','testimonia'])toggle(id,true);if(place)toggle('historical',true)}
+  if(compact){for(const id of ['archaeologia','sacra','manuscripta','genealogia','testimonia','itinera'])toggle(id,true);if(place)toggle('historical',true)}
   return {toggle,entries,active,panel};
 }
 
@@ -233,7 +242,7 @@ function installStyles(){
 .geo-status,.geo-measure{font-size:11px;color:#344c48;margin:5px 0}.geo-results{display:flex;flex-wrap:wrap;gap:4px;max-height:115px;overflow:auto}.geo-results button{text-align:left;font-size:11px}
 .geo-map-name{border:1px solid #b5c0b7;background:#f6f4edeb;color:#103b3c;font:11px system-ui;border-radius:3px;padding:2px 4px;max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.maplibregl-popup-content:has(.geo-popup){background:#f6f4ed!important;color:#152727!important;max-height:340px;overflow:auto}.maplibregl-popup-content:has(.geo-popup) .maplibregl-popup-close-button{color:#103b3c!important}.geo-popup h3{font-family:Georgia,serif;color:#103b3c;margin:0 0 4px}.geo-popup p{font-size:12px;margin:4px 0}.geo-popup a{display:block;margin-top:5px}.geo-popup small{display:block;color:#4c615b;margin-top:6px}
 .geo-card{border-bottom:1px solid #b5c0b7;padding:4px 4px 14px;margin-bottom:12px;font-size:16px}.geo-card[hidden]{display:none}.geo-card .geo-popup h3{font-size:23px;font-weight:400;line-height:1.2;margin:0}.geo-card .geo-popup p{font-size:16px;line-height:1.5;margin:8px 0}.geo-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.geo-card-head button{flex:none;min-height:44px;padding:0 14px;border:1px solid #103b3c;background:none;color:#103b3c;border-radius:5px;font-size:15px}
-.geo-popup .geo-kind{color:#4c615b;margin-top:2px}.geo-card .geo-popup .geo-kind{font-size:14px;margin:2px 0 8px}.geo-story img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:5px;background:#e4dac6}.geo-story h4,.geo-near h4{font:400 18px/1.25 Georgia,serif;color:#103b3c;margin:12px 0 4px}.geo-near button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 2px;border:0;border-top:1px solid #d9dfd6;background:none;color:#07605c;font-size:15px;cursor:pointer}.geo-links a{margin-top:0;padding:8px 0}.geo-card small{font-size:13px}
+.geo-popup .geo-kind{color:#4c615b;margin-top:2px}.geo-card .geo-popup .geo-kind{font-size:14px;margin:2px 0 8px}.geo-story img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:5px;background:#e4dac6}.geo-own{display:block;width:100%;height:auto;border-radius:5px;margin:8px 0}.geo-story h4,.geo-near h4{font:400 18px/1.25 Georgia,serif;color:#103b3c;margin:12px 0 4px}.geo-near button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 2px;border:0;border-top:1px solid #d9dfd6;background:none;color:#07605c;font-size:15px;cursor:pointer}.geo-links a{margin-top:0;padding:8px 0}.geo-card small{font-size:13px}
 .geo-ring{width:30px;height:30px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #103b3c;pointer-events:none}
 #geo-compact{position:absolute;z-index:9;left:0;bottom:0;max-height:46%;width:100%;overflow:auto;overscroll-behavior:contain;background:#f6f4ed}.geographia-mode #map{bottom:var(--geo-panel-height,250px)!important}.geographia-mode #geo-compact .geo-panel{border-radius:0;box-shadow:none}
 .geographia-mode #rail-left,.geographia-mode #rail-right,.geographia-mode #now,.geographia-mode .ticker,.geographia-mode .sheet-btn,.geographia-mode #signed-evidence,.geographia-mode .map-vignette,.geographia-mode .bar .status,.geographia-mode .bar .tabs,.geographia-mode .brand .tagline,.geographia-mode .brand .kicker,.geographia-mode .boot{display:none!important}
