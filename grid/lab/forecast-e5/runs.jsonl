@@ -510,3 +510,4 @@
 {"id": "actions-52196675625-1", "utc": "2026-12-28T00:41:32.015510+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-52203957452-1", "utc": "2026-12-28T01:41:23.425588+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-52211281470-1", "utc": "2026-12-28T02:41:26.120266+00:00", "status": "pending", "committed": 1, "scored": 1}
+{"id": "actions-52215983527-1", "utc": "2026-12-28T03:19:43.290562+00:00", "status": "duplicate", "committed": 0, "scored": 1, "reason": "target already sealed by an earlier run"}
