@@ -543,3 +543,4 @@
 {"id": "actions-52458322912-1", "utc": "2026-12-29T05:41:20.241227+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-52466353290-1", "utc": "2026-12-29T06:41:37.479939+00:00", "status": "pending", "committed": 1, "scored": 1}
 {"id": "actions-52474847581-1", "utc": "2026-12-29T07:41:18.082170+00:00", "status": "pending", "committed": 1, "scored": 1}
+{"id": "actions-52483775386-1", "utc": "2026-12-29T08:41:22.765638+00:00", "status": "blocked", "committed": 0, "scored": 1, "reason": "missing or stale consecutive samples"}
