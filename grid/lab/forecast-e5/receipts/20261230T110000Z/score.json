@@ -1,0 +1,19 @@
+{
+  "actual": 20692.0,
+  "actual_exact": "20692/1",
+  "alerts": {
+    "alerts": 112,
+    "severe_or_extreme": 65
+  },
+  "candidate": 20835.357980708468,
+  "e47_memory": 21097.4935274981,
+  "observation": {
+    "bytes": 6355,
+    "file": "inputs/bd28c45add8c817e5648c995369b55893d48cc1cf331ce682fd3a47f76380c7f.csv.gz",
+    "sha256": "bd28c45add8c817e5648c995369b55893d48cc1cf331ce682fd3a47f76380c7f",
+    "url": "https://www.caiso.com/outlook/current/demand.csv"
+  },
+  "persistence": 21425.0,
+  "target": "2026-12-30T11:05:00+00:00",
+  "temporal_linear": 19851.055944055945
+}
