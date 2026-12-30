@@ -1,0 +1,29 @@
+{
+  "name": "E₄₇ · Shannon Perfect Secrecy",
+  "short_name": "Shannon",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#103b3c",
+  "theme_color": "#103b3c",
+  "icons": [
+    {
+      "src": "index-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "index-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "index-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "E47 Proof Instruments | Mathematical City",
+  "short_name": "Proof Tools",
+  "start_url": "../instruments.html",
+  "scope": "../instruments.html",
+  "display": "standalone",
+  "background_color": "#103b3c",
+  "theme_color": "#103b3c",
+  "icons": [
+    {
+      "src": "instruments-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "instruments-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "instruments-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

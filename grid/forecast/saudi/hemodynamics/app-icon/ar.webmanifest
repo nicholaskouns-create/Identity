@@ -1,0 +1,29 @@
+{
+  "name": "ديناميكيات تردد الشبكة الكهربائية · سعة التخزين لا تعني سرعة الاستجابة",
+  "short_name": "ديناميكيات",
+  "start_url": "../ar.html",
+  "scope": "../ar.html",
+  "display": "standalone",
+  "background_color": "#103b3c",
+  "theme_color": "#090b0d",
+  "icons": [
+    {
+      "src": "ar-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ar-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ar-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "E47 | Spectral Advantages Certificate",
+  "short_name": "Advantages",
+  "start_url": "../e47-spectral-advantages.html",
+  "scope": "../e47-spectral-advantages.html",
+  "display": "standalone",
+  "background_color": "#103b3c",
+  "theme_color": "#103b3c",
+  "icons": [
+    {
+      "src": "e47-spectral-advantages-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "e47-spectral-advantages-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "e47-spectral-advantages-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

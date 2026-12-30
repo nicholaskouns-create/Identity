@@ -1,0 +1,29 @@
+{
+  "name": "Verity Companion Poster | When Mathematics Becomes Machine-Checked Proof — Lean · Coq / Rocq · E47",
+  "short_name": "Verity",
+  "start_url": "../verity-poster.html",
+  "scope": "../verity-poster.html",
+  "display": "standalone",
+  "background_color": "#103b3c",
+  "theme_color": "#103b3c",
+  "icons": [
+    {
+      "src": "verity-poster-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "verity-poster-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "verity-poster-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

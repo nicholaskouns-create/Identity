@@ -1,11 +1,36 @@
 {
- "name":"E47 Proof Observatory",
- "short_name":"E47 Proofs",
- "description":"Mobile-first E47 spectral observatory, exact checks and GitHub proof-run receipts",
- "start_url":"./",
- "scope":"./",
- "display":"standalone",
- "background_color":"#07131b",
- "theme_color":"#07131b",
- "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "E47 Proof Observatory",
+  "short_name": "E47 Proofs",
+  "description": "Mobile-first E47 spectral observatory, exact checks and GitHub proof-run receipts",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07131b",
+  "theme_color": "#07131b",
+  "icons": [
+    {
+      "src": "app-icon/index-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon/index-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon/index-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

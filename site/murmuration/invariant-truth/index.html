@@ -7,6 +7,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Murmuration · Invariant Truth · Spectral Folio schematic">
 <meta name="twitter:image:alt" content="Murmuration · Invariant Truth · Spectral Folio schematic">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon/index-180.png">
+<link rel="manifest" href="app-icon/index.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Murmuration">
 </head><body>
 <div class="sf-imprint"><span>Nicholas Kouns</span><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/spectral-folio/">App Collection ↗</a></div>
 <h1>Murmuration · Invariant Truth</h1><p>For a connected cycle, xₙ₊₁=Txₙ with T averaging neighboring values. P=11ᵀ/N satisfies PT=P, so average persists exactly.</p><label>Iterations <input type="range" min="0" max="100" value="0" id="n"></label><p id="out"></p><p>This locally computed graph model is not a claim about observed swarm trajectories.</p><a href="https://nicholaskouns-create.github.io/Identity/leri/universal-invariant/invariant-truth/">Full twenty-domain proof</a><script>let n=document.getElementById('n'),out=document.getElementById('out');function draw(){let x=[0,2,4,6,8];for(let k=0;k<+n.value;k++)x=x.map((v,i)=>.5*v+.25*x[(i+1)%5]+.25*x[(i+4)%5]);out.textContent='State: '+x.map(v=>v.toFixed(8)).join(', ')+'; mean='+ (x.reduce((s,v)=>s+v,0)/5).toFixed(8)}n.oninput=draw;draw()</script><p><a href="../graph/">Peer Clock · Graph evolution</a> · <a href="../graph/evolution/">Cluster Evolution</a></p></body></html>
