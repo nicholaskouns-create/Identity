@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict'; import { checkpoint, holds, newSeed } from '../core/quantum-safe.js';
+const chain = Array.from({ length: 20 }, (_, i) => ({ sha256: 'x' + i, payload: { t: i, state: i % 2 ? 'on' : 'out' } })), t = performance.now(), c = checkpoint(chain, newSeed()); assert.ok(holds(chain, c)); console.log('sign+verify ms', Math.round(performance.now() - t), 'signature bytes', c.signature.length / 2, 'key bytes', c.publicKey.length / 2);
+let caught = 0; for (let i = 0; i < 20; i++) { const x = structuredClone(chain); x[i].payload.t += 1; if (!holds(x, c)) caught++; } assert.equal(caught, 20);
+assert.ok(!holds(chain.slice(0, 19), c)); assert.ok(!holds([...chain].reverse(), c)); assert.ok(!holds(chain, { ...c, at: '2020-01-01T00:00:00.000Z' })); assert.ok(!holds(chain, { ...c, publicKey: checkpoint(chain, newSeed()).publicKey })); console.log('quantum-safe: every edit, cut, reorder, back-date and key swap caught');

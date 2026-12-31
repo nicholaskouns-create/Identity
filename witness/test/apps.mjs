@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
+import { kinship, independent, whoToCall } from '../core/kinship.js'; import { seal, opens } from '../core/seal.js'; import * as L from '../core/land.js';
+let s = 5; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+// A and B share a strip; C is another circuit in the building; D is the building next door.
+for (const N of [15, 25, 60]) { let right = 0, over = 0; const T = 300;
+for (let q = 0; q < T; q++) { const M = []; for (let i = 0; i < N; i++) { const u = rnd(), m = u < 0.55 ? { A: 'out', B: 'out', C: 'out', D: 'out' } : u < 0.8 ? { A: 'out', B: 'out', C: 'on', D: 'on' } : { A: 'on', B: 'on', C: 'out', D: 'on' }; for (const k of 'ABCD') { const g = rnd(); if (g < 0.1) delete m[k]; else if (g < 0.13) m[k] = m[k] === 'out' ? 'on' : 'out'; } M.push(m); } const n = independent(['A', 'B', 'C', 'D'], kinship(M)); n === 3 ? right++ : n > 3 ? over++ : 0; }
+console.log(`independent witnesses after ${N} outages, 3% wrong readings: exactly 3 in ${right}/${T}, overcounted ${over}, undercounted ${T - right - over}`); assert.ok(over <= 3); if (N === 60) assert.ok(right > 0.7 * T); }
+assert.equal(independent(['A', 'B'], kinship([{ A: 'out', B: 'out' }])), 1, 'too little history never counts as two');
+{ const { before } = await import('../core/foresight.js'); const g = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd()); for (const noise of [0.004, 0.01]) for (const dip of [0, 0.06, 0.1, 0.2]) { let n = 0; for (let q = 0; q < 300; q++) { let v = 0; const tr = Array.from({ length: 60 }, (_, i) => ({ t: i, f: 50 + (v += -v * 0.02 + 0.004 * g()) - (i > 48 ? Math.min(dip, dip * (i - 48) / 3) : 0) + noise * g() })); if (before(tr).heard) n++; } console.log(`frequency dip ${dip * 1e3} mHz, noise ${noise * 1e3} mHz: heard ${n}/300`); if (!dip) assert.ok(n <= 9); if (dip >= 0.2) assert.ok(n > 120); } }
+const W = (n, k) => Array.from({ length: n }, (_, i) => ({ A: 'out', D: i < k ? 'out' : 'on' })), S = { A: 'clinic', D: 'school' };
+assert.equal(whoToCall(W(12, 11), S, 'clinic').call, 'utility'); assert.equal(whoToCall(W(12, 1), S, 'clinic').call, 'electrician'); assert.equal(whoToCall([{ A: 'out' }], S, 'clinic').unseen, 1);
+const c = await seal({ need: 0.05, site: [1, 2] }); assert.ok(await opens(c)); assert.ok(!await opens({ ...c, claim: { need: 0.01, site: [1, 2] } }));
+// land: planted change on synthetic pairs, then the real Sentinel-2 pair
+const mk = (gain, wet) => { const n = 1e4, v = new Array(n).fill(1), b = () => ({ red: [], nir: [] }), B = b(), A = b(); const patch = Array.from({ length: 400 }, () => 0.06 * (rnd() - 0.5)); for (let i = 0; i < n; i++) { const x = i % 100, y = (i / 100) | 0, base = 0.3 + 0.05 * (rnd() - 0.5), g = base + wet + (x < 40 ? gain : 0) + patch[((y / 5) | 0) * 20 + ((x / 5) | 0)]; B.red.push(0.2); B.nir.push(0.2 * (1 + base) / (1 - base)); A.red.push(0.2); A.nir.push(0.2 * (1 + g) / (1 - g)); } return { width: 100, height: 100, before: { valid: v, bands: B }, after: { valid: v, bands: A } }; };
+const site = { x: 0, y: 0, w: 40, h: 40 }, ref = { x: 55, y: 0, w: 40, h: 40 }; let falseMet = 0, met = 0;
+for (let i = 0; i < 200; i++) { if (L.compare(mk(0, 0.15), site, ref, 0.05).verdict === 'met') falseMet++; if (L.compare(mk(0.1, 0.15), site, ref, 0.05).verdict === 'met') met++; }
+console.log(`land: wet year alone called recovery ${falseMet}/200; real gain found ${met}/200`); assert.equal(falseMet, 0); assert.ok(met > 190);
+const tx = JSON.parse(fs.readFileSync(new URL('../texas-pair.json', import.meta.url))); console.log('real pair', L.compare(tx, { x: 10, y: 10, w: 30, h: 30 }, { x: 60, y: 10, w: 30, h: 30 }, 0.05)); assert.equal(L.compare(tx, site, site, 0).verdict, 'invalid');
+const got = await L.seasons([-82.6, 38.5], { month: 7, from: 2019, to: 2022, get: async (u) => ({ features: u.includes('2020-07') ? [] : [{ id: 'cloudy', properties: { 'eo:cloud_cover': 80, datetime: 'x' } }, { id: 'clear', properties: { 'eo:cloud_cover': 3, datetime: 'y' } }] }) }); assert.deepEqual(got.map((g) => g.scene), ['clear', null, 'clear', 'clear']);
+// his signer and his Merkle proof, unmodified, on clinic records
+const ctx = { crypto, TextEncoder, atob, btoa, URL, console, location: { origin: 'test', pathname: '/' }, setTimeout }; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../core/receipt-signer.js', import.meta.url), 'utf8'), ctx); vm.runInContext(fs.readFileSync(new URL('../core/merkle.js', import.meta.url), 'utf8') + ';globalThis.M=KKPMerkleProof', ctx);
+const led = []; for (let i = 0; i < 7; i++) led.push(await ctx.KKPReceipt.sign('power-witness', { state: i % 2 ? 'on' : 'out', t: i }, { prevSha256: led.at(-1)?.sha256 ?? '0'.repeat(64) }));
+await ctx.KKPReceipt.verify(led[3]); const bad = structuredClone(led[3]); bad.payload.data.state = 'out'; await assert.rejects(() => ctx.KKPReceipt.verify(bad));
+const p = await ctx.M.generateInclusionProof(led, 4); assert.ok((await ctx.M.verifyInclusionProof(p, led[4])).valid); assert.ok(!(await ctx.M.verifyInclusionProof(p, led[3])).valid);
+console.log('ALL PASS');
