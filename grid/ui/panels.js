@@ -313,6 +313,9 @@ export function enfBodyHtml(enf) {
 export const CO_HTML = `<div class="co" role="note"><b>Generators and carbon monoxide</b><span>Run a generator outdoors only, at least 20 feet from doors, windows and vents: never in a home, garage, basement or carport, even with the doors open. Keep battery-powered CO alarms on. If one sounds, or anyone has a headache, dizziness, weakness, nausea or confusion, get everyone outside and call 911.</span><small>CDC · CPSC</small></div>`;
 const monthYear = (t) => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleDateString([], { month: 'short', year: 'numeric' }) : 'this month'; };
 
+// Shown whether or not ODIN answers: the witness senses power at the phone itself and needs no outage feed.
+const WITNESS_HTML = '<p class="note"><a href="../witness/">Power witness</a>: time your oxygen, batteries and vaccine fridge, and keep a record of the outage. Untested prototype.</p>';
+
 // x: { emp(fips) → emPOWER row | null, empower: meta, home: { medical } }
 export function renderOutages(el, st, names, local, x = {}) {
   const o = st.outages?.data;
@@ -321,7 +324,7 @@ export function renderOutages(el, st, names, local, x = {}) {
     const err = st.outages?.error;
     el.innerHTML = err ? `${head}<h2>Outage data is unavailable</h2>
       <p class="here"><b>This does not mean the power is on.</b> Grid can’t see outages anywhere right now. Check your utility’s own outage map, or call them.</p>
-      <p class="note">${/404/.test(err) ? 'ODIN, the national feed Grid reads (DOE and Oak Ridge National Laboratory), has been offline since 11 December 2026.' : 'ODIN, the national feed Grid reads (DOE and Oak Ridge National Laboratory), isn’t answering.'} Grid keeps trying and will show outages again when it returns. <span class="stale-why">${esc(err)}</span></p>` : `${head}<h2>Reading outages…</h2>`;
+      <p class="note">${/404/.test(err) ? 'ODIN, the national feed Grid reads (DOE and Oak Ridge National Laboratory), has been offline since 11 December 2026.' : 'ODIN, the national feed Grid reads (DOE and Oak Ridge National Laboratory), isn’t answering.'} Grid keeps trying and will show outages again when it returns. <span class="stale-why">${esc(err)}</span></p>${WITNESS_HTML}` : `${head}<h2>Reading outages…</h2>`;
     return;
   }
   const nm = (f) => (names && names.get(f)) || f;
@@ -348,7 +351,7 @@ export function renderOutages(el, st, names, local, x = {}) {
     <ol class="outlist">${rows || '<li class="none">No active outages reported right now.</li>'}</ol>
     ${emp}</div>
     <div class="legend"><button class="link-btn" id="out-fit">Show all on the map</button><button class="link-btn" id="out-alerts">${x.alertsOn ? 'Alerts are on' : 'Alert me'}</button><span>${o.events.toLocaleString()} outage events</span></div>
-    <p class="note">ODIN is the Department of Energy and Oak Ridge National Laboratory’s outage-data network; ${o.feeds || 'about 160'} utility feeds report to it. Utilities outside ODIN do not appear, so an empty county is not proof that the power is on.${x.empower ? ' HHS emPOWER counts Medicare beneficiaries only, and shows ZIP Codes with 1 to 10 people as 11.' : ''}</p>`;
+    <p class="note">ODIN is the Department of Energy and Oak Ridge National Laboratory’s outage-data network; ${o.feeds || 'about 160'} utility feeds report to it. Utilities outside ODIN do not appear, so an empty county is not proof that the power is on.${x.empower ? ' HHS emPOWER counts Medicare beneficiaries only, and shows ZIP Codes with 1 to 10 people as 11.' : ''}</p>${WITNESS_HTML}`;
 }
 
 // Water: your water system and how it stands with EPA, drought where you are, rivers at flood stage, and the
