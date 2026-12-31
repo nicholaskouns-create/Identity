@@ -357,7 +357,7 @@ export function renderOutages(el, st, names, local, x = {}) {
 // Water: your water system and how it stands with EPA, drought where you are, rivers at flood stage, and the
 // water systems in the counties where the power is out.
 // D: { rivers: { data, error }, here: { fips, label, water, wErr, area: { hit, also }, aErr, aBusy, drought, dErr }, top: [{ fips, label, out, water }] }
-// x: { gps, outHere: ODIN row for your county or null }
+// x: { gps, outHere: ODIN row for your county or null, outages: 'live' | 'stale' | 'down' | 'loading' }
 const people = (n) => (Number.isFinite(n) ? `${n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' million' : n.toLocaleString()} ${n === 1 ? 'person' : 'people'}` : 'an unreported number of people');
 const miles = (km) => `${Math.max(1, Math.round(km * 0.621371))} mi`;
 const shortDate = (s) => { const d = new Date(String(s || '') + 'T12:00:00Z'); return Number.isFinite(d.getTime()) ? d.toLocaleDateString([], { month: 'short', day: 'numeric' }) : '—'; };
@@ -423,6 +423,9 @@ export function renderWater(el, D, local, x = {}) {
   const top = D.top || [];
   const pw = top.length ? `<ol class="outlist">${top.map((t) => `<li><button class="outrow pwrow" data-fips="${esc(t.fips)}"><span class="n">${esc(t.label)}</span><b>${t.out.toLocaleString()} out</b><small>${t.water ? (t.water.nSystems ? `${t.water.nSystems.toLocaleString()} community water ${t.water.nSystems === 1 ? 'system serves' : 'systems serve'} ${people(t.water.population)}` : 'no community water system on EPA’s list') : t.err ? 'EPA records unavailable' : 'reading EPA records…'}</small></button></li>`).join('')}</ol>
       <p class="note">Community water systems that EPA records as serving the counties with the most customers out. Water systems pump and treat with electricity; those with backup power keep running, but a long outage can drop water pressure, and a loss of pressure can lead to a boil-water notice.</p>`
+    : x.outages === 'down' ? '<p class="note"><b>Outage data is unavailable</b>, so Grid can’t tell where the power is out. This does not mean the power is on.</p>'
+    : x.outages === 'loading' ? '<p class="note">Reading outages…</p>'
+    : x.outages === 'stale' ? '<p class="note">No county had 1,000 or more customers out at the last reading. The outage feed is not answering now.</p>'
     : '<p class="note">No county has 1,000 or more customers out right now.</p>';
   el.innerHTML = `<div class="sub"><span>Water</span>${ev('RELAY', 'EPA · NOAA · Drought Monitor')}</div>
     ${you}${out}${drought}${boil}

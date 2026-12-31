@@ -320,7 +320,7 @@ function loadOutageWater() {
 }
 function renderWaterPanel() {
   const top = water.top.map((t) => ({ ...t, water: water.byFips.get(t.fips) || null, err: water.failed.has(t.fips) }));
-  P.renderWater($('#p-water'), { rivers: water.rivers, here: water.here, top }, local, { gps: st.gps, outHere: local.county ? outageByFips.get(local.county.id) || null : null });
+  P.renderWater($('#p-water'), { rivers: water.rivers, here: water.here, top }, local, { gps: st.gps, outHere: local.county ? outageByFips.get(local.county.id) || null : null, outages: st.outages?.data ? (st.outages.error ? 'stale' : 'live') : st.outages?.error ? 'down' : 'loading' });
   scheduleNow();
 }
 const numOr = (x) => (x === '' || x === null || x === undefined ? null : Number(x));

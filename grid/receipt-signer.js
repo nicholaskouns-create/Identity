@@ -2,6 +2,11 @@
 // KKP-SIGNED-RECEIPT-1 or KKP-AUDIT-CERTIFICATE-1, and keeps an optional prevSha256-chained ledger
 // per instrument. Integrity and order are proven; signer identity is not.
 //
+// Each new receipt also carries a second signature, ML-DSA-87 (FIPS 204), over the whole P-256 receipt, so a
+// receipt made today still cannot be altered unnoticed if P-256 is ever broken. The field is additive: readers
+// that know only P-256 ignore it, and older receipts still verify. The browser cannot hold an ML-DSA key as
+// non-extractable, so its seed is kept in IndexedDB, readable by other pages of this site.
+//
 // mount(el, id, collect[, {ledger}])  wires [data-sign], input[type=file] and [data-status] inside el
 // sign(id, data[, {prevSha256}])       -> receipt; verify(receipt) -> key fingerprint, or throws
 // signChained(id, data, ledgerName)    -> {receipt, index, persisted, session}
@@ -88,6 +93,48 @@
     }
   }
 
+  // Post-quantum co-signature.
+  const here = document.currentScript?.src || "";
+  const PQ_CONTEXT = enc.encode("kkp-receipt co-signature v1");
+  let pqModule;
+  const pqLoad = () => pqModule ||= import(new URL(/\/grid\/receipt-signer\.js/.test(here) ? "../witness/core/mldsa-vendor.js" : "./mldsa-vendor.js", here || location.href).href)
+    .catch((e) => { pqModule = undefined; throw e; });
+  const pqBody = (b) => { const { postQuantum, ...rest } = b; return enc.encode(canon(rest)); };
+  const pqSeeds = new Map();
+  async function pqSeed(id) {
+    const name = id + ":ml-dsa-87", fresh = () => crypto.getRandomValues(new Uint8Array(32));
+    let db;
+    try {
+      db = await openStore("kkp-local-receipts", "keys");
+      const tx = db.transaction("keys", "readwrite"), store = tx.objectStore("keys");
+      let seed = await request(store.get(name));
+      if (!seed) store.add(seed = fresh(), name);
+      if (!await finished(tx)) throw Error("key store write aborted");
+      return seed;
+    } catch {
+      if (!pqSeeds.has(name)) pqSeeds.set(name, fresh());
+      return pqSeeds.get(name);
+    } finally {
+      db?.close();
+    }
+  }
+  async function coSign(id, b) {
+    const { ml_dsa87 } = await pqLoad(), { publicKey, secretKey } = ml_dsa87.keygen(await pqSeed(id));
+    return { algorithm: "ML-DSA-87", context: "kkp-receipt co-signature v1", publicKey: b64(publicKey),
+      signature: b64(ml_dsa87.sign(pqBody(b), secretKey, { context: PQ_CONTEXT })) };
+  }
+  async function checkCoSignature(b) {
+    const q = b.postQuantum;
+    if (q === undefined) return false;
+    if (q?.algorithm !== "ML-DSA-87") throw Error("Unsupported post-quantum signature");
+    const { ml_dsa87 } = await pqLoad().catch(() => { throw Error("The ML-DSA-87 verifier could not be loaded"); });
+    let good = false;
+    try { good = ml_dsa87.verify(unb64(q.signature), pqBody(b), unb64(q.publicKey), { context: PQ_CONTEXT }); } catch { /* malformed */ }
+    if (!good) throw Error("Post-quantum signature mismatch");
+    return true;
+  }
+  const pqNote = (b) => b.postQuantum ? " · ML-DSA-87 post-quantum signature verified" : " · no post-quantum signature";
+
   async function verify(b) {
     if (!b || typeof b !== "object" || !["KKP-SIGNED-RECEIPT-1", "KKP-AUDIT-CERTIFICATE-1"].includes(b.schema)
         || b.algorithm !== "ECDSA-P256-SHA256") throw Error("Unsupported receipt format");
@@ -109,6 +156,7 @@
     if (!await subtle().verify({ name: "ECDSA", hash: "SHA-256" }, k, rawSignature(unb64(b.signature)), enc.encode(s))) {
       throw Error("Signature mismatch");
     }
+    await checkCoSignature(b);
     return b.keyFingerprint;
   }
 
@@ -123,6 +171,7 @@
       publicKey, keyFingerprint: await hash(canon(publicKey)),
       signature: b64(await subtle().sign({ name: "ECDSA", hash: "SHA-256" }, k.privateKey, enc.encode(s))),
     };
+    try { b.postQuantum = await coSign(id, b); } catch { /* offline or an old browser: the P-256 receipt stands alone */ }
     await verify(b);
     if (k.session) Object.defineProperty(b, "sessionKey", { value: true });
     return b;
@@ -214,12 +263,12 @@
         if (opts.ledger) {
           const r = await signChained(id, data, opts.ledger);
           download(r.receipt);
-          say(`Signed, chained as #${r.index + 1} and verified · ${r.receipt.sha256}`
+          say(`Signed, chained as #${r.index + 1} and verified · ${r.receipt.sha256}` + pqNote(r.receipt)
             + (r.persisted ? "" : " · ledger kept for this tab only") + (r.session ? " · session key (browser storage unavailable)" : ""));
         } else {
           const b = await sign(id, data);
           download(b);
-          say("Signed and verified · " + b.sha256);
+          say("Signed and verified · " + b.sha256 + pqNote(b));
         }
       } catch (e) {
         say("Export failed: " + (e?.message || e));
@@ -235,7 +284,7 @@
         const b = JSON.parse(await f.text());
         const fp = await verify(b);
         say((b.schema === "KKP-AUDIT-CERTIFICATE-1" ? "Certificate signature verified · auditor key " : "Integrity verified · key ")
-          + fp + " · signer identity not authenticated");
+          + fp + pqNote(b) + " · signer identity not authenticated");
       } catch (e) {
         say("Verification failed: " + (e?.message || e));
       } finally {
