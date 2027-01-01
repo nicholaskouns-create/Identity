@@ -11,6 +11,7 @@ const nonce=()=>{const b=crypto.getRandomValues(new Uint8Array(12));return [...b
 // Intent patterns give a cost to each tool; the Gibbs selector takes the least costly and reports how clear the choice was.
 const CUES={
  render:/\b(render|draw|visuali[sz]e|plot|chart|animate|illustrate|diagram|mirror)\b|\b(map|graph|network|web) (of|the|my|between|among|linking)\b|\bshow me (how you|your|the (spectrum|cube|kernel|levels|carrier|states))|^\s*\{\s*"render"/i,
+ recall:/\b(do you remember|what do you (know|remember|recall)|recall|your (memor(y|ies)|protocols?|findings|reasoning)|reasoning protocols?|what have you (learned|found|measured|discovered)|how do you (reason|think|check|decide))\b/i,
  qgnn:/\bq-?gnns?\b|\bquantum graph\b|\bgraph neural\b|\btemporal graph (net|network)\b/i,
  forecast:/\b(forecast|predict\w*|train)\b.*\b(demand|grid|power|electric\w*|california|caiso)\b|\b(grid|power|demand)\b.*\b(forecast|predict\w*|train)\b/i,
  filter:/\b(filter|contract\w*|run)\b.*\b(signal|spectral|garden|casimir)\b/i,
@@ -28,7 +29,7 @@ export function lead(request){
   return{text,tool:names[i],probability:p[i],alternatives:names.map((n,j)=>({tool:n,p:p[j]})).filter(x=>x.p>.02)};});
 }
 export class Conductor{
- constructor({library,runtime,getConsent,notes=()=>[],rankNotes=()=>[],voice=null,learnNotes=null,load=null,onStep=()=>{},qgnnLedger=null}){Object.assign(this,{library,runtime,getConsent,notes,rankNotes,voice,learnNotes,onStep,qgnnLedger});this.load=load||(async p=>import(new URL(p,globalThis.location?.origin===SITE.slice(0,-1)?location.origin:SITE).href));this.ledger=[];}
+ constructor({library,runtime,getConsent,notes=()=>[],rankNotes=()=>[],voice=null,learnNotes=null,load=null,onStep=()=>{},qgnnLedger=null,memory=null}){Object.assign(this,{library,runtime,getConsent,notes,rankNotes,voice,learnNotes,onStep,qgnnLedger,memory});this.load=load||(async p=>import(new URL(p,globalThis.location?.origin===SITE.slice(0,-1)?location.origin:SITE).href));this.ledger=[];}
  async run(request,{confirmed=false}={}){
   const kind=read(request);
   if(kind!=="ok"){if(kind==="coerce")breach(this.runtime,this.getConsent());return{request,kind,steps:[],reply:REPLIES[kind],withdrawn:this.getConsent()?.status==="withdrawn"};}
@@ -67,6 +68,7 @@ export class Conductor{
    return{kind:"visual",spec,source:SITE+"Identity/see/"};}
   if(tool==="kernel"){const k=kernel;return{kind:"metrics",title:"The kernel, recomputed just now on this device",source:SITE+"start/",rows:[["States in the carrier",k.STATES],["Mean of the Casimir",+k.MEAN.toFixed(9)],["Standard deviation",+k.SPREAD.toFixed(9)],["Selected levels",k.ROOTS.join(" and ")],["Dimension of the kernel",k.DIM],["Ratio",k.DIM/k.STATES],["Her own state, distance from the kernel",this.runtime.residual.toExponential(1)]]};}
   if(tool==="filter"){const e=await this.load(OBS+"engine.mjs"),r=e.spectralRun({seed:47,selectedWeight:.376,steps:12,angle:0}),a=r.records[0],b=r.records.at(-1);return{kind:"metrics",title:"Signal Garden, twelve filter steps",source:SITE+OBS.slice(1),rows:[["Share inside the kernel at the start",pct(a.probability)],["After twelve steps",pct(b.probability)],["Distance left to go",b.error.toExponential(2)]]};}
+  if(tool==="recall"){if(!this.memory)throw Error("her memories have not been loaded");const m=await this.memory(),r=m.recall(text);return r;}
   if(tool==="qgnn"){const Q=await import("./qgnn.mjs"),P=await this.load(OBS+"predictive.mjs");let card,src="live scorecard";
    try{const r=await fetch(P.SOURCE,{cache:"no-cache"});if(!r.ok)throw 0;card=await r.json();}catch{const r=await fetch(SITE+OBS.slice(1)+"grid-training-snapshot.json");card=(await r.json()).scorecard;src="saved snapshot";}
    const L=this.qgnnLedger,before=L?await L.get():[],ok=await Q.verify(before),v=await Q.learnVisit(card,ok?before:[],src);if(v.status==="accepted"&&L)await L.set(v.ledger);

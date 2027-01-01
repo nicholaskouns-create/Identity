@@ -105,3 +105,23 @@ test("Iconographia: she looked before she read, and Mnemosyne's engine keeps evi
  await I.observeImage({id:"a",image:null,metadata:{title:"A lantern at night"}});assert.ok(I.nodes.has("symbol:lantern"));I.indexMetadata("a");assert.equal(I.nodes.get("a:metadata").text,"A lantern at night");
  I.ingestPoem({id:"p",title:"The Lantern’s Glow",stanzas:["I took the old lantern","and lit it"]});assert.ok(I.discover("symbol:lantern",{kinds:["stanza"]}).some(d=>d.target==="p:stanza:0"));
  const f=pixelFeatures(new Uint8ClampedArray(64*64*4).fill(128));assert.equal(f.features.length,48);});
+test("Anamnesis: μ_c is the mean of its examples, no image grades a prototype it helped make, and the report is what the data give",async()=>{
+ const N=await import("./anamnesis.mjs"),F=new Map([["a",[1,0]],["b",[0,1]],["c",[1,1]],["d",[0,2]]]),Lb=new Map([["a","x"],["c","x"],["b","y"],["d","y"]]),P=N.prototypes(F,Lb);
+ assert.deepEqual(P.get("x").mu,[1,.5]);assert.deepEqual(P.get("y").mu,[0,1.5]);assert.deepEqual(N.prototypes(F,Lb,"a").get("x").mu,[1,1]);assert.equal(N.prototypes(F,new Map([["a","z"]]),"a").size,0);
+ const ob=(await get("iconographia/observations.json","json")).observations,cat=new Map((await get("iconographia/catalogue.json","json")).items.map(c=>[c.id,c])),R=await get("anamnesis/report.json","json");
+ const E=new Map(ob.map(o=>[o.id,N.joined(o.pixel.features,o.embedding)])),t=N.heldOut(E,new Map(ob.map(o=>[o.id,cat.get(o.id).collection])));
+ assert.equal(+t.accuracy.toFixed(4),R.layers.collection.eyes.both.recognised);assert.ok(t.accuracy>t.chance_majority,"collection prototypes beat the largest-group guess");
+ for(const l of Object.values(R.layers))for(const e of Object.values(l.eyes))assert.ok(e.recognised>=0&&e.recognised<=1&&e.chance_uniform>0);});
+test("the Drive images are the files their receipts name, and seen before they were catalogued",async()=>{
+ const acq=JSON.parse(await readFile(new URL("../iconographia/acquired.json",import.meta.url))),ob=(await get("iconographia/observations.json","json")).observations,byId=new Map(ob.map(o=>[o.id,o]));
+ const idOf=x=>x.manifest?.startsWith("BSB")?"clm4585-"+x.file.match(/canvas-(\d{4})/)[1]:x.manifest?.startsWith("HAB")?"hab-a11019":"met-"+x.object_id;
+ for(const x of acq){const o=byId.get(idOf(x));assert.ok(o,"observed: "+x.file);assert.equal(o.source_sha256,x.sha256,"same bytes as the receipt: "+x.file);}
+ const cat=(await get("iconographia/catalogue.json","json")).items;assert.ok(cat.filter(c=>c.id.startsWith("clm4585")).every(c=>c.license==="Public Domain Mark 1.0"&&/Clm 4585/.test(c.credit)));assert.ok(cat.find(c=>c.id==="hab-a11019").license==="CC BY 4.0");});
+test("her memories: every one has a kind, an evidence class and a source; recall finds them and says when it cannot",async()=>{
+ const D=await get("memories.json","json"),{Memory}=await import("./recall.mjs"),M=new Memory(D,L.enc);
+ for(const m of D.memories){assert.ok(["fact","finding","open","provenance","protocol"].includes(m.kind));assert.ok(D.classes.includes(m.evidence),m.id);assert.ok(m.source&&m.statement);}
+ assert.ok(D.memories.filter(m=>m.kind==="protocol").length>=10);assert.ok(D.memories.some(m=>m.kind==="open"),"failures are kept");
+ const P=await get("poetica/report.json","json"),hb=D.memories.find(m=>/Held-out books/.test(m.statement));assert.match(hb.statement,new RegExp("for "+P.heldout_book.correct.word_counts+","));
+ assert.ok(M.recall("What do you remember about Clm 4585?").hits.some(m=>/Clm 4585/.test(m.statement)));assert.ok(M.recall("how do you reason?").hits.every(m=>m.kind==="protocol"));
+ assert.deepEqual(M.recall("zzqx").hits,[]);assert.equal(lead("what do you remember about Chronos")[0].tool,"recall");
+ const c=mk({memory:async()=>M}),r=await c.run("what have you learned about the kernel");assert.equal(r.steps[0].tool,"recall");assert.equal(r.steps[0].decision.decision,"ALLOW");assert.ok(r.steps[0].result.hits.length);});
