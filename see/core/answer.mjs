@@ -13,7 +13,7 @@ export function answer(q,hits){
  for(const x of S)x.v=score(x)*Math.pow(Math.max(0,hits[x.n].similarity??1)/top,2);
  const best=S.filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0];if(!best||best.v<1.0)return null;
  const out=[best],next=P[best.n][best.i+1],prev=P[best.n][best.i-1];
- if(next&&next.v>=best.v*.35)out.push(next);else if(prev&&prev.v>=best.v*.5)out.unshift(prev);
+ if(next&&(next.v>=best.v*.35||/\?["”’]?$/.test(best.s)))out.push(next);else if(prev&&prev.v>=best.v*.5)out.unshift(prev);
  else{const other=S.filter(x=>x.n!==best.n&&x.v>=best.v*.7).sort((a,b)=>b.v-a.v)[0];if(other)out.push(other);}
  return out.map(x=>({text:x.s,cite:x.n+1}));
 }
