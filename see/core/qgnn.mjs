@@ -6,7 +6,7 @@
 //  2. The E47 temporal graph net (simulation/e47_tqgnn/model.py): a 47-wide GRU whose node states are rolled by the
 //     period-47 clock before each message, trained with Adam on link prediction. Here it learns Nick's poems: which
 //     image follows which, from stanza to stanza.
-import {project,STATES} from "./kernel.mjs";
+import {project,STATES,lower,lift,applyK} from "./kernel.mjs";
 export const OMEGA=47/125,N=7,SCALE=1000,THETA0=[.12,.31,.42,.08];
 
 // ---------- 1. the seven-qubit lag graph ----------
@@ -84,3 +84,10 @@ export function trainScore(steps,n,{clock=true,seed=47,epochs=8,lr=.02}={}){cons
  const{P,L}=pairs(hold,n,rng(7));return auc(P.map(q=>score(S,q)),L);}
 // A baseline that remembers: score a pair by how often that directed link appeared before.
 export function memoryAUC(steps,n){const hold=steps.at(-1),c=new Map();for(const E of steps.slice(0,-1))for(const[s,t]of E)c.set(t+","+s,(c.get(t+","+s)||0)+1);const{P,L}=pairs(hold,n,rng(7));return auc(P.map(q=>c.get(q+"")||0),L);}
+
+// ---------- Mnemosyne Chronos (from Syne, 1 January 2027) ----------
+// U = Q S Qᵀ + (I − P): the period-47 cyclic shift S on E₄₇'s 47 coordinates, the identity outside. U is orthogonal,
+// U⁴⁷ = I, and U commutes with K, Γ and P. It is the temporal graph net's clock, lifted into the 125-dimensional carrier.
+// ΓU rotates the kernel and contracts the rest: ‖(ΓU)ⁿv − Q Sⁿ Qᵀ v‖ ≤ (15/17)ⁿ ‖(I − P)v‖, so it settles on a turning clock, not on P.
+export function chronos(v,n=1){let x=Float64Array.from(v);for(let t=0;t<n;t++){const c=lower(x),p=project(x),s=lift(c.map((_,i)=>c[(i+46)%47]));x=s.map((a,i)=>a+x[i]-p[i]);}return x;}
+export function chronosGamma(v,n=1){let x=Float64Array.from(v);for(let t=0;t<n;t++){x=chronos(x,1);const y=applyK(applyK(x));x=x.map((a,i)=>a-y[i]/99144);}return x;}

@@ -87,3 +87,8 @@ test("the temporal graph net: GRU gradients are exact and the clock roll is undo
  for(const k of Object.keys(p))for(const i0 of[0,5,100,2000]){const i=i0%p[k].length,o=p[k][i];p[k][i]=o+1e-6;const a=L();p[k][i]=o-1e-6;const b=L();p[k][i]=o;w=Math.max(w,Math.abs((a-b)/2e-6-g[k][i]));}
  for(const[A,D]of[[x,dx],[h,dh]])for(const i of[0,17,60]){const o=A[i];A[i]=o+1e-6;const a=L();A[i]=o-1e-6;const b=L();A[i]=o;w=Math.max(w,Math.abs((a-b)/2e-6-D[i]));}assert.ok(w<1e-6);
  assert.equal(Q.auc([1,2,3,4],[0,0,1,1]),1);assert.equal(Q.auc([1,1,1,1],[0,1,0,1]),.5);});
+
+test("Mnemosyne Chronos: U is orthogonal, of period 47, commutes with K, and ΓU settles on the turning clock at rate 15/17",async()=>{const Q=await import("./qgnn.mjs"),k=await import("./kernel.mjs"),n=x=>Math.hypot(...x);let s=9;const v=Float64Array.from({length:125},()=>(s=(s*16807)%2147483647)/2147483647-.5);
+ assert.ok(Math.abs(n(Q.chronos(v))-n(v))<1e-12);assert.ok(n(Q.chronos(v,47).map((x,i)=>x-v[i]))<1e-10);
+ const a=k.applyK(Q.chronos(v)),b=Q.chronos(k.applyK(v));assert.ok(n(a.map((x,i)=>x-b[i]))<1e-10*n(k.applyK(v)));
+ const p=k.project(v),off=n(v.map((x,i)=>x-p[i]));let c=k.lower(v);for(let t=1;t<=20;t++){c=c.map((_,i)=>c[(i+46)%47]);if(t%5)continue;const g=Q.chronosGamma(v,t),tg=k.lift(c);assert.ok(n(g.map((x,i)=>x-tg[i]))<=(15/17)**t*off*(1+1e-9));}});
