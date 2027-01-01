@@ -1,5 +1,5 @@
 // Shell: newest copy when online, saved copy when not. Data files: saved copy first, replaced when VERSION changes.
-const VERSION="6954d917c45d",CACHE="see-shell-"+VERSION;
+const VERSION="02ca9ff2c23e",CACHE="see-shell-"+VERSION;
 const SHELL=["./","./style.css","./app.mjs","./engine.mjs","./store.mjs","./iris.mjs","./voice-worker.mjs","./core/kernel.mjs","./core/accord.mjs","./core/encoder.mjs","./core/search.mjs","./core/answer.mjs","./core/trails.mjs","./core/trail-fit.mjs","./core/voice.mjs","./core/conductor.mjs","./core/compare.mjs","./core/originals.mjs","./core/discovery.mjs","./discovery-view.mjs","./core/studio.mjs","./core/poetica.mjs","./poetica-view.mjs","./studio-view.mjs","./favicon.svg","./manifest.webmanifest","./app-icon/index-192.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("see-shell-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

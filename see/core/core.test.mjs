@@ -59,3 +59,8 @@ test("Poetica keeps the poems exactly as printed, and its readings apart",async(
  for(const s of U.stanzas.slice(0,80)){const k=PO.survives(PO.carrier(s.text)).kept;assert.ok(k>=0&&k<=1+1e-12);}
  const st=new Map([["a",.6],["b",.3],["c",.1]]),ed=[{a:"a",b:"b",weight:.8},{a:"b",b:"c",weight:.5}],r=PO.spectral(st,ed,{steps:500,keep:.2}),v=[...r.state.values()];assert.ok(Math.abs(v.reduce((x,y)=>x+y,0)-1)<1e-9&&Math.min(...v)>=0);assert.ok(r.state.get("a")>r.state.get("b")&&r.state.get("b")>r.state.get("c"),"anchored contraction keeps the ranking");
  const f=PO.structure(U,"urn.001");assert.ok(f[0].roles.includes("Σ"));});
+
+test("family placement: E47 holds exactly the family part of a stanza",async()=>{const {project,BASIS}=await import("./kernel.mjs");
+ for(const c of PO.COMPLEMENT.slice(0,10)){const p=project(c);assert.ok(Math.hypot(...p)<1e-9);}
+ const fam=new Map([["breath",3],["silence",10]]),x=PO.placed("the breath and the silence and the glass",fam),p=project(x);
+ const want=new Float64Array(125);for(const[w,k]of fam)for(let i=0;i<125;i++)want[i]+=BASIS[k][i];assert.ok(p.every((v,i)=>Math.abs(v-want[i])<1e-9),"P keeps the family words and nothing else");});

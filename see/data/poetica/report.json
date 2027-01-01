@@ -60,9 +60,9 @@
     0.0507
    ],
    "motion": [
-    0.0367,
-    0.037,
-    0.0132
+    0.0374,
+    0.0414,
+    0.0181
    ],
    "breath": [
     0.0415,
@@ -97,9 +97,9 @@
     0.0654
    ],
    "motion": [
-    0.0484,
-    0.0396,
-    0.0368
+    0.0499,
+    0.0431,
+    0.0388
    ],
    "breath": [
     0.0249,
@@ -208,9 +208,9 @@
     0.0349
    ],
    "motion": [
-    0.0562,
-    0.0326,
-    0.049
+    0.061,
+    0.0367,
+    0.055
    ],
    "breath": [
     0.0362,
@@ -238,7 +238,7 @@
    "queries": 149
   },
   "carrier_125": {
-   "top1": 0.047,
+   "top1": 0.0403,
    "chance": 0.0217,
    "queries": 149
   },
@@ -248,7 +248,7 @@
    "queries": 149
   },
   "outside_E47": {
-   "top1": 0.0671,
+   "top1": 0.0604,
    "chance": 0.0217,
    "queries": 149
   }
@@ -269,14 +269,14 @@
    "reminder"
   ],
   "held_out_poems_with_a_motif": 1,
-  "motifs_per_held_out_poem": 6.8043,
-  "words_ranked_101_130_per_poem": 2.2609
+  "motifs_per_held_out_poem": 6.7391,
+  "words_ranked_101_130_per_poem": 2.3913
  },
  "e47": {
   "encoding": "stanza x ∈ ℝ¹²⁵: each content word w adds idf(w) at index crc(\"p\"+w) mod 125 of the product basis |m₁,m₂,m₃⟩; P = projector onto E₄₇ = ker (C−6)(C−30)",
   "stanzas": 924,
-  "mean_share_kept": 0.3637,
-  "sd": 0.0763,
+  "mean_share_kept": 0.3633,
+  "sd": 0.0764,
   "min": 0,
   "max": 0.6667,
   "motif_words": [
@@ -343,6 +343,137 @@
   ],
   "note": "A word’s share depends only on the basis state it hashes to; the hash is arbitrary, so projection keeps or drops words for reasons unrelated to their meaning. The stanza test above shows what that costs."
  },
+ "e47_families": {
+  "encoding": "each family k of words is the E₄₇ direction BASIS[k]; every other word is one of the 78 directions outside E₄₇, by hash; a stanza is the idf-weighted sum; P keeps the family part exactly",
+  "chance_same_poem": 0.0217,
+  "hashed_carrier_before": {
+   "same_poem_full": 0.0403,
+   "same_poem_projected": 0.0201
+  },
+  "learned_47": {
+   "mean_share_kept": 0.851,
+   "stanzas_with_a_family_word": 0.9989,
+   "same_poem_full": 0.0336,
+   "same_poem_projected": 0.0067,
+   "same_poem_outside": 0.0738,
+   "book_full": 0.7609,
+   "book_projected": 0.7391,
+   "families_from": "spherical k-means of her encoder's reading of each word, 917 words from the training poems"
+  },
+  "cooccurrence_47": {
+   "mean_share_kept": 0.877,
+   "stanzas_with_a_family_word": 0.9989,
+   "same_poem_full": 0.0604,
+   "same_poem_projected": 0.0268,
+   "same_poem_outside": 0.0738,
+   "book_full": 0.7174,
+   "book_projected": 0.6957,
+   "families_from": "spherical k-means of each word's PPMI profile: the words it shares stanzas with in the training poems"
+  },
+  "random_47": {
+   "mean_share_kept": 0.8496,
+   "stanzas_with_a_family_word": 0.9989,
+   "same_poem_full": 0.0403,
+   "same_poem_projected": 0.0403,
+   "same_poem_outside": 0.1007,
+   "book_full": 0.5,
+   "book_projected": 0.5,
+   "families_from": "the same words split into 47 groups by hash — a control"
+  },
+  "over_five_seeds": {
+   "cooccurrence_47": {
+    "same_poem_full": {
+     "mean": 0.0671,
+     "min": 0.047,
+     "max": 0.1141
+    },
+    "same_poem_projected": {
+     "mean": 0.047,
+     "min": 0.0268,
+     "max": 0.094
+    },
+    "book_full": {
+     "mean": 0.7261,
+     "min": 0.6957,
+     "max": 0.7609
+    },
+    "book_projected": {
+     "mean": 0.7131,
+     "min": 0.6739,
+     "max": 0.7609
+    },
+    "mean_share_kept": {
+     "mean": 0.8762,
+     "min": 0.8721,
+     "max": 0.8798
+    }
+   },
+   "encoder_47": {
+    "same_poem_full": {
+     "mean": 0.051,
+     "min": 0.0201,
+     "max": 0.0872
+    },
+    "same_poem_projected": {
+     "mean": 0.043,
+     "min": 0.0067,
+     "max": 0.0805
+    },
+    "book_full": {
+     "mean": 0.7087,
+     "min": 0.6522,
+     "max": 0.7609
+    },
+    "book_projected": {
+     "mean": 0.6522,
+     "min": 0.587,
+     "max": 0.7391
+    },
+    "mean_share_kept": {
+     "mean": 0.8524,
+     "min": 0.851,
+     "max": 0.8535
+    }
+   },
+   "random_47": {
+    "same_poem_full": {
+     "mean": 0.0443,
+     "min": 0.0336,
+     "max": 0.0537
+    },
+    "same_poem_projected": {
+     "mean": 0.0241,
+     "min": 0.0201,
+     "max": 0.0403
+    },
+    "book_full": {
+     "mean": 0.6,
+     "min": 0.5,
+     "max": 0.6739
+    },
+    "book_projected": {
+     "mean": 0.5522,
+     "min": 0.5,
+     "max": 0.6087
+    },
+    "mean_share_kept": {
+     "mean": 0.8495,
+     "min": 0.8485,
+     "max": 0.85
+    }
+   }
+  },
+  "nick_7": {
+   "mean_share_kept": 0.1812,
+   "stanzas_with_a_family_word": 0.8939,
+   "same_poem_full": 0.1007,
+   "same_poem_projected": 0.0738,
+   "same_poem_outside": 0.0604,
+   "book_full": 0.5652,
+   "book_projected": 0.3261,
+   "families_from": "the seven named word lists: light, dark, loss, holding, motion, breath, silence"
+  }
+ },
  "persistence": {
   "relations": "the 60 closest pairs of poems from different books, in her 47-d space",
   "paraphrase": {
@@ -356,7 +487,7 @@
    "method": "words replaced by their Targem Aramaic/Hebrew equivalent where one exists, then embedded"
   },
   "translation_original_space": {
-   "kept": 7,
+   "kept": 6,
    "of": 60,
    "method": "poems as bags of Targem originals, cosine; top 60 compared"
   },
@@ -370,10 +501,10 @@
   },
   "spectral": {
    "motifs": 50,
-   "edges": 609,
+   "edges": 613,
    "top10_kept_anchored": 10,
    "top10_kept_unanchored_2000_steps": 0,
-   "epsilon": 0.0203
+   "epsilon": 0.0201
   },
   "survives_paraphrase_translation_and_first_stanza": []
  },

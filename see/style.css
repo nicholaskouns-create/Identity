@@ -91,3 +91,5 @@ main .studio-bar button,main .seg button{background:#1d5456!important;border:1px
 .po-poem{scroll-margin-top:84px}.po-two{grid-template-columns:1fr}
 @media(max-width:820px){.po-list{position:static;max-height:240px;border-right:0;border-bottom:1px solid var(--rule)}}
 .po-b{background:#8fc9d6}.po-s{background:#9aa39f}.po-key .po-bar{display:inline-block;height:10px;vertical-align:middle}.po-strip{height:110px}.po-bar{width:6px}
+.po-fams{columns:2 280px;font:14px/1.45 var(--serif);padding-left:2.2em}.po-fams li{break-inside:avoid;margin-bottom:6px}
+.po-fams{column-gap:36px;list-style-position:inside;padding-left:0}.po-fams li{text-indent:-1.6em;padding-left:1.6em}

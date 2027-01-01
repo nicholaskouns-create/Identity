@@ -3,7 +3,7 @@
 // reading, kept apart from what Nick supplied (titles, epigraphs, prefaces, forewords) and stored in learned.json.
 // Each reading carries the lines it rests on, so it can be checked against the poem.
 import {words,dot,crc} from "./encoder.mjs";
-import {project,STATES} from "./kernel.mjs";
+import {project,STATES,BASIS,DIM} from "./kernel.mjs";
 
 // ---- units: word, line, stanza, poem, book, collection ----
 export function units(S){
@@ -19,7 +19,7 @@ export function units(S){
 // ---- words: a light lemma, so "shadows" and "shadow" count together; nothing cleverer than that ----
 const MORE_STOP=new Set("its where through into like something everything nothing anything between once upon out over under off away back down toward towards beneath behind around without within across along more most much very what when which while whose there here then than so too just only even each every all one own yet s t ve ll re d m won don isn didn couldn can’t i’ve it’s there’s that’s".split(" "));
 const KEEP_S=new Set("this is was has his its us less glass grass always across perhaps kindness stillness darkness witness nothing".split(" "));
-export const lemma=w=>{w=w.replace(/[’']s$/,"").replace(/[’']$/,"");if(w.length>4&&w.endsWith("ies"))return w.slice(0,-3)+"y";if(w.length>3&&w.endsWith("s")&&!w.endsWith("ss")&&!KEEP_S.has(w)&&!w.endsWith("ness"))return w.slice(0,-1);return w;};
+export const lemma=w=>{w=w.replace(/[’']s$/,"").replace(/[’']$/,"");if(w.length>4&&w.endsWith("ies"))return w.slice(0,-3)+"y";if(w.length>5&&/(ch|sh|ss|x|z)es$/.test(w))return w.slice(0,-2);if(w.length>3&&w.endsWith("s")&&!w.endsWith("ss")&&!KEEP_S.has(w)&&!w.endsWith("ness"))return w.slice(0,-1);return w;};
 export const content=t=>words(t).map(lemma).filter(w=>w.length>2&&!MORE_STOP.has(w)&&!/^\d+$/.test(w));
 
 // ---- recurring motifs: words that come back across poems and books ----
@@ -114,6 +114,22 @@ export function spectral(state,edges,{steps=32,keep=.2}={}){const nodes=new Set(
 export const slot=w=>crc("p"+w)%STATES;
 export function carrier(text,idf){const x=new Float64Array(STATES);for(const w of content(text))x[slot(w)]+=idf?.(w)??1;return x;}
 export function survives(x){const p=project(x);let a=0,b=0;for(let i=0;i<STATES;i++){a+=p[i]*p[i];b+=x[i]*x[i];}return{kept:b?a/b:0,projected:p};}
+
+
+// ---- word-family placement: the E47 carrier built so that projection keeps meaning ----
+// 47 families of the poems' own words, one for each orthonormal direction of E₄₇ (BASIS[k]). Every other word goes to
+// one of the 78 orthonormal directions outside E₄₇ (COMPLEMENT), chosen by hash. P then keeps exactly the family part.
+export const COMPLEMENT=(()=>{const C=[],all=[...BASIS];for(let e=0;e<STATES&&C.length<STATES-DIM;e++){const x=new Float64Array(STATES);x[e]=1;const p=project(x);for(let i=0;i<STATES;i++)x[i]-=p[i];
+ for(let r=0;r<2;r++)for(const b of [...all,...C]){let s=0;for(let i=0;i<STATES;i++)s+=b[i]*x[i];for(let i=0;i<STATES;i++)x[i]-=s*b[i];}
+ let n=0;for(const v of x)n+=v*v;n=Math.sqrt(n);if(n>1e-8){for(let i=0;i<STATES;i++)x[i]/=n;C.push(x);}}return C;})();
+// Spherical k-means on the words' own vectors (her encoder's 47-d reading of each word), seeded deterministically.
+export function families(vocab,vec,k=DIM,iters=30,seed=""){const V=vocab.map(vec),n=V.length,d=V[0].length,cen=[];let best=0;
+ for(let i=1;i<n;i++)if(crc(seed+vocab[i])<crc(seed+vocab[best]))best=i;cen.push(Float64Array.from(V[best]));
+ while(cen.length<k){let far=-1,fv=Infinity;for(let i=0;i<n;i++){let m=-Infinity;for(const c of cen)m=Math.max(m,dot(V[i],c));if(m<fv){fv=m;far=i;}}cen.push(Float64Array.from(V[far]));}
+ let lab=new Int32Array(n);for(let t=0;t<iters;t++){for(let i=0;i<n;i++){let b=0,bv=-Infinity;for(let c=0;c<k;c++){const s=dot(V[i],cen[c]);if(s>bv){bv=s;b=c;}}lab[i]=b;}
+  for(let c=0;c<k;c++){const m=new Float64Array(d);let z=0;for(let i=0;i<n;i++)if(lab[i]===c){for(let j=0;j<d;j++)m[j]+=V[i][j];z++;}if(z){let q=0;for(const x of m)q+=x*x;q=Math.sqrt(q)||1;cen[c]=m.map(x=>x/q);}}}
+ const map=new Map(vocab.map((w,i)=>[w,lab[i]]));return{map,members:Array.from({length:k},(_,c)=>vocab.filter((w,i)=>lab[i]===c))};}
+export function placed(text,fam,idf){const x=new Float64Array(STATES);for(const w of content(text)){const a=idf?.(w)??1,f=fam.get(w),v=f===undefined?COMPLEMENT[crc("q"+w)%COMPLEMENT.length]:BASIS[f%DIM];for(let i=0;i<STATES;i++)x[i]+=a*v[i];}return x;}
 
 // ---- associations nobody supplied: stanzas from different books that sit close in meaning but share no content word ----
 export function unsupplied(U,enc,{top=20}={}){const S=U.stanzas,v=S.map(s=>enc.query(s.text)),cw=S.map(s=>new Set(content(s.text))),out=[];

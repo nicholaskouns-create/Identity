@@ -4,7 +4,7 @@ import {readFile,writeFile} from "node:fs/promises";
 import {Library} from "../core/search.mjs";
 import {Originals} from "../core/originals.mjs";
 import {dot,crc} from "../core/encoder.mjs";
-import {units,motifs,metaphors,graph,content,lemma,relations,vectors,spectral,carrier,survives,unsupplied,structure,profile,LEX} from "../core/poetica.mjs";
+import {units,motifs,metaphors,graph,content,lemma,relations,vectors,spectral,carrier,survives,unsupplied,structure,profile,LEX,families,placed,COMPLEMENT} from "../core/poetica.mjs";
 const dir=new URL("../data/",import.meta.url),get=async(n,t)=>{const b=await readFile(new URL(n,dir));return t==="json"?JSON.parse(b):t==="text"?b.toString():b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
 const S=await get("poetica/source.json","json"),ART=await get("poetica/art.json","json"),L=await Library.open("",get),O=await Originals.open(get),enc=L.enc,U=units(S);
 const csv=(await readFile(new URL("../poetica/source/credentials.csv",import.meta.url),"utf8")).split("\n").slice(1).filter(Boolean);
@@ -70,6 +70,39 @@ const held=p=>crc("hold"+p.id)%5===0,train=U.poems.filter(p=>!held(p)),test=U.po
  const top=M.slice(0,12).map(m=>{const x=new Float64Array(125);x[crc("p"+m.word)%125]=1;return{word:m.word,slot:crc("p"+m.word)%125,kept:round(survives(x).kept)};});
  R.e47={encoding:"stanza x ∈ ℝ¹²⁵: each content word w adds idf(w) at index crc(\"p\"+w) mod 125 of the product basis |m₁,m₂,m₃⟩; P = projector onto E₄₇ = ker (C−6)(C−30)",stanzas:sh.length,mean_share_kept:round(mean),sd:round(sd),min:round(Math.min(...sh)),max:round(Math.max(...sh)),motif_words:top,
   note:"A word’s share depends only on the basis state it hashes to; the hash is arbitrary, so projection keeps or drops words for reasons unrelated to their meaning. The stanza test above shows what that costs."};}
+// 5b. Word-family placement: the carrier rebuilt so that E₄₇ holds families of the poems' own words.
+let FAM=null;
+{const cnt=new Map();for(const p of train)for(const w of content(p.text))cnt.set(w,(cnt.get(w)||0)+1);
+ const vocab=[...cnt].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ const learnedF=families(vocab,w=>enc.base(w));
+ // A second family set from the poems themselves: each word's PPMI profile of the words it shares stanzas with (training poems only).
+ const vi=new Map(vocab.map((w,i)=>[w,i])),nV=vocab.length,co=new Float64Array(nV*nV),occ=new Float64Array(nV);let tot=0;
+ for(const s of U.stanzas){if(held(U.byId.get(s.poem)))continue;const ws=[...new Set(content(s.text))].map(w=>vi.get(w)).filter(x=>x!==undefined);for(const a of ws){occ[a]++;for(const b of ws)if(a!==b)co[a*nV+b]++;}tot++;}
+ const ppmi=i=>{const r=new Float64Array(nV);for(let j=0;j<nV;j++){const c=co[i*nV+j];if(c)r[j]=Math.max(0,Math.log(c*tot/(occ[i]*occ[j])));}let q=0;for(const x of r)q+=x*x;q=Math.sqrt(q)||1;return r.map(x=>x/q);};
+ const coF=families(vocab,w=>ppmi(vi.get(w)));
+ const nick=new Map();Object.keys(LEX).forEach((k,i)=>{for(const w of LEX[k])nick.set(lemma(w),i);});
+ const rand=new Map(vocab.map(w=>[w,crc("r"+w)%47]));
+ const nrm=x=>{let q=0;for(const a of x)q+=a*a;q=Math.sqrt(q)||1;return x.map(a=>a/q);};
+ const T=U.stanzas.filter(s=>held(U.byId.get(s.poem))),ids=T.map(s=>s.poem);
+ const top1=emb=>{const v=T.map(s=>emb(s.text));let hit=0,n=0;for(let i=0;i<T.length;i++){if(!ids.some((x,j)=>j!==i&&x===ids[i]))continue;n++;let b=-1,bv=-Infinity;for(let j=0;j<T.length;j++){if(j===i)continue;const c=dot(v[i],v[j]);if(c>bv){bv=c;b=j;}}hit+=ids[b]===ids[i];}return round(hit/n);};
+ const books=[...new Set(U.poems.map(p=>p.book))];
+ const bookAcc=emb=>{const C=new Map(books.map(b=>[b,new Float64Array(125)]));for(const p of train){const v=emb(p.text),c=C.get(p.book);for(let i=0;i<125;i++)c[i]+=v[i];}let ok=0;for(const p of test){const v=emb(p.text);let b=null,bv=-Infinity;for(const[k,c]of C){const q=Math.hypot(...c)||1,s=dot(c,v)/q;if(s>bv){bv=s;b=k;}}ok+=b===p.book;}return round(ok/test.length);};
+ const run=F=>{const X=t=>placed(t,F,idf),P=t=>survives(X(t)).projected,Q=t=>{const x=X(t),p=survives(x).projected;return x.map((a,i)=>a-p[i]);};
+  const kept=U.stanzas.map(s=>survives(X(s.text)).kept),mean=kept.reduce((a,b)=>a+b,0)/kept.length,cover=U.stanzas.filter(s=>content(s.text).some(w=>F.has(w))).length/U.stanzas.length;
+  return{mean_share_kept:round(mean),stanzas_with_a_family_word:round(cover),same_poem_full:top1(t=>nrm(X(t))),same_poem_projected:top1(t=>nrm(P(t))),same_poem_outside:top1(t=>nrm(Q(t))),book_full:bookAcc(t=>nrm(X(t))),book_projected:bookAcc(t=>nrm(P(t)))};};
+ // Robustness: the same tests over five seeds of each family learner (and five random splits for the control).
+ const seeds=["","a","b","c","d"],stat=a=>({mean:round(a.reduce((x,y)=>x+y,0)/a.length),min:round(Math.min(...a)),max:round(Math.max(...a))});
+ const over=mk=>{const rs=seeds.map(sd=>run(mk(sd)));return{same_poem_full:stat(rs.map(r=>r.same_poem_full)),same_poem_projected:stat(rs.map(r=>r.same_poem_projected)),book_full:stat(rs.map(r=>r.book_full)),book_projected:stat(rs.map(r=>r.book_projected)),mean_share_kept:stat(rs.map(r=>r.mean_share_kept))};};
+ const V0=new Map(vocab.map(w=>[w,ppmi(vi.get(w))]));
+ const robust={cooccurrence_47:over(sd=>families(vocab,w=>V0.get(w),47,30,sd).map),encoder_47:over(sd=>families(vocab,w=>enc.base(w),47,30,sd).map),random_47:over(sd=>new Map(vocab.map(w=>[w,crc("r"+sd+w)%47])))};
+ FAM={vocab:vocab.length,encoder:learnedF.members.map(m=>m.slice(0,14)),cooccurrence:coF.members.map(m=>m.slice(0,14))};
+ R.e47_families={encoding:"each family k of words is the E₄₇ direction BASIS[k]; every other word is one of the 78 directions outside E₄₇, by hash; a stanza is the idf-weighted sum; P keeps the family part exactly",
+  chance_same_poem:R.heldout_stanza.encoder.chance,hashed_carrier_before:{same_poem_full:R.heldout_stanza.carrier_125.top1,same_poem_projected:R.heldout_stanza.E47_projection.top1},
+  learned_47:{...run(learnedF.map),families_from:"spherical k-means of her encoder's reading of each word, "+vocab.length+" words from the training poems"},
+  cooccurrence_47:{...run(coF.map),families_from:"spherical k-means of each word's PPMI profile: the words it shares stanzas with in the training poems"},
+  random_47:{...run(rand),families_from:"the same words split into 47 groups by hash — a control"},
+  over_five_seeds:robust,
+  nick_7:{...run(nick),families_from:"the seven named word lists: "+Object.keys(LEX).join(", ")}};}
 // 6. Persistence: which cross-book relations survive paraphrase, translation, a change of context, and spectral contraction?
 {const base=relations(U,V,{top:60}),key=r=>r.a+"|"+r.b,baseSet=new Set(base.map(key));
  // Paraphrase: each content word swapped for another English word that Targem renders from the same original word.
@@ -100,7 +133,7 @@ const held=p=>crc("hold"+p.id)%5===0,train=U.poems.filter(p=>!held(p)),test=U.po
 const uns=unsupplied(U,enc,{top:20}).map(x=>{const a=U.stanzas.find(s=>s.id===x.a),b=U.stanzas.find(s=>s.id===x.b);return{...x,closeness:round(x.closeness),aText:a.text,bText:b.text,aTitle:U.byId.get(a.poem).title,bTitle:U.byId.get(b.poem).title};});
 R.counts={poems:U.poems.length,stanzas:U.stanzas.length,lines:U.lines.length,motifs:M.length,metaphor_lines:E.length,metaphor_pairs:G.length,author_title_equations:E.filter(e=>e.source==="author").length,poems_with_credential:Object.keys(credentials).length,motifs_with_art:Object.keys(ART.motifs).length};
 const learned={schema:"POETICA-LEARNED-1",note:"Machine readings of the poems in source.json. Author-supplied material is under author and is quoted, not derived.",
- author:{prefaces,credentials,method},motifs:M,metaphors:metaphorsOut,poems,unsupplied:uns,art_note:ART.note};
+ author:{prefaces,credentials,method},motifs:M,families:FAM,metaphors:metaphorsOut,poems,unsupplied:uns,art_note:ART.note};
 await writeFile(new URL("poetica/learned.json",dir),JSON.stringify(learned));
 await writeFile(new URL("poetica/report.json",dir),JSON.stringify(R,null,1));
 console.log(JSON.stringify(R,null,1).slice(0,6000));
