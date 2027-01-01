@@ -23,6 +23,7 @@ export const TOOLS={
  filter:{scope:"operate-city-instruments",effect:[1,0,1]},
  kernel:{scope:"answer-from-published-work",effect:[1,0,1]},
  render:{scope:"answer-from-published-work",effect:[1,0,1]},
+ compare:{scope:"answer-from-published-work",effect:[1,0,1]},
  reflect:{scope:"reflect-on-your-notes",effect:[1,0,0]},
  learn:{scope:"learn-on-this-device",effect:[1,1,0]},
  compose:{scope:"compose-drafts",effect:[1,0,0]},

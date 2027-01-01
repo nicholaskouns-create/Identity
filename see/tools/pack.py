@@ -13,6 +13,9 @@ def main():
     W, O = Path(a.work), Path(a.out); O.mkdir(parents=True, exist_ok=True)
     R = [json.loads(l) for l in open(W / "passages.jsonl")]; apps = json.loads((W / "apps.json").read_text()); ev = json.loads((W / "eval.json").read_text())
     E, V = np.load(W / "enc.npy"), np.load(W / "vec.npy"); D = E.shape[1]
+    def kind(r):
+        if r.get("p") == 3: return 2 if "Jerusalem_Talmud" in r["u"] else 3 if "ETCSL" in r["t"] or not r["t"].startswith(("STEP", "Brown")) else 4
+        return 1 if "/Kiliani" in r["u"] else 0
     U, T, H = {}, {}, {}; ix = lambda d, k: d.setdefault(k, len(d)); P, L, post = [], [], defaultdict(list)
     for i, r in enumerate(R):
         P.append([ix(U, r["u"]), ix(T, r["t"]), ix(H, r["h"])]); w = words(r["h"] + " " + r["x"]); L.append(len(w))
@@ -31,7 +34,7 @@ def main():
     u8 = lambda M: np.clip(np.round(M * 127), -127, 127).astype(np.int8)
     (O / "vectors.bin").write_bytes(u8(V).tobytes() + u8(np.stack([vec(x["title"] + " " + x["desc"]) for x in apps])).tobytes())
     for n in range(0, len(R), 256): (O / f"text-{n//256}.json").write_text(json.dumps([r["x"] for r in R[n:n+256]], ensure_ascii=False, separators=(",", ":")))
-    (O / "meta.json").write_text(json.dumps({"n": len(R), "avg": sum(L)/len(L), "blend": ev["blend_weight"], "len": L, "p": P, "u": list(U), "t": list(T), "h": list(H), "apps": [{"u": x["url"], "t": x["title"], "d": x["desc"] if len(x["desc"]) <= 150 else x["desc"][:150].rsplit(" ", 1)[0] + "…"} for x in apps]}, ensure_ascii=False, separators=(",", ":")))
+    (O / "meta.json").write_text(json.dumps({"n": len(R), "avg": sum(L)/len(L), "blend": ev["blend_weight"], "len": L, "p": P, "c": [kind(r) for r in R], "u": list(U), "t": list(T), "h": list(H), "apps": [{"u": x["url"], "t": x["title"], "d": x["desc"] if len(x["desc"]) <= 150 else x["desc"][:150].rsplit(" ", 1)[0] + "…"} for x in apps]}, ensure_ascii=False, separators=(",", ":")))
     rep = {"corpus": {"passages": len(R), "encoder_tested_on": ev["passages"], "characters": sum(len(r["x"]) for r in R), "pages": len(apps), "sources": len(U)}, "encoder": ev}
     if (W / "voice.pt").exists() and (W / "voice.json").exists():
         import torch
