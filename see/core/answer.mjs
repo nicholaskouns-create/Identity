@@ -8,8 +8,10 @@ export function answer(q,hits){
  const def=/^\s*(who|what)\b/i.test(q),P=hits.map((h,n)=>split(h.text).map((s,i)=>({s,n,i,w:new Set(words(s))}))),S=P.flat();
  for(const x of S)for(const w of x.w)df[w]=(df[w]||0)+1;
  const score=x=>{let v=0,m=0;for(const w of Q)if(x.w.has(w)){m++;v+=1+Math.log(1+S.length/df[w]);}return m?v/Math.sqrt(1+x.w.size/20)*(m/Q.length+.5)*(def&&/\b(is|was|are|were)\b/.test(x.s)?1.25:1)-x.n*.08:0;};
- for(const x of S)x.v=score(x);
- const best=S.filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0];if(!best||best.v<1.5)return null;
+ const top=Math.max(...hits.map(h=>h.similarity??1),1e-6);
+ // a sentence counts for more when its passage is close in meaning to the question, not only in wording
+ for(const x of S)x.v=score(x)*Math.pow(Math.max(0,hits[x.n].similarity??1)/top,2);
+ const best=S.filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0];if(!best||best.v<1.0)return null;
  const out=[best],next=P[best.n][best.i+1],prev=P[best.n][best.i-1];
  if(next&&next.v>=best.v*.35)out.push(next);else if(prev&&prev.v>=best.v*.5)out.unshift(prev);
  else{const other=S.filter(x=>x.n!==best.n&&x.v>=best.v*.7).sort((a,b)=>b.v-a.v)[0];if(other)out.push(other);}

@@ -17,6 +17,7 @@ def main():
     for i, r in enumerate(R):
         P.append([ix(U, r["u"]), ix(T, r["t"]), ix(H, r["h"])]); w = words(r["h"] + " " + r["x"]); L.append(len(w))
         for k, c in Counter(w).items(): post[k].append((i, min(c, 255)))
+    assert len(R) < 65536, "postings store passage numbers as 16-bit integers"
     terms = sorted(post); off, doc, tf = [0], [], []
     for t in terms:
         for i, c in post[t]: doc.append(i); tf.append(c)
@@ -31,7 +32,7 @@ def main():
     (O / "vectors.bin").write_bytes(u8(V).tobytes() + u8(np.stack([vec(x["title"] + " " + x["desc"]) for x in apps])).tobytes())
     for n in range(0, len(R), 256): (O / f"text-{n//256}.json").write_text(json.dumps([r["x"] for r in R[n:n+256]], ensure_ascii=False, separators=(",", ":")))
     (O / "meta.json").write_text(json.dumps({"n": len(R), "avg": sum(L)/len(L), "blend": ev["blend_weight"], "len": L, "p": P, "u": list(U), "t": list(T), "h": list(H), "apps": [{"u": x["url"], "t": x["title"], "d": x["desc"] if len(x["desc"]) <= 150 else x["desc"][:150].rsplit(" ", 1)[0] + "…"} for x in apps]}, ensure_ascii=False, separators=(",", ":")))
-    rep = {"corpus": {"passages": len(R), "characters": sum(len(r["x"]) for r in R), "pages": len(apps), "sources": len(U)}, "encoder": ev}
+    rep = {"corpus": {"passages": len(R), "encoder_tested_on": ev["passages"], "characters": sum(len(r["x"]) for r in R), "pages": len(apps), "sources": len(U)}, "encoder": ev}
     if (W / "voice.pt").exists() and (W / "voice.json").exists():
         import torch
         S = {k: v.numpy() for k, v in torch.load(W / "voice.pt").items()}; b = bytearray()

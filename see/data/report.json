@@ -1,9 +1,10 @@
 {
  "corpus": {
-  "passages": 29486,
-  "characters": 8285486,
+  "passages": 44087,
+  "encoder_tested_on": 29486,
+  "characters": 18069154,
   "pages": 460,
-  "sources": 1380
+  "sources": 13479
  },
  "encoder": {
   "dimensions": 47,

@@ -76,6 +76,26 @@ def dataset(p):
             for v in o: walk(v, ctx)
     walk(d, p.stem.replace("-", " ").replace("_", " "))
     return p.stem.replace("-", " ").replace("_", " "), out
+ROWSETS = {"talmud": "Jerusalem Talmud, English of H. W. Guggenheimer", "etcsl": "Sumerian literature, English of the Oxford editors (ETCSL)", "step": "STEP Bible lexicons (CC BY 4.0, STEPBible.org)", "bdb": "Brown, Driver and Briggs, Hebrew lexicon (text public domain)"}
+def rowsets(root):
+    """The Bibliotheca's ancient texts: rows of [reference, title, original, english, link, note]. English only, grouped by work."""
+    import gzip
+    out = []
+    for p in sorted((root / "docs/assets/texts").glob("*.json.gz")):
+        k = p.name.split("-")[0]
+        if k not in ROWSETS: continue
+        rows = json.load(gzip.open(p)); cur = None
+        for ref, title, orig, eng, link, note in rows:
+            text = clean(eng if k in ("talmud", "etcsl", "step") else orig)
+            if len(text) < 20: continue
+            key = title if k in ("talmud", "etcsl") else k + ref[:3]
+            if not cur or cur["key"] != key or len(cur["words"]) > 150:
+                if cur: out.append(cur)
+                url = link if str(link).startswith("https://") and k in ("talmud",) else BASE + "Kiliani/bibliotheca.html#ancient-texts"
+                cur = {"key": key, "k": k, "t": (title if k in ("talmud", "etcsl") else ROWSETS[k])[:140], "h": ref[:140], "u": url, "words": []}
+            cur["words"] += ((title + ": ") if k in ("step", "bdb") else "").split() + text.split()
+        if cur: out.append(cur)
+    return [{"u": c["u"], "t": c["t"], "h": c["h"], "x": " ".join(c["words"])[:4000], "r": "Kiliani", "p": 3} for c in out]
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--repos", required=True); a.add_argument("--work", required=True); a = a.parse_args()
     W = Path(a.work); W.mkdir(parents=True, exist_ok=True); seen, rows, apps = set(), [], []
@@ -116,6 +136,10 @@ def main():
                     k = hashlib.sha1(re.sub(r"\W+", "", s.lower()).encode()).hexdigest()
                     if k in seen: continue
                     seen.add(k); rows.append({"u": url, "t": title[:140], "h": h[:140], "x": s, "r": repo, "p": int(page)})
+    if (Path(a.repos) / "Kiliani").is_dir():
+        for r in rowsets(Path(a.repos) / "Kiliani"):
+            k = hashlib.sha1(re.sub(r"\W+", "", r["x"].lower()).encode()).hexdigest()
+            if k not in seen and len(r["x"]) >= 60: seen.add(k); rows.append(r)
     (W / "passages.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     (W / "apps.json").write_text(json.dumps(apps, ensure_ascii=False, indent=1))
     from collections import Counter
