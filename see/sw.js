@@ -1,5 +1,9 @@
-const CACHE="see-shell-v1";
-const ASSETS=["./","./index.html","./style.css","./app.mjs","./engine.mjs","./favicon.svg","./manifest.webmanifest"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("see-shell-")&&k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()])));
-self.addEventListener("fetch",e=>{const url=new URL(e.request.url);if(e.request.method!=="GET"||url.origin!==self.location.origin||!url.pathname.includes("/see/"))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request)));});
+// Shell: newest copy when online, saved copy when not. Data files: saved copy first, replaced when VERSION changes.
+const VERSION="af6726d5b7d5",CACHE="see-shell-"+VERSION;
+const SHELL=["./","./style.css","./app.mjs","./engine.mjs","./store.mjs","./iris.mjs","./voice-worker.mjs","./core/kernel.mjs","./core/accord.mjs","./core/encoder.mjs","./core/search.mjs","./core/voice.mjs","./core/conductor.mjs","./favicon.svg","./manifest.webmanifest","./app-icon/index-192.png"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("see-shell-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin||!u.pathname.includes("/see/"))return;
+ const save=r=>{if(r.ok&&r.status===200){const c=r.clone();e.waitUntil(caches.open(CACHE).then(k=>k.put(u.pathname,c)));}return r;};
+ if(u.pathname.includes("/see/data/"))return e.respondWith(caches.open(CACHE).then(k=>k.match(u.pathname)).then(h=>h||fetch(e.request,{cache:"no-cache"}).then(save)));
+ e.respondWith(fetch(e.request).then(save).catch(()=>caches.open(CACHE).then(async k=>(await k.match(u.pathname))||(e.request.mode==="navigate"?k.match("./"):Response.error()))));});

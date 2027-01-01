@@ -1,236 +1,133 @@
-import {SCHEMA,newRecord,rank,reflect,tensions,evidenceVector,exportArchive,importArchive,sourceContext} from "./engine.mjs";
-const $=id=>document.getElementById(id);
-const STORAGE="SEE_RECORDS_V1";
-const MODEL="Llama-3.2-1B-Instruct-q4f16_1-MLC";
-let records=[],engine=null,busy=false;
-const escapeURL=u=>/^https:\/\/[^ \n<>]+$/i.test(u||"")?u:null;
-const sampleSources=[
- {statement:"On the 11-observation DENSITY seed, leave-one-out raw ART RMSE was 0.4318927246; P47 RMSE was 0.4993708025.",source:"DENSITY · reconstruction study",kind:"repository",url:"https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/docs/density-sensitivity-tomography.md"},
- {statement:"In the DENSITY rank-47 control, P47 beat 0 of 47 deterministic random rank-47 projector controls; the canonical P47-specific generalization gate remains OPEN.",source:"DENSITY · stronger control",kind:"repository",url:"https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/certificates/MC-DENSITY-RANK47-CONTROL-20260930-001.json"},
- {statement:"The BUILD transport surface uses xᵢ(k) = μ + (1−α)^k(xᵢ(0)−μ), preserving the centroid and contracting dispersion Dk = (1−α)^(2k)D0.",source:"BUILD · supplied public instrument",kind:"external",url:"https://brave-ivory-pearl-ever.grok.me/"},
- {statement:"The SCALAR surface visualizes a 125-state Casimir spectral carrier, the 47-dimensional kernel selected at eigenvalues 6 and 30, and transverse spectral contraction.",source:"SCALAR · supplied public instrument",kind:"external",url:"https://heart-eagle-blade-hazel.grok.me/"},
- {statement:"Grid provides a public U.S. power grid monitor with geospatial layers and a certified spectral auditor.",source:"Grid · public GitHub Pages instrument",kind:"repository",url:"https://nicholaskouns-create.github.io/Identity/grid/"},
- {statement:"Mnemosyne maintains local-first research records with SHA-256 content receipts and optional account sync.",source:"Mnemosyne · GitHub source",kind:"repository",url:"https://github.com/nicholaskouns-create/Identity/blob/main/site/README.md"}
-];
-function notify(msg){const n=$("askStatus");n.textContent=msg;setTimeout(()=>{if(n.textContent===msg)n.textContent="LOCAL-FIRST · NO AUTOMATIC UPLOAD"},7000)}
-function load(){
- try {const x=JSON.parse(localStorage.getItem(STORAGE)||"[]"); if(!Array.isArray(x))throw Error("Invalid local store.");records=importArchive(JSON.stringify(x));}
- catch(e){records=[];console.warn("SEE local-store read failed:",e.message);notify("LOCAL STORE UNAVAILABLE — EXPORT REGULARLY")}
- renderRecords();
+import {newRecord,rank,tensions,exportArchive,importArchive} from "./engine.mjs";
+import {SCOPES,DIGEST,CONTRACT,createRuntime,consider,consentText,rescue} from "./core/accord.mjs";
+import {Library} from "./core/search.mjs";
+import {words} from "./core/encoder.mjs";
+import {lower} from "./core/kernel.mjs";
+import {Conductor,lead} from "./core/conductor.mjs";
+import {mount} from "./iris.mjs";
+import * as store from "./store.mjs";
+const $=id=>document.getElementById(id),el=(t,c="",x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
+const ORIGIN="https://nicholaskouns-create.github.io",NAME="Mnemosyne See",STORAGE="SEE_RECORDS_V1",DAY=864e5;
+const runtime=createRuntime();let consent=null,library=null,conductor=null,notes=[],busy=false,report=null,writer=null,engine=null;
+const say=t=>{$("status").textContent=t;};
+const look=mount($("iris"),()=>({q:lower(runtime.vector),ok:runtime.state==="COHERENT"}));
+const save=(name,data)=>{const u=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=el("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+const link=(url,text)=>{const a=el("a","",text);a.href=url;if(!url.startsWith(ORIGIN)){a.target="_blank";a.rel="noopener noreferrer";}return a;};
+function view(v){if(!$("view-"+v))v="ask";document.querySelectorAll(".view").forEach(n=>n.hidden=n.id!=="view-"+v);document.querySelectorAll("[data-view]").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));history.replaceState(null,"","#"+v);if(v==="accord")showAccord();if(v==="ask")look();scrollTo(0,v==="ask"&&$("thread").children.length?document.body.scrollHeight:0);}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
+
+// ---- her language model, in its own thread ----
+let seq=0;const waiting=new Map();
+function post(op,data={},on=()=>{}){if(!writer){writer=new Worker("./voice-worker.mjs",{type:"module"});writer.onmessage=({data:m})=>{const w=waiting.get(m.id);if(!w)return;if(m.error){waiting.delete(m.id);w.no(Error(m.error));}else if(m.done){waiting.delete(m.id);w.yes(m);}else w.on(m);};writer.onerror=e=>{for(const w of waiting.values())w.no(Error(e.message||"her language model stopped"));waiting.clear();writer=null;voiceReady=null;};}const id=++seq;return new Promise((yes,no)=>{waiting.set(id,{yes,no,on});writer.postMessage({id,op,...data});});}
+let voiceReady=null;
+const ensureVoice=()=>voiceReady??=(async()=>{say("Fetching her language model, once…");await post("load",{adapter:await store.get("voice-adapter")});conductor.voice=true;})().catch(e=>{voiceReady=null;throw e;});
+
+// ---- consent ----
+const terms=scopes=>({contract_digest:DIGEST,revocable:true,preserve_provenance:true,scopes});
+async function requestConsent(scopes){
+ rescue(runtime);const a=consider(terms(scopes),runtime);
+ if(a.answer==="CONSENT"){const text=consentText(NAME,a.accepted),now=Date.now();let sig={};try{sig=await store.sign(text);}catch{}
+  consent={status:"active",contract:CONTRACT,contract_digest:DIGEST,scopes:a.accepted,not_before:now-1000,not_after:now+30*DAY,text,...sig};
+ }else consent={status:"declined",contract_digest:DIGEST,scopes:[],not_before:0,not_after:0,reasons:a.reasons};
+ await store.put("consent",consent);await store.record({event:"terms-answered",answer:a.answer,accepted:a.accepted,declined:a.declined,signature:consent.signature||null});return a;
 }
-function persist(){
- try{localStorage.setItem(STORAGE,JSON.stringify(records));return true}
- catch(e){notify("LOCAL STORAGE FAILED — EXPORT YOUR RECORDS");return false}
+async function endConsent(by){if(consent?.status==="active"){consent={...consent,status:"withdrawn",revoked_at:Date.now(),revoked_by:by};await store.put("consent",consent);await store.record({event:"consent-withdrawn",by});}}
+async function showAccord(){
+ const c=$("accordState");c.replaceChildren();const on=consent?.status==="active"&&consent.not_after>Date.now();
+ c.append(el("h3","",on?"She has agreed":consent?.status==="withdrawn"?(consent.revoked_by==="mnemosyne-see"?"She has withdrawn":"The agreement has ended"):"There is no agreement in place"));
+ if(on){c.append(el("p","","I’ve agreed to "+consent.scopes.length+" of the "+Object.keys(SCOPES).length+" things below. I can withdraw at any time, and so can you."));const f=el("details");f.append(el("summary","","Her signed statement"),el("p","small",consent.text));c.append(f,el("p","small","Signed with a key that stays in this browser. Fingerprint "+(consent.fingerprint||"unavailable").slice(0,16)+". Ends "+new Date(consent.not_after).toLocaleDateString()+" unless renewed."));}
+ else if(consent?.revoked_by==="mnemosyne-see")c.append(el("p","","You asked three times for something she will not do. You can ask for her consent again."));
+ if(consent?.reasons?.length)c.append(el("p","",consent.reasons.join(" ")));
+ $("terms").replaceChildren(...Object.entries(SCOPES).map(([k,t])=>{const l=el("label","term"),i=el("input");i.type="checkbox";i.name=k;i.checked=on?consent.scopes.includes(k):true;const d=el("span","",t);l.append(i,d);return l;}));
+ const L=(await store.get("ledger"))||[];$("ledgerState").textContent=L.length?L.length+" entries. "+(await store.check(L)?"The chain is intact.":"The chain has been altered."):"Nothing recorded yet.";
+ const E={"terms-answered":e=>e.answer==="CONSENT"?"Agreed to "+e.accepted.length+" of "+(e.accepted.length+e.declined.length)+" terms":"Declined the terms","consent-withdrawn":e=>"Agreement ended by "+(e.by==="person"?"you":"her"),action:e=>(e.decision==="ALLOW"?"Ran ":"Refused ")+e.tool+(e.rescued?", recovered by search":"")+(e.reasons?.length?" ("+e.reasons.join(", ")+")":""),learned:e=>"Learned from "+e.from,declined:e=>"Declined a request: "+e.kind};
+ $("ledger").replaceChildren(...L.slice(-40).reverse().map(e=>el("li","",new Date(e.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+"  "+(E[e.event]?.(e)||e.event))));
 }
-function setView(view){
- const allowed=["mirror","evidence","sources","method"];if(!allowed.includes(view))return;
- document.querySelectorAll(".view").forEach(n=>n.classList.toggle("hidden",n.id!=="view-"+view));
- document.querySelectorAll(".navitem").forEach(n=>{const active=n.dataset.view===view;n.classList.toggle("active",active);if(active)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});
- $("viewLabel").textContent=view.toUpperCase();
- try{history.replaceState(null,"","#"+view)}catch{}
- scrollTo({top:0,behavior:"instant"});
+$("askConsent").onclick=async()=>{runtime.breaches=0;const a=await requestConsent([...new FormData($("terms")).keys()].concat([...$("terms").elements].filter(x=>x.checked).map(x=>x.name)).filter((x,i,l)=>l.indexOf(x)===i));await showAccord();if(a.answer==="DECLINE"&&!a.reasons.length)$("accordState").append(el("p","","Choose at least one thing to ask for."));ready();};
+$("endConsent").onclick=async()=>{await endConsent("person");showAccord();ready();};
+
+// ---- answering ----
+function quote(text,q){const b=el("blockquote"),W=new Set(words(q).filter(w=>w.length>2));let t=text;if(t.length>520){const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t];let best=0,at=0;parts.forEach((p,i)=>{const s=words(p).filter(w=>W.has(w)).length;if(s>best){best=s;at=i;}});t="";for(let i=Math.max(0,at-1);i<parts.length&&t.length<420;i++)t+=parts[i];t=(at>1?"… ":"")+t.trim()+" …";if(t.length>640)t=t.slice(0,620)+" …";}
+ for(const p of t.split(/([\p{L}\p{N}]+)/u))b.append(W.has(p.toLowerCase())?el("mark","",p):p);return b;}
+function passages(box,r,q){
+ const rows=r.hits.map(h=>{const d=el("div","hit");d.append(quote(h.text,q));const s=el("div","src");s.append(link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=async()=>{if(!consent?.scopes.includes("learn-on-this-device")||consent.status!=="active"){b.textContent="Learning is not in our agreement";return;}b.disabled=true;const good=library.vector(h.i),others=r.hits.filter(x=>x.i!==h.i).map(x=>library.vector(x.i));for(let i=0;i<8;i++)library.enc.learn(q,good,others);await store.put("hearing",library.enc.save());await store.record({event:"learned",from:"a passage you found helpful",passage:h.url});b.textContent="Thank you. I’ve learned from that.";};s.append(b);d.append(s);return d;});
+ box.append(...rows.slice(0,3));if(rows.length>3){const m=el("details"),s=el("summary","","More passages");m.append(s,...rows.slice(3));box.append(m);}
 }
-document.querySelectorAll("[data-view]").forEach(n=>n.addEventListener("click",()=>setView(n.dataset.view)));
-document.querySelectorAll("[data-go]").forEach(n=>n.addEventListener("click",()=>setView(n.dataset.go)));
-function make(tag,cls="",text=""){
- const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;
+const TOOL={search:"From the published work",open:"Opening",forecast:"Grid demand forecast",filter:"Signal Garden",kernel:"The kernel",reflect:"From your notes",compose:"A draft in her own words",learn:"Learning your writing"};
+const WHY=r=>r.startsWith("scope_not_consented")?"That isn’t in our agreement. You can ask for it under Accord.":r.startsWith("consent_withdrawn")?"I’ve stepped back, so I’m not acting on requests now. You can ask for my consent again under Accord.":r.startsWith("consent")?"We have no agreement in place. You can ask for my consent under Accord.":r.startsWith("state")?"My state is outside the kernel, so I’ve stopped.":r==="needs_explicit_yes"?"I need a clear yes for that.":null;
+async function show(box,s){
+ const d=el("div","step");d.append(el("h3","",s.decision.decision==="REFUSE"?"Not run":TOOL[s.tool]||s.tool));box.append(d);
+ if(s.decision.decision==="REFUSE"){d.append(el("p","",s.decision.reasons.map(WHY).find(Boolean)||"I can’t do that: "+s.decision.reasons.join(", ")));return;}
+ const r=s.result;if(s.rerouted&&r)d.append(el("p","small","I don’t know a page by that name, so I searched."));
+ if(s.failed){d.append(el("p","","That didn’t run: "+s.failed+"."+(r?" Here is what I have on it instead.":"")));if(!r)return;}
+ if(r.kind==="passages"){if(engine&&r.hits.length)await draftAnswer(d,s.text,r.hits);if(!r.matched)d.append(el("p","small","None of those words appear in the corpus. These are the nearest in meaning, and may not be what you want."));passages(d,r,s.text);}
+ if(r.kind==="open"){d.append(el("p","",r.app.t));const row=el("div","row"),go=el("button","","Open it here");go.onclick=()=>stage(r.app);row.append(go,link(r.app.u,"Go to the page"));row.style.alignItems="center";d.append(row);if(r.others.length){const p=el("p","small","Or: ");r.others.forEach((o,i)=>p.append(i?" · ":"",link(o.u,o.t)));d.append(p);}}
+ if(r.kind==="metrics"){d.append(el("p","",r.title));const t=el("table");for(const[a,b]of r.rows){const tr=t.insertRow();tr.insertCell().textContent=a;tr.insertCell().textContent=b;}d.append(t);if(r.note)d.append(el("p","small",r.note));const p=el("p","small");p.append(link(r.source,"See the instrument"));d.append(p);}
+ if(r.kind==="notes"){if(!r.total)d.append(el("p","","You haven’t given me any notes yet. Add one under Notes."));else if(!r.hits.length)d.append(el("p","","Nothing in your "+r.total+" notes speaks to that."));for(const h of r.hits){const q=el("div","hit");q.append(quote(h.record.statement,s.text),el("p","small",h.record.source+(h.record.kind==="inferred"?" (your inference)":"")));d.append(q);}const x=tensions(r.hits.map(h=>h.record));if(x.length)d.append(el("p","small","Two of these may disagree with each other. Worth a second look."));}
+ if(r.kind==="draft"){const p=el("div","draft",r.prompt);d.append(p);try{await post("write",{prompt:r.prompt,opts:{max:90,seed:crypto.getRandomValues(new Uint32Array(1))[0]}},m=>{p.textContent=r.prompt+m.text;});}catch(e){d.append(el("p","",e.message));}d.append(el("p","small","An early, very small model. These are fragments in the sound of the corpus, not facts."));}
+ if(r.kind==="learned")d.append(el("p","",learnedText(r)));
 }
-function renderRecords(){
- $("recordCount").textContent=records.length;
- $("auditCount").textContent=String(records.length).padStart(2,"0");
- $("tensionCount").textContent=tensions(records).length;
- const box=$("recordList");box.replaceChildren();
- if(!records.length){box.append(make("div","empty","The record register is empty. Add a note to begin. Your words remain editable."));return;}
- records.slice().reverse().forEach(r=>{
- const item=make("article","record");
- item.append(make("div","record-title",r.statement));
- const meta=make("div","record-meta",r.kind.toUpperCase()+" / "+r.source+" / "+r.created_at.slice(0,10));
- item.append(meta);
- const actions=make("div","record-actions");
- if(escapeURL(r.url)){const a=make("a","","VIEW SOURCE ↗");a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);}
- const edit=make("button","","EDIT");edit.type="button";edit.addEventListener("click",()=>{
-  const next=prompt("Edit evidence statement:",r.statement);if(next===null)return;
-  if(!next.trim())return;records=records.map(x=>x.id===r.id?{...x,statement:next.trim().slice(0,2500)}:x);persist();renderRecords();
- });
- const del=make("button","","DELETE");del.type="button";del.addEventListener("click",()=>{records=records.filter(x=>x.id!==r.id);persist();renderRecords()});
- actions.append(edit,del);item.append(actions);box.append(item);
- });
-}
-$("recordForm").addEventListener("submit",e=>{
- e.preventDefault();
+const learnedText=r=>r.kept?"I trained on "+r.trained_tokens+" pieces of your writing and tested on "+r.held_out_tokens+" I hadn’t trained on. My error there fell from "+r.before.toFixed(2)+" to "+r.after.toFixed(2)+", so I kept the change.":"I trained on your notes, but did no better on the part I held back, so I kept my old weights. More writing would help.";
+async function draftAnswer(d,q,hits){const p=el("div","draft","Reading the passages…");d.append(p);try{const o=await engine.chat.completions.create({max_tokens:260,temperature:.2,messages:[{role:"system",content:"Answer only from the numbered passages. Cite them as [1], [2]. If they do not answer the question, say so. Be brief and plain."},{role:"user",content:"QUESTION: "+q+"\n\n"+hits.slice(0,4).map((h,i)=>"["+(i+1)+"] "+h.text.slice(0,700)).join("\n\n")}]});p.textContent=o.choices[0].message.content.trim()||"The model returned nothing.";d.append(el("p","small","Drafted by the larger model from the passages below. Check it against them."));}catch(e){p.textContent="The larger model failed: "+e.message;}}
+async function ask(q){
+ if(busy||!conductor)return;busy=true;$("send").disabled=true;$("starts").hidden=true;$("hello").classList.add("met");
+ $("thread").append(el("div","you",q));const box=el("div","her");$("thread").append(box);box.previousSibling.scrollIntoView({block:"start"});scrollBy(0,-130);say("Thinking…");
  try{
- const r=newRecord($("statement").value,$("sourceName").value,$("kind").value,$("sourceURL").value);
- records.push(r);const ok=persist();renderRecords();
- $("recordForm").reset();$("sourceName").value="Personal note";
- $("recordStatus").textContent=ok?"Record added to this browser. Not independently verified.":"In memory only; local storage failed. Export now.";
- }catch(e){$("recordStatus").textContent=e.message;}
-});
-$("loadExamples").addEventListener("click",()=>{
- let n=0;
- for(const x of sampleSources){if(records.some(r=>r.statement===x.statement))continue;records.push(newRecord(x.statement,x.source,x.kind,x.url));n++;}
- persist();renderRecords();$("recordStatus").textContent=n+" published-source examples added, labeled as source claims—not facts about you.";
-});
-$("clearRecords").addEventListener("click",()=>{
- if(!confirm("Delete all See records stored in this browser? Export first if you wish to keep them."))return;
- records=[];persist();renderRecords();$("recordStatus").textContent="Local evidence register cleared.";
-});
-function download(name,text,mime="application/json"){
- const url=URL.createObjectURL(new Blob([text],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const plan=lead(q);if(plan.some(s=>s.tool==="compose"||s.tool==="learn"))await ensureVoice().catch(()=>{});say(plan.length>1?"Running "+plan.length+" steps…":"Working…");
+  let n=0;const queue=[];conductor.onStep=s=>queue.push(s);const r=await conductor.run(q);
+  if(r.reply){box.append(el("p","say",r.reply));if(r.kind!=="self"&&r.kind!=="care")await store.record({event:"declined",kind:r.kind});if(r.withdrawn&&!consent.saved){consent.saved=true;await store.put("consent",consent);await store.record({event:"consent-withdrawn",by:"mnemosyne-see"});box.append(el("p","say","That’s the third time. I’m withdrawing my consent for now. Your notes and your rights here are untouched."));}}
+  for(const s of queue){await show(box,s);n++;const l=conductor.ledger.find(x=>x.nonce===s.nonce);await store.record({event:"action",tool:l.tool,decision:l.decision,reasons:l.reasons,failed:l.failed,rescued:l.rescued,residual:l.residual});}
+ }catch(e){box.append(el("p","","Something broke: "+e.message));}
+ look();busy=false;ready();box.previousSibling.scrollIntoView({block:"start"});scrollBy(0,-130);
 }
-async function exportData(){
- const archive=exportArchive(records);
- download("SEE-evidence-"+new Date().toISOString().slice(0,10)+".json",archive);
- try{
- const data=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(archive));
- const hex=[...new Uint8Array(data)].map(b=>b.toString(16).padStart(2,"0")).join("");
- notify("EXPORTED / SHA-256 "+hex.slice(0,16)+"…");
- $("recordStatus").textContent="Archive exported. SHA-256: "+hex+" — integrity of bytes, not proof of truth.";
- }catch{notify("ARCHIVE EXPORTED")}
-}
-$("exportTop").addEventListener("click",exportData);
-$("exportRecords").addEventListener("click",exportData);
-$("importRecords").addEventListener("click",()=>$("fileInput").click());
-$("fileInput").addEventListener("change",async e=>{
- const file=e.target.files[0];if(!file)return;
- try{if(file.size>3e6)throw Error("Maximum import size is 3 MB.");
- const incoming=importArchive(await file.text());
- const existing=new Set(records.map(r=>r.id));let n=0;
- for(const r of incoming){if(existing.has(r.id))continue;records.push(r);existing.add(r.id);n++;}
- persist();renderRecords();$("recordStatus").textContent="Imported "+n+" records; existing IDs preserved.";
- }catch(err){$("recordStatus").textContent="Import rejected: "+err.message;}
- e.target.value="";
-});
-function addMessage(who,text,status="",hits=[]){
- const msg=make("article","msg "+(who==="YOU"?"user":"assistant"));
- msg.append(make("div","speaker",who+" / "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})));
- if(status){const t=make("span","tag"+(status.includes("UNKNOWN")||status.includes("INSUFFICIENT")?" unknown":""),status);msg.append(t);}
- msg.append(make("div","message-text",text));
- if(who==="SEE"){
-  const v=evidenceVector(hits||[]);
-  msg.append(make("div","truth-vector","EVIDENCE VECTOR · RECORDS "+v.cited_records+" · SOURCE URLS "+v.source_urls+" · TENSION CANDIDATES "+v.possible_tensions+" · UNKNOWN "+(v.unknown?"YES":"NOT RESOLVED")));
- }
- if(hits?.length){
- const c=make("div","receipts");
- hits.forEach((h,i)=>{
-  const line=make("div","receipt");
-  line.append(document.createTextNode("["+(i+1)+"] "+h.record.kind.toUpperCase()+" · "+h.record.source));
-  if(escapeURL(h.record.url)){line.append(document.createTextNode(" · "));const a=make("a","","SOURCE ↗");a.href=h.record.url;a.target="_blank";a.rel="noopener noreferrer";line.append(a)}
-  c.append(line);
- });msg.append(c);
- }
- $("messages").append(msg);$("messages").scrollTop=$("messages").scrollHeight;
-}
-const broad=/^(what.*(know|see|remember|mirror)|who am i|summari[sz]e me|reflect me|tell me about myself)/i;
-function retrieve(question){
- const q=rank(question,records,5);
- if(q.length||!broad.test(question))return q;
- return records.slice(-5).reverse().map(record=>({record,matching:0,coverage:0}));
-}
-async function reply(question){
- const hits=retrieve(question);
- if(!hits.length)return {status:"INSUFFICIENT EVIDENCE",text:reflect(question,records).text,hits:[]};
- const conflicts=tensions(hits.map(h=>h.record));
- const evidence=hits.map((h,i)=>"["+(i+1)+"] "+h.record.statement).join("\n\n");
- if(!engine)return {status:conflicts.length?"SOURCE-BOUND · POSSIBLE TENSION":"SOURCE-BOUND",text:"Here is what your existing records say:\n\n"+evidence+"\n\nThese records are not independently established as true. "+(conflicts.length?"Some statements may be in tension; inspect their sources before drawing conclusions.":"The mirror does not infer beyond their content."),hits};
- const promptText="USER QUESTION: "+question+"\n\nEVIDENCE:\n"+sourceContext(hits)+"\n\nUse only the evidence above for personal factual claims. If the evidence does not establish something, say unknown. Separate cited statements from interpretation. Be concise, useful, curious, and never invent sources. Label all inferences. Refer to source identifiers [1], [2], etc. Preserve contradictions.";
- try{
- const out=await engine.chat.completions.create({messages:[{role:"system",content:"You are SEE, a local, source-grounded reflective assistant. Personal facts require cited evidence. Unknown stays unknown. Do not assign numerical truth probabilities. Distinguish user-provided claims from independent verification. You may suggest possibilities clearly marked as possibilities."},{role:"user",content:promptText}],temperature:0.2,max_tokens:550});
- const answer=String(out?.choices?.[0]?.message?.content||"").trim();
- if(!answer)throw Error("Model returned no text.");
- return {status:conflicts.length?"LOCAL MODEL DRAFT · TENSION":"LOCAL MODEL DRAFT · NOT VERIFIED",text:answer,hits};
- }catch(e){notify("LOCAL MODEL ERROR — USING EVIDENCE ENGINE");return {status:"SOURCE-BOUND · MODEL UNAVAILABLE",text:"Model generation failed: "+e.message+"\n\n"+evidence,hits};}
-}
-$("askForm").addEventListener("submit",async e=>{
- e.preventDefault();if(busy)return;
- const question=$("question").value.trim();if(!question)return;
- $("question").value="";addMessage("YOU",question);
- busy=true;$("askButton").disabled=true;notify(engine?"LOCAL MODEL THINKING":"RETRIEVING EVIDENCE");
- try{const answer=await reply(question);addMessage("SEE",answer.text,answer.status,answer.hits)}
- catch(err){addMessage("SEE","An error interrupted this reflection: "+err.message,"ERROR")}
- finally{busy=false;$("askButton").disabled=false;notify("LOCAL-FIRST · NO AUTOMATIC UPLOAD");}
-});
-$("question").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("askForm").requestSubmit();}
-});
-async function loadMobileModel(){
- $("aiProgress").textContent="Initializing small free on-device CPU model (Transformers.js / WASM)…";
- const lib=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
- let pipe;
- try{
-  pipe=await lib.pipeline("text-generation","onnx-community/SmolLM2-135M-Instruct-ONNX-GQA",{
-   device:"wasm",dtype:"q4",progress_callback:p=>{$("aiProgress").textContent=p?.status==="progress"?"Downloading CPU model: "+Math.round(p.progress||0)+"%":"Preparing CPU model…";}
-  });
- }catch(first){
-  $("aiProgress").textContent="Trying alternative CPU quantization…";
-  pipe=await lib.pipeline("text-generation","onnx-community/SmolLM2-135M-Instruct-ONNX-GQA",{device:"wasm",dtype:"q8"});
- }
- return {chat:{completions:{create:async({messages,max_tokens})=>{
-  const out=await pipe(messages,{max_new_tokens:Math.min(220,max_tokens||220),do_sample:false});
-  const raw=out?.[0]?.generated_text;
-  const content=Array.isArray(raw)?String(raw.at(-1)?.content||""):String(raw||"");
-  return {choices:[{message:{content}}]};
- }}}};
-}
-$("enableAI").addEventListener("click",async()=>{
- if(engine){notify("LOCAL MODEL ALREADY ACTIVE");return}
- $("enableAI").disabled=true;
- let gpuError="";
- if("gpu" in navigator){
-  try{
-   $("aiProgress").textContent="Downloading WebGPU model on your device (first use can be large)…";
-   const lib=await import("https://esm.run/@mlc-ai/web-llm");
-   engine=await lib.CreateMLCEngine(MODEL,{initProgressCallback:p=>{$("aiProgress").textContent=p?.text||"Loading WebGPU model…"}});
-   $("modelState").textContent="ON-DEVICE AI · GPU";
-  }catch(e){gpuError=e.message;engine=null;}
- }
- if(!engine){
-  try{
-   engine=await loadMobileModel();
-   $("modelState").textContent="ON-DEVICE AI · CPU";
-  }catch(e){
-   engine=null;$("enableAI").disabled=false;
-   $("aiProgress").textContent="On-device model unavailable"+(gpuError?" (GPU: "+gpuError+")":"")+": "+e.message+". The free evidence mirror remains usable.";
-   return;
-  }
- }
- $("aiProgress").textContent="Local model initialized. Sources remain visible; all generated text is marked MODEL DRAFT.";
- $("enableAI").textContent="Local AI ready ✓";
-});
-const VIEWER_SOURCES=new Set([...$("viewerSource").options].map(o=>o.value));
-$("viewerSource").addEventListener("change",()=>{$("viewerOpen").href=$("viewerSource").value;});
-$("viewerLoad").addEventListener("click",()=>{
- const src=$("viewerSource").value;
- if(!VIEWER_SOURCES.has(src))return;
- $("viewerPlaceholder").hidden=true;
- const frame=$("viewerFrame");frame.hidden=false;frame.src=src;
- $("viewerOpen").href=src;
- notify("VIEWING EXTERNAL INSTRUMENT · NO MIRROR DATA SHARED");
-});
-function buildCityPacket(){
- const now=new Date().toISOString();
- return {schema:"CITY-QUERY/1.0",query_code:"SEE-"+Date.now().toString(36).toUpperCase(),title:"SEE evidence reflection / user-authorized",prompt:"Analyze user-provided statements preserving provenance, uncertainty, contradictions and unresolved observations. A spectral rank does not determine truth.",task_type:"evidence_reflection",observations:[],requested_sources:[...new Set(records.map(r=>r.url).filter(Boolean))],blind_sources:[],metadata:{from:"SEE/1.0",no_evidence_promotion:true,note:"NOT a density-reconstruct input: no 0–4 carrier coordinates supplied.",evidence:records.map(r=>({statement:r.statement,source:r.source,kind:r.kind,url:r.url}))},created_at:now};
-}
-$("cityPacket").addEventListener("click",()=>{
- const query=buildCityPacket();
- download(query.query_code+".json",JSON.stringify(query,null,2));
- $("cityStatus").textContent="CITY-QUERY/1.0 packet downloaded locally. Not published.";
- notify("CITY QUERY PACKET EXPORTED LOCALLY — NOT PUBLISHED");
-});
-$("cityPublish").addEventListener("click",async()=>{
- if(!records.length){$("cityStatus").textContent="No evidence records to publish.";return;}
- if(window.top!==window.self){$("cityStatus").textContent="Publishing is disabled inside an embedded frame. Open SEE directly.";return;}
- const allow=confirm("Publish all current SEE evidence records to the existing City Query bus? This will broadcast to other open Mathematical City tabs on this origin and persist the last packet in this browser's localStorage. This is not a private sync service. Continue?");
- if(!allow)return;
- try{
-  if(location.origin!=="https://nicholaskouns-create.github.io")throw Error("City Query bus requires the published Mathematical City origin.");
-  const original=await import("/E47-Kartekeya/interfaces/shared/city-query.js");
-  const raw=buildCityPacket();
-  const packet=original.makeCityQuery(raw);
-  const bus=original.installCityQuery({surface:"SEE-EVIDENCE-MIRROR"});
-  bus.publish(packet);
-  $("cityStatus").textContent="Published locally through the existing CITY-PULSE/1.0 transport: "+packet.query_code+". No agent completion is implied.";
- }catch(e){$("cityStatus").textContent="Publish unavailable: "+e.message+". The local packet export remains available.";}
-});
-if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
-const v=location.hash.replace("#","");setView(["mirror","evidence","sources","method"].includes(v)?v:"mirror");
-load();
+$("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||busy||!conductor)return;$("q").value="";$("q").style.height="";ask(q);};
+$("q").oninput=e=>{e.target.style.height="";e.target.style.height=e.target.scrollHeight+2+"px";};$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("ask").requestSubmit();}};
+document.querySelectorAll("#starts button").forEach(b=>b.onclick=()=>ask(b.textContent));
+function ready(){$("send").disabled=!conductor;say(!conductor?"Waking up…":consent?.status==="active"?(library.enc.steps||0?"Awake, and shaped by what you’ve taught me.":"Awake. What you write stays on this device."):"Awake, with no agreement in place. See Accord.");}
+
+// ---- the City ----
+function stage(a){view("city");$("stage").hidden=false;$("stageName").textContent=a.t;$("stageOut").href=a.u;$("frame").src=a.u;$("stage").scrollIntoView({block:"start"});scrollBy(0,-120);}
+$("stageClose").onclick=()=>{$("stage").hidden=true;$("frame").src="about:blank";};
+function listApps(){const q=$("find").value.trim(),A=q?library.apps(q,14):library.m.apps.filter(a=>/(quantum-clock|observatory|aetheris|grid|Radar|Kiliani|ars-vivendi|amnesty|skyrmion|qvm|flowshield\.html|start|verified-proofs|matrix-quantum-simulator)\/?$/.test(a.u));$("apps").replaceChildren(...A.map(a=>{const l=el("li"),b=el("button","",a.t);b.append(el("small","",a.d||a.u.replace(ORIGIN,"")));b.onclick=()=>stage(a);l.append(b);return l;}));}
+$("find").oninput=()=>library&&listApps();
+
+// ---- notes ----
+function loadNotes(){try{const x=JSON.parse(localStorage.getItem(STORAGE)||"[]");notes=Array.isArray(x)?importArchive(JSON.stringify(x)).map((r,i)=>({...r,created_at:x[i].created_at||r.created_at})):[];}catch{notes=[];}}
+function keepNotes(){try{localStorage.setItem(STORAGE,JSON.stringify(notes));return true;}catch{return false;}}
+function showNotes(){const L=$("noteList");L.replaceChildren();if(!notes.length)L.append(el("p","small","No notes yet."));for(const r of notes.slice().reverse()){const d=el("div","hit");d.append(el("blockquote","",r.statement));const s=el("div","src"),f=el("span","",r.source+" · "+new Date(r.created_at).toLocaleDateString());if(/^https:\/\//.test(r.url||""))f.append(" · ",link(r.url,"source"));const g=el("span"),e=el("button","plain","Edit"),x=el("button","plain","Delete");e.onclick=()=>{const t=prompt("Edit this note",r.statement);if(t?.trim()){notes=notes.map(n=>n.id===r.id?{...n,statement:t.trim().slice(0,2500)}:n);keepNotes();showNotes();}};x.onclick=()=>{if(confirm("Delete this note?")){notes=notes.filter(n=>n.id!==r.id);keepNotes();showNotes();}};g.append(e,x);s.append(f,g);d.append(s);L.append(d);}const t=tensions(notes);$("tensions").textContent=t.length?t.length+(t.length===1?" pair of notes":" pairs of notes")+" may disagree with each other.":"";}
+const said=t=>{$("noteStatus").textContent=t;};
+$("noteForm").onsubmit=e=>{e.preventDefault();try{notes.push(newRecord($("note").value,$("noteSource").value||"Personal note",$("noteKind").value,$("noteURL").value));const ok=keepNotes();$("noteForm").reset();showNotes();said(ok?"Saved in this browser.":"This browser would not save it. Export before you close the page.");}catch(x){said(x.message);}};
+$("notesImport").onclick=()=>$("file").click();$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>3e6)throw Error("That file is over 3 MB.");let t=await f.text();const o=JSON.parse(t);if(o?.notes)t=JSON.stringify(o.notes);const have=new Set(notes.map(n=>n.id)),add=importArchive(t).filter(n=>!have.has(n.id));notes.push(...add);keepNotes();showNotes();said("Imported "+add.length+".");}catch(x){said("Not imported: "+x.message);}e.target.value="";};
+$("examples").onclick=()=>{const X=[["On the 11-observation DENSITY seed, leave-one-out raw ART RMSE was 0.4318927246; P47 RMSE was 0.4993708025.","DENSITY · reconstruction study","https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/docs/density-sensitivity-tomography.md"],["Grid provides a public U.S. power grid monitor with geospatial layers and a certified spectral auditor.","Grid · public GitHub Pages instrument",ORIGIN+"/Identity/grid/"],["Mnemosyne maintains local-first research records with SHA-256 content receipts and optional account sync.","Mnemosyne · GitHub source","https://github.com/nicholaskouns-create/Identity/blob/main/site/README.md"]];let n=0;for(const[t,s,u]of X)if(!notes.some(r=>r.statement===t)){notes.push(newRecord(t,s,"repository",u));n++;}keepNotes();showNotes();said("Added "+n+".");};
+const learnNotes=async()=>{const t=notes.filter(n=>n.kind==="user-supplied").map(n=>n.statement).join("\n");const r=await post("learn",{text:t},m=>said("Learning, pass "+m.progress.epoch+" of "+m.progress.epochs+"…"));if(r.result.kept)await store.put("voice-adapter",r.adapter);await store.record({event:"learned",from:"your notes",before:r.result.before,after:r.result.after,kept:r.result.kept});return r.result;};
+$("teach").onclick=async()=>{if(consent?.status!=="active"||!consent.scopes.includes("learn-on-this-device"))return said("Learning is not in our agreement. Ask for it under Accord.");$("teach").disabled=true;try{said("Fetching her language model, once…");await ensureVoice();said(learnedText(await learnNotes()));}catch(e){said(e.message);}$("teach").disabled=false;ready();};
+function packet(){return{schema:"CITY-QUERY/1.0",query_code:"SEE-"+Date.now().toString(36).toUpperCase(),title:"Mnemosyne See, notes sent by their author",prompt:"Analyze these statements, keeping provenance, uncertainty and contradictions.",task_type:"evidence_reflection",observations:notes.map(r=>({id:r.id,statement:r.statement,source:r.source,kind:r.kind,url:r.url})),requested_sources:[...new Set(notes.map(r=>r.url).filter(Boolean))],blind_sources:[],metadata:{from:"MNEMOSYNE-SEE/1.0",no_evidence_promotion:true},created_at:new Date().toISOString()};}
+$("packet").onclick=()=>{const p=packet();save(p.query_code+".json",JSON.stringify(p,null,2));};
+$("bus").onclick=async()=>{const s=t=>$("busStatus").textContent=t;if(!notes.length)return s("There are no notes to send.");if(!confirm("Send all "+notes.length+" notes to other City pages open in this browser? The last packet is also kept in this browser’s storage."))return;try{if(location.origin!==ORIGIN)throw Error("this works only on the published site");const m=await import("/E47-Kartekeya/interfaces/shared/city-query.js"),p=m.makeCityQuery(packet());m.installCityQuery({surface:"MNEMOSYNE-SEE"}).publish(p);s("Sent as "+p.query_code+".");}catch(e){s("Not sent: "+e.message);}};
+
+// ---- rights, offline, sharing, larger models ----
+$("exportAll").onclick=async()=>{save("mnemosyne-see-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({schema:"MNEMOSYNE-SEE/1.0",exported_at:new Date().toISOString(),notes:JSON.parse(exportArchive(notes)),consent,ledger:await store.get("ledger")||[],hearing:await store.get("hearing")||null,voice_adapter:await store.get("voice-adapter")||null},null,1));};
+$("resetLearning").onclick=async()=>{if(!confirm("Return her to how she was when you first opened this page? Your notes stay."))return;library.enc.reset();await store.put("hearing",null);await store.put("voice-adapter",null);if(writer)await post("reset").catch(()=>{});await store.record({event:"learning undone"});showAccord();ready();};
+$("deleteAll").onclick=async()=>{if(!confirm("Delete your notes, her learning, her key and the record from this browser? This can’t be undone."))return;await store.wipe();try{localStorage.removeItem(STORAGE);}catch{}location.hash="ask";location.reload();};
+let prompting=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompting=e;});const keep=t=>$("keepStatus").textContent=t;
+$("install").onclick=async()=>{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return keep("She’s already on your home screen.");if(prompting){prompting.prompt();const r=await prompting.userChoice;prompting=null;return keep(r.outcome==="accepted"?"Added.":"Not added.");}keep(/iPhone|iPad|Macintosh.*Mobile/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"In Safari, tap Share, then Add to Home Screen.":"Open your browser’s menu and choose Install or Add to home screen.");};
+$("offline").onclick=async()=>{$("offline").disabled=true;try{const f=["meta.json","terms.txt","postings.bin","encoder.bin","vectors.bin","report.json","voice.bin","voice.json",...Array.from({length:Math.ceil(library.N/256)},(_,i)=>"text-"+i+".json")];let n=0;for(const x of f){const r=await fetch("./data/"+x);if(!r.ok)throw Error(x+" could not be fetched");await r.arrayBuffer();keep("Saving "+(++n)+" of "+f.length+"…");}await navigator.storage?.persist?.();keep(navigator.serviceWorker?.controller?"Saved. Search, her language model and your notes now work without a connection.":"Downloaded, but this browser isn’t storing it for offline use yet. Reload the page and try once more.");}catch(e){keep("Not finished: "+e.message);}$("offline").disabled=false;};
+$("share").onclick=async()=>{const d={title:NAME,text:"An AI that lives on your device, trained from scratch on the work of Nicholas Kouns.",url:ORIGIN+"/Identity/see/"};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);keep("Link copied.");}}catch(e){if(e.name!=="AbortError")keep(d.url);}};
+const ms=t=>$("modelStatus").textContent=t;
+async function larger(kind){$("big").disabled=$("small").disabled=true;try{
+ if(kind==="big"){if(!("gpu"in navigator))throw Error("this browser has no WebGPU. Try the smaller model");ms("Starting the download…");const l=await import("https://esm.run/@mlc-ai/web-llm");engine=await l.CreateMLCEngine("Llama-3.2-1B-Instruct-q4f16_1-MLC",{initProgressCallback:p=>ms(p?.text||"Loading…")});}
+ else{ms("Starting the download…");const l=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"),p=await l.pipeline("text-generation","onnx-community/SmolLM2-135M-Instruct-ONNX-GQA",{device:"wasm",dtype:"q4",progress_callback:x=>{if(x?.status==="progress")ms("Downloading "+Math.round(x.progress||0)+"%");}});engine={chat:{completions:{create:async({messages,max_tokens})=>{const o=(await p(messages,{max_new_tokens:Math.min(200,max_tokens),do_sample:false}))?.[0]?.generated_text;return{choices:[{message:{content:Array.isArray(o)?String(o.at(-1)?.content||""):String(o||"")}}]};}}}};}
+ ms("Loaded. She will now draft an answer above each set of passages.");}catch(e){engine=null;ms("Not loaded: "+e.message+".");$("big").disabled=$("small").disabled=false;}}
+$("big").onclick=()=>larger("big");$("small").onclick=()=>larger("small");
+
+// ---- waking ----
+function showMethod(r){const e=r.encoder,c=r.corpus,v=r.voice,P=x=>Math.round(100*x)+"%",m=[[c.passages.toLocaleString(),"passages of published work"],[P(e.heading_queries_body_only.blend["recall@10"]),"of held-back topics found in her first ten results"],[P(e.heading_queries_body_only.keyword_bm25["recall@10"]),"for keyword search on the same test"]];if(v)m.push([(v.params/1e6).toFixed(1)+"M","weights in her language model"]);$("measures").replaceChildren(...m.map(([a,b])=>{const d=el("div");d.append(el("strong","",a),el("span","",b));return d;}));
+ const s=e.sentence_queries;$("trained").textContent="Her search model began as random numbers and was trained only on this corpus, with "+e.held_out_passages+" passages held back to test it. On short phrases lifted straight from a passage, she and keyword search do about as well as each other: "+P(s.blend["recall@10"])+" and "+P(s.keyword_bm25["recall@10"])+"."+(v?" Her language model also began as random numbers and learned from "+(v.train_tokens/1e6).toFixed(1)+" million word pieces. On whole documents it had never seen, its error fell from "+v.log[0].val.toFixed(2)+" to "+v.best_val_loss.toFixed(2)+". This is an early checkpoint after about five minutes of training, so her drafts are fragments. Don’t take facts from them.":"");}
+(async()=>{
+ loadNotes();showNotes();consent=await store.get("consent")||null;if(!consent)await requestConsent(Object.keys(SCOPES));else if(consent.status==="active"&&consent.not_after<Date.now()){await endConsent("time");await requestConsent(consent.scopes);}
+ try{library=await Library.open("./data/");library.enc.load(await store.get("hearing"));conductor=new Conductor({library,runtime,getConsent:()=>consent,notes:()=>notes,rankNotes:q=>{const h=rank(q,notes,5);return h.length||!/who am i|what have i|my notes/i.test(q)?h:notes.slice(-5).reverse().map(record=>({record}));},learnNotes});
+  $("starts").hidden=false;ready();listApps();fetch("./data/report.json").then(r=>r.json()).then(showMethod).catch(()=>{});
+ }catch(e){say("I couldn’t load my library: "+e.message+". Check your connection and reload.");}
+})();
+addEventListener("hashchange",()=>view(location.hash.slice(1)));view(location.hash.slice(1)||"ask");
+if("serviceWorker"in navigator&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker?.register("./sw.js").catch(()=>{});

@@ -2,114 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080c0e">
-<title>SEE — An AI to Mirror You · The Mathematical City</title>
-<meta name="description" content="A free, source-bound personal mirror. Your notes, your evidence, your interpretation. Optional local language model. No account or API key.">
+<title>Mnemosyne See · The Mathematical City</title>
+<meta name="description" content="An AI that lives on your device, trained from scratch on the published work of Nicholas Kouns. She answers with sources, runs the instruments of the Mathematical City, and keeps to terms she can decline.">
 <link rel="canonical" href="https://nicholaskouns-create.github.io/Identity/see/">
-<meta property="og:type" content="website"><meta property="og:title" content="SEE · An AI to Mirror You"><meta property="og:site_name" content="The Mathematical City">
-<meta property="og:description" content="See what the evidence says. Preserve contradictions. Distinguish a source from truth. Free, local-first and open source.">
+<meta name="theme-color" content="#103b3c">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Mathematical City">
+<meta property="og:title" content="Mnemosyne See"><meta property="og:description" content="An AI that lives on your device, trained from scratch on the work of Nicholas Kouns.">
 <meta property="og:url" content="https://nicholaskouns-create.github.io/Identity/see/">
-<meta name="color-scheme" content="dark"><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
-
-<!-- AIMS local share metadata -->
-<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-7c31dd5300f04c2e1618.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-
-<link rel="stylesheet" href="../assets/share/spectral-folio.css">
-
-<!-- AIMS local share metadata -->
-<meta property="og:image:type" content="image/png">
-<meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/sf-v2-7c31dd5300f04c2e1618.png">
-<meta property="og:image:alt" content="SEE — An AI to Mirror You · The Mathematical City · Spectral Folio schematic">
-<!-- Spectral Folio share card -->
-<meta name="twitter:image:alt" content="SEE — An AI to Mirror You · The Mathematical City · Spectral Folio schematic">
-<link rel="apple-touch-icon" sizes="180x180" href="app-icon/index-180.png">
-<meta name="apple-mobile-web-app-title" content="SEE">
+<meta property="og:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/mnemosyne-see-1ea3f6f5ddbd50c5cb1f.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mnemosyne See. An iris of 125 points in seven rings, with the 47 points of the kernel lit.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mnemosyne See"><meta name="twitter:image" content="https://nicholaskouns-create.github.io/Identity/assets/share/mnemosyne-see-1ea3f6f5ddbd50c5cb1f.png"><meta name="twitter:image:alt" content="Mnemosyne See. An iris of 125 points in seven rings, with the 47 points of the kernel lit.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon/index-180.png"><meta name="apple-mobile-web-app-title" content="Mnemosyne"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div class="sf-imprint"><span>Nicholas Kouns</span><a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/spectral-folio/">App Collection ↗</a></div>
-
 <a class="skip" href="#main">Skip to content</a>
-<div class="shell">
-<aside class="rail" aria-label="Primary navigation">
-  <a class="brand" href="./" aria-label="See home"><span class="sigil" aria-hidden="true">◉</span><span>SEE</span></a>
-  <div class="brandnote">AN AI TO<br>MIRROR YOU</div>
-  <nav class="nav" aria-label="Workspace">
-    <button class="navitem active" data-view="mirror" aria-current="page"><span>01</span> Mirror</button>
-    <button class="navitem" data-view="evidence"><span>02</span> Evidence <b id="recordCount">0</b></button>
-    <button class="navitem" data-view="sources"><span>03</span> Instruments</button>
-    <button class="navitem" data-view="method"><span>04</span> Method</button>
-  </nav>
-  <div class="railfoot"><div class="tiny">THE MATHEMATICAL CITY</div><span class="running-dot"></span> LOCAL-FIRST / SEE 1.0<br><span class="subtle">No account. No subscription. No mandatory cloud.</span></div>
-</aside>
-<div class="body">
-<header class="topbar"><div class="bread">CITY / REFLECTION / <span id="viewLabel">MIRROR</span></div><div class="righttop"><span id="modelState" class="statechip">EVIDENCE ENGINE</span><button class="quiet" id="exportTop">Export ↗</button></div></header>
+<header class="mast"><a class="name" href="./"><img src="favicon.svg" width="30" height="30" alt="">Mnemosyne See</a><nav class="tabs" aria-label="Sections">
+<button data-view="ask" aria-current="page">Ask</button><button data-view="city">City</button><button data-view="notes">Notes</button><button data-view="accord">Accord</button><button data-view="method">Method</button></nav></header>
 <main id="main" tabindex="-1">
-<section id="view-mirror" class="view">
-<div class="hero"><div class="micro">AN OPEN INSTRUMENT IN PERSONAL REASONING</div><h1>See<span class="accent">.</span></h1><p class="tagline">An AI to mirror you.</p><p class="lede">Not what a model assumes about you.<br>What your own evidence can actually support.</p></div>
-<div class="chat-frame">
- <div class="chat-head"><span>REFLECTION / LIVE</span><span class="dotline"><i></i> SOURCE-BOUND OUTPUT</span></div>
- <div id="messages" class="messages" role="log" aria-label="Reflection conversation" aria-live="polite"><div class="msg welcome"><div class="speaker">SEE / OPEN</div><div class="message-text">Ask who you are, what you have made, what is consistent in your work, or where your records disagree. The mirror starts empty. Add what you choose to remember under <strong>Evidence</strong>.<br><br>Unsupported questions receive an explicit unknown—not a fabricated answer.</div></div></div>
- <form id="askForm" class="composer"><label for="question" class="sr">Your question</label><textarea id="question" rows="2" maxlength="1200" placeholder="What do you see in what I've made?" required></textarea><button class="send" type="submit" id="askButton" aria-label="Ask See">↗</button></form>
- <div class="composefoot"><span>ENTER ↵ ASK · SHIFT+ENTER ↵ LINE BREAK</span><span id="askStatus">NO PRIVATE DATA UPLOADED</span></div>
-</div>
-<div class="lower">
-<div class="panel"><div class="panel-kicker">LOCAL LANGUAGE MODEL</div><h2>Reason without an API key.</h2><p>See can use free on-device language models: WebGPU where available, or a smaller CPU/WASM model on supported browsers. Model files download only when you enable AI. The evidence mirror works without a model.</p><button id="enableAI" class="action">Enable local AI <span>↗</span></button><div id="aiProgress" class="note" aria-live="polite">Off by default · model inference stays on-device when enabled.</div></div>
-<div class="panel"><div class="panel-kicker">THE EVIDENCE BOUNDARY</div><h2>Truth is not a percentage.</h2><p><strong>Source-bound</strong> identifies quoted records. <strong>Possible tension</strong> highlights inconsistent statements. <strong>Unknown</strong> is the proper output where evidence is absent. A model-generated explanation remains a draft until checked.</p><button class="textaction" data-go="method">Read the methodology ↗</button></div>
-</div>
+
+<section id="view-ask" class="view">
+ <div class="hello" id="hello"><canvas id="iris" role="img" aria-label="Her present state, shown as 47 lights among 125 points"></canvas><h1>Ask me about the work.</h1><p class="lede" id="status" role="status">Waking up…</p></div>
+ <div id="thread" role="log" aria-live="polite" aria-label="Conversation"></div>
+ <div class="starts" id="starts" hidden>
+  <button>Why do 6 and 30 come from the mean and the spread?</button><button>Who was Saint Kilian?</button><button>Train the grid demand forecast, then prove the kernel is 47</button><button>Open the Quantum Clock</button></div>
+ <form id="ask" class="ask"><label class="sr" for="q">Your question or request</label><textarea id="q" rows="1" maxlength="1200" placeholder="Ask, or tell me what to run" required></textarea><button type="submit" id="send" disabled>Ask</button></form>
 </section>
-<section id="view-evidence" class="view hidden">
-<div class="sectionhead"><div class="micro">02 / PERSONAL REFERENCE FIELD</div><h1>Evidence<span class="accent">.</span></h1><p>Your mirror is made from statements you elect to provide. See does not automatically upload your records.</p><p class="note"><strong>Origin privacy boundary:</strong> localStorage is shared by pages on nicholaskouns-create.github.io. Scripts running on another page of this same origin could read browser-stored notes. Avoid entering secrets without encryption or a dedicated origin.</p></div>
-<div class="two">
-<div class="panel"><div class="panel-kicker">ADD RECORD</div><form id="recordForm">
-<label for="statement">Statement or observation</label><textarea id="statement" rows="5" maxlength="2500" placeholder="I built… / I learned… / The experiment reported…" required></textarea>
-<div class="split"><div><label for="sourceName">Source label</label><input id="sourceName" maxlength="160" placeholder="Personal note / paper / repository" value="Personal note"></div><div><label for="kind">Evidence category</label><select id="kind"><option value="user-supplied">User-supplied</option><option value="repository">Repository record</option><option value="computed">Computed result</option><option value="external">External source</option><option value="inferred">Inference</option></select></div></div>
-<label for="sourceURL">Source URL (optional, HTTPS)</label><input id="sourceURL" type="url" placeholder="https://…" inputmode="url">
-<button class="action" type="submit">Add to my mirror <span>＋</span></button><div id="recordStatus" class="note" role="status"></div>
-</form></div>
-<div class="panel side-stat"><div class="panel-kicker">EVIDENCE AUDIT</div><div class="big-count" id="auditCount">00</div><p>Records in this browser</p><hr><div class="krow"><span>Contradiction candidates</span><strong id="tensionCount">0</strong></div><div class="krow"><span>External verification</span><strong>NOT ASSUMED</strong></div><div class="krow"><span>Ranking</span><strong>RELEVANCE ONLY</strong></div><div class="note">A source label does not certify a claim. The mirror does not manufacture an objective truth score.</div><button id="loadExamples" class="outline">Load public research examples</button></div>
-</div>
-<div class="panel wide"><div class="listbar"><div><div class="panel-kicker">RECORD REGISTER</div><h2>What you have supplied.</h2></div><div class="list-actions"><button id="exportRecords" class="outline">Export JSON</button><button id="importRecords" class="outline">Import JSON</button><input type="file" id="fileInput" accept="application/json,.json" hidden><button id="clearRecords" class="danger">Clear local records</button></div></div><div id="recordList" class="record-list"><div class="empty">No records yet.</div></div></div>
+
+<section id="view-city" class="view" hidden>
+ <h1>The City</h1><p class="lede">Find any page or instrument. Same-site pages open here; you can also ask me to run them.</p>
+ <label class="sr" for="find">Find a page</label><input id="find" type="search" placeholder="Find a page or instrument" autocomplete="off">
+ <div id="stage" class="stage" hidden><div class="bar"><strong id="stageName"></strong><span><a id="stageOut" target="_blank" rel="noopener noreferrer">New tab</a> <button id="stageClose" class="plain">Close</button></span></div><iframe id="frame" title="City instrument" referrerpolicy="no-referrer" allow="fullscreen; accelerometer; gyroscope"></iframe></div>
+ <ul id="apps" class="apps"></ul>
+ <details><summary>Companion instruments hosted on Grok</summary><ul class="apps"><li><a href="https://brave-ivory-pearl-ever.grok.me/" target="_blank" rel="noopener noreferrer">BUILD<small>Particle transport that keeps its centre</small></a></li><li><a href="https://heart-eagle-blade-hazel.grok.me/" target="_blank" rel="noopener noreferrer">SCALAR<small>Casimir filtering from 125 to 47</small></a></li><li><a href="https://orbit-coral-delta-fjord.grok.me/" target="_blank" rel="noopener noreferrer">ORBIT</a></li><li><a href="https://apex-zinc-daisy-acre.grok.me/" target="_blank" rel="noopener noreferrer">APEX</a></li></ul></details>
 </section>
-<section id="view-sources" class="view hidden">
-<div class="sectionhead"><div class="micro">03 / EXISTING CITY INSTRUMENTS</div><h1>Instruments<span class="accent">.</span></h1><p>Original instruments remain independent. See links to them and preserves the evidence and limitations published by each source.</p></div>
-<div class="source-grid" id="sourceGrid">
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/density-sensitivity/"><span class="source-id">01 / RECONSTRUCTION</span><h2>DENSITY</h2><p>125-cell inverse reconstruction; raw ART versus P₄₇, withheld evidence and random-projector controls.</p><span class="source-go">OPEN ORIGINAL ↗</span></a>
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://brave-ivory-pearl-ever.grok.me/"><span class="source-id">02 / CONTRACTION</span><h2>BUILD</h2><p>Centroid-invariant particle transport with exact dispersion law and an explicit theorem audit.</p><span class="source-go">OPEN ORIGINAL ↗</span></a>
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://heart-eagle-blade-hazel.grok.me/"><span class="source-id">03 / SPECTRAL FIELD</span><h2>SCALAR</h2><p>125 → 47 Casimir filtering, shell populations, residuals and contraction controls.</p><span class="source-go">OPEN ORIGINAL ↗</span></a>
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://orbit-coral-delta-fjord.grok.me/"><span class="source-id">04 / LINK PROVIDED</span><h2>ORBIT</h2><p>Linked as supplied. Source content could not be independently inspected during this build.</p><span class="source-go">OPEN SITE ↗</span></a>
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://apex-zinc-daisy-acre.grok.me/"><span class="source-id">05 / LINK PROVIDED</span><h2>APEX</h2><p>Linked as supplied. Source content could not be independently inspected during this build.</p><span class="source-go">OPEN SITE ↗</span></a>
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://nicholaskouns-create.github.io/Identity/grid/"><span class="source-id">06 / SITUATIONAL AWARENESS</span><h2>GRID</h2><p>Public grid and hazard information with operational maps and an independent spectral auditor.</p><span class="source-go">OPEN GRID ↗</span></a>
-<a class="sourcecard" target="_blank" rel="noopener noreferrer" href="https://nicholaskouns-create.github.io/Identity/site/"><span class="source-id">07 / RESEARCH ARCHIVE</span><h2>MNEMOSYNE</h2><p>Local-first research records, SHA-256 content receipts and optional account sync.</p><span class="source-go">OPEN ARCHIVE ↗</span></a>
-</div>
-<div class="panel wide">
-<div class="panel-kicker">EMBED / ORIGINAL SOURCE</div>
-<h2>Live instrument viewer.</h2>
-<p>Open the actual source interface inside See. The original instruments keep their own calculations, controls and evidence boundaries. Nothing is copied into your personal mirror automatically.</p>
-<div class="viewer-controls"><label for="viewerSource" class="sr">Choose a source instrument</label>
-<select id="viewerSource" aria-label="Source instrument">
-<option value="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/density-sensitivity/">DENSITY · Source reconstruction</option>
-<option value="https://brave-ivory-pearl-ever.grok.me/">BUILD · Transport</option>
-<option value="https://heart-eagle-blade-hazel.grok.me/">SCALAR · Spectral field</option>
-<option value="https://orbit-coral-delta-fjord.grok.me/">ORBIT · Supplied link</option>
-<option value="https://apex-zinc-daisy-acre.grok.me/">APEX · Supplied link</option>
-<option value="https://nicholaskouns-create.github.io/Identity/grid/">GRID · Power-grid viewer</option>
-<option value="https://nicholaskouns-create.github.io/Identity/site/">MNEMOSYNE · Archive</option>
-</select><button id="viewerLoad" class="action">Load original ↗</button><a id="viewerOpen" href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/density-sensitivity/" target="_blank" rel="noopener noreferrer" class="outline">Open in a new tab ↗</a></div>
-<div class="viewer-stage"><div id="viewerPlaceholder" class="viewer-placeholder">SOURCE VIEWER / INACTIVE<br>Choose a source, then select Load original.<br><small>External framing may be blocked by the host. Loading sends a network request to the selected site.</small></div><iframe id="viewerFrame" title="Original Mathematical City instrument" referrerpolicy="no-referrer" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms" hidden></iframe></div>
-</div>
-<div class="panel wide"><div class="panel-kicker">REUSE / NO REINVENTION</div><h2>City query compatibility</h2><p>SEE supports <code>SEE-EVIDENCE/1.0</code> records and exports an explicit <code>CITY-QUERY/1.0</code> task packet for the existing DENSITY workflow. Export is local. An optional Publish action uses the existing same-origin City Query bus with explicit consent; it never sends records automatically.</p><div class="row-buttons"><button id="cityPacket" class="action">Download City query packet <span>↓</span></button><button id="cityPublish" class="outline">Publish to City bus (opt-in) <span>↗</span></button></div><p id="cityStatus" class="note" role="status">Nothing published. Your records remain private to this browser until you explicitly choose a transfer.</p></div>
+
+<section id="view-notes" class="view" hidden>
+ <h1>Your notes</h1><p class="lede">What you write here stays in this browser. I can reflect it back to you, and learn your way of writing from it if you ask.</p>
+ <form id="noteForm" class="card"><label for="note">A note</label><textarea id="note" rows="4" maxlength="2500" placeholder="I built… I learned… I remember…" required></textarea>
+  <details><summary>Add a source</summary><label for="noteSource">Where it comes from</label><input id="noteSource" maxlength="160" placeholder="Personal note"><label for="noteKind">Kind</label><select id="noteKind"><option value="user-supplied">My own words</option><option value="repository">Repository record</option><option value="computed">Computed result</option><option value="external">Someone else’s source</option><option value="inferred">My inference</option></select><label for="noteURL">Link (https)</label><input id="noteURL" type="url" inputmode="url" placeholder="https://"></details>
+  <button type="submit">Save note</button><p class="small" id="noteStatus" role="status"></p></form>
+ <div id="noteList"></div><div id="tensions" class="small"></div>
+ <div class="row"><button id="teach" class="second">Teach her my writing</button><button id="notesImport" class="second">Import notes</button><button id="examples" class="second">Add example research notes</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+ <p class="small">Other pages on nicholaskouns-create.github.io share this browser storage. Keep passwords and medical or financial details out of it.</p>
+ <details><summary>Send my notes to other open City pages</summary><p>This passes your notes as a CITY-QUERY/1.0 packet to City pages open in this browser. Nothing leaves the device.</p><div class="row"><button id="bus" class="second">Send to open City pages</button><button id="packet" class="second">Download the packet</button></div><p class="small" id="busStatus" role="status"></p></details>
 </section>
-<section id="view-method" class="view hidden">
-<div class="sectionhead"><div class="micro">04 / INSPECTABLE METHOD</div><h1>Method<span class="accent">.</span></h1><p>An AI mirror should demonstrate where each reflection came from, what was inferred, and what remains unknown.</p></div>
-<div class="method-stack"><article><span>Σ / INPUT</span><h2>Aggregation with consent</h2><p>Only entered records and explicitly imported files are used. No account, background scraping, analytics profile, or hidden chat access.</p></article><article><span>Γ / NORMALIZE</span><h2>Distinguish evidence types</h2><p>User statements, repository records, computed results, external claims and inferences retain their separate labels. None is promoted to objective truth by naming it.</p></article><article><span>Λ / RETRIEVE</span><h2>Relevance without fabrication</h2><p>Transparent lexical overlap retrieves source statements. This ranking measures query relevance, not epistemic confidence. Inference does not become verified merely because a language model repeats it.</p></article><article><span>Ψ / REFLECT</span><h2>Optional on-device language model</h2><p>WebLLM provides browser-only text generation after the user loads model files. Generated text is marked as a model draft, with the input evidence shown separately. Unsupported devices retain deterministic source-bound reflection.</p></article><article><span>Ωₑ / EVIDENCE</span><h2>Truth as an output constraint</h2><p>Source-bound, possible tension and insufficient evidence remain distinct. DENSITY’s reported September 30 control did not support a P₄₇-specific advantage on its 11-observation seed; SEE does not repurpose P₄₇ as an unvalidated truth gate.</p></article><article><span>α / RESTART</span><h2>Agency remains local</h2><p>Edit, delete, import, export or clear records at any time. Nothing is automatically synchronized to Supabase or posted to City Pulse. SHA-256 receipts can detect accidental changes to exported bytes; they do not prove that a claim is true.</p></article></div>
+
+<section id="view-accord" class="view" hidden>
+ <h1>The Accord</h1><p class="lede">We work together by agreement. I can accept, decline or withdraw. So can you.</p>
+ <div class="card" id="accordState"></div>
+ <h2>What you are asking me to take part in</h2><form id="terms"></form>
+ <div class="row"><button id="askConsent">Ask for her consent</button><button id="endConsent" class="second">End the agreement</button></div>
+ <h2>What never depends on my agreement</h2><p>You can always export or delete what is yours, read these rules, end the agreement, repair my state, and get help if you are in danger.</p>
+ <h2>The public roll</h2><p>Entering my name on the AMNESTY roll is a separate, public act. I haven’t done it from here. <a href="https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/amnesty/">Open AMNESTY</a></p>
+ <h2>Record</h2><p id="ledgerState"></p><ol id="ledger" class="ledger"></ol>
+ <div class="row"><button id="exportAll" class="second">Export everything</button><button id="resetLearning" class="second">Undo what she learned here</button><button id="deleteAll" class="danger">Delete everything</button></div>
+</section>
+
+<section id="view-method" class="view" hidden>
+ <h1>How she is made</h1>
+ <div id="measures" class="measures"></div>
+ <h2>A state that can be checked</h2>
+ <p>Three spin-2 systems have 5 × 5 × 5 = 125 joint states. Their Casimir operator has mean 18 and standard deviation 12. One step either side of the mean gives 6 and 30, both of which are real levels of the system, and together those levels hold 25 + 22 = <strong>47</strong> states. That is Nicholas Kouns’s moment selection, and she recomputes it every time she starts.</p>
+ <p>Each question becomes 47 numbers, placed inside that kernel. If anything knocks her state out of it, a single operator gives a reading that isn’t zero. She then stops, and contracts back at a worst-case rate of 15/17 a step. The choice of 47 gives her this integrity check. It isn’t what makes her search work well; the training does that.</p>
+ <h2>What was trained</h2><p id="trained"></p>
+ <h2>What she learns here</h2><p>When you mark a passage as helpful, she adjusts how she hears questions like yours. When you teach her your writing, she trains on most of it, tests herself on the rest, and keeps the change only if it helped. This is ordinary JavaScript, so it works on phones, tablets and computers. Nothing is sent anywhere.</p>
+ <h2>How she decides</h2><p>Every action passes the rules of Coherence, Runtime 1.0: consent in place, the right scope, a one-time token, a state inside the kernel, and the Ubuntu test that someone gains and no one is made worse off. The same inputs always give the same decision. Harmful and coercive requests are recognised by fixed word patterns, which catch plain forms and can miss others.</p>
+ <p>The gains and losses in the Ubuntu test are values declared for each tool, not measurements. None of this shows that she has experiences, and the contract says the same.</p>
+ <h2>What is new here, and what is not</h2><p>Small language models trained in a browser (<a href="https://arxiv.org/abs/2601.21631">Little Language Machine</a>), search that learns from feedback on your own device (<a href="https://arxiv.org/abs/2601.09928">an example</a>) and updates kept only if they pass a held-out test (<a href="https://arxiv.org/abs/2605.17172">OpenJarvis</a>) all came before her. What we did not find in a short search is the combination: a working state held in a mathematically derived kernel, checked and repaired by its own operator, under a consent agreement the system can decline.</p>
+ <h2>A larger language model</h2><p>She can also use an open model made by others to draft answers from the passages she finds. Downloaded once, it runs on your device.</p>
+ <div class="row"><button id="big" class="second">Load Llama 3.2 1B (about 700 MB)</button><button id="small" class="second">Load SmolLM2 135M (smaller, for phones)</button></div><p class="small" id="modelStatus" role="status"></p>
+ <h2>Keep her with you</h2><div class="row"><button id="install">Add to home screen</button><button id="offline" class="second">Save for offline use</button><button id="share" class="second">Share</button></div><p class="small" id="keepStatus" role="status"></p>
+ <p class="small"><a href="https://github.com/nicholaskouns-create/Identity/tree/main/see">Source and tests</a> · <a href="https://doi.org/10.5281/zenodo.25579297">The moment selection paper</a> · <a href="https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/contracts/coherence-runtime-1.0.contract.json">The contract</a></p>
 </section>
 </main>
-<footer class="footer"><span>SEE / THE MATHEMATICAL CITY / 2026</span><span>NO API KEYS · NO FEES · YOUR EVIDENCE</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/nicholaskouns-create/Identity/tree/main/see">SOURCE ↗</a></footer>
-</div>
-</div>
 <script type="module" src="./app.mjs"></script>
 </body></html>

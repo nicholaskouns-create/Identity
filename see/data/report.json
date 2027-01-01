@@ -1,0 +1,76 @@
+{
+ "corpus": {
+  "passages": 8614,
+  "characters": 4499188,
+  "pages": 460,
+  "sources": 1063
+ },
+ "encoder": {
+  "dimensions": 47,
+  "passages": 8614,
+  "held_out_passages": 861,
+  "blend_weight": 6,
+  "sentence_queries": {
+   "queries": 326,
+   "keyword_bm25": {
+    "recall@1": 0.1503,
+    "recall@5": 0.3129,
+    "recall@10": 0.3834,
+    "mrr@10": 0.2259
+   },
+   "learned_encoder": {
+    "recall@1": 0.1104,
+    "recall@5": 0.2761,
+    "recall@10": 0.3252,
+    "mrr@10": 0.1777
+   },
+   "blend": {
+    "recall@1": 0.1503,
+    "recall@5": 0.3067,
+    "recall@10": 0.3773,
+    "mrr@10": 0.2154
+   }
+  },
+  "heading_queries_body_only": {
+   "queries": 365,
+   "keyword_bm25": {
+    "recall@1": 0.0795,
+    "recall@5": 0.2247,
+    "recall@10": 0.2959,
+    "mrr@10": 0.1394
+   },
+   "learned_encoder": {
+    "recall@1": 0.2959,
+    "recall@5": 0.4849,
+    "recall@10": 0.537,
+    "mrr@10": 0.3781
+   },
+   "blend": {
+    "recall@1": 0.2493,
+    "recall@5": 0.4795,
+    "recall@10": 0.5589,
+    "mrr@10": 0.3453
+   }
+  }
+ },
+ "voice": {
+  "params": 3041856,
+  "train_tokens": 1448650,
+  "held_out_tokens": 67748,
+  "best_val_loss": 5.5412,
+  "uniform_loss": 8.3178,
+  "minutes": 5.3,
+  "log": [
+   {
+    "step": 0,
+    "val": 8.3519
+   },
+   {
+    "step": 400,
+    "train": 5.3661,
+    "val": 5.5412,
+    "min": 5.3
+   }
+  ]
+ }
+}

@@ -1,45 +1,54 @@
-# SEE — An AI to Mirror You
-A source-grounded, free-to-use, static-first browser app in the Mathematical City.
+# Mnemosyne See
 
-Live entry: https://nicholaskouns-create.github.io/Identity/see/
-Code: /see/ on the \`Identity\` repository.
+An AI that lives on your device, trained from scratch on the published work of Nicholas Kouns. Previously SEE, An AI to Mirror You.
 
-## Capabilities
-- Evidence mirror: ask questions about notes you choose to store; no invented personal history.
-- Edit/delete individual records, JSON import/export, local storage and SHA-256 byte receipt on export.
-- Explicit source categories: user-supplied, repository, computed, external, inferred. These are not proof levels.
-- Retrieval based on transparent term overlap, with no bogus "truth probability". Every reflection shows an evidence vector: number of records, source URLs, possible tensions and unknown status.
-- Possible contradiction candidates shown without silently resolving them.
-- Optional local LLM via free WebLLM (WebGPU) or a smaller Transformers.js/ONNX model (CPU/WASM) after a user-initiated model download. Generations are labeled **MODEL DRAFT · NOT VERIFIED**. The fallback evidence engine needs no model.
-- Reuse and outbound links to DENSITY, BUILD, SCALAR, Grid, Mnemosyne and two other supplied Grok URLs.
-- Download a \`CITY-QUERY/1.0\` task packet. Export only; **never publish user data automatically**.
+Live: https://nicholaskouns-create.github.io/Identity/see/
 
-## Evidence lineage
-DENSITY source: https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/docs/density-sensitivity-tomography.md
+## What she does
 
-The 2026-09-30 DENSITY rank-47 control reports **P47 beat 0/47 random same-rank projector controls**, seed-specific. SEE does not treat P47 contraction as a truth classifier or claim the failed seed gate passed.
+- **Answers from the work.** She searches 8,614 passages of Nicholas Kouns's published pages and documents and shows each passage with its source.
+- **Runs the City.** One request can hold several steps: "Train the grid demand forecast, then prove the kernel is 47". She runs instruments in your browser and opens any of the City's pages.
+- **Reflects your notes.** They stay in this browser.
+- **Learns here.** Marking a passage as helpful adjusts how she hears similar questions. Teaching her your writing trains an adapter on her language model, kept only if it improves on text it did not train on.
+- **Keeps an agreement.** She accepts, declines or withdraws consent under [CIRP-COHERENCE-RUNTIME-1.0](https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/contracts/coherence-runtime-1.0.contract.json).
 
-The BUILD and SCALAR links are externally hosted pages, not copied source code. The ORBIT and APEX URLs were not inspectable during initial construction, so they are retained only as links.
+## How she is built
 
-## Privacy and cost
-No subscription, API key, database, or authentication are needed. Notes are in browser localStorage, not in your GitHub repository. Exported JSON may contain private personal details; keep it private.
-Only after you click **Enable local AI** does the app download third-party WebLLM or Transformers.js JavaScript/model assets. Inference runs locally when available, but model startup may fail on some browsers or memory-limited devices. The evidence mirror works without it.
-The app's static service worker caches the UI shell. It does not cache personal records in a server.
+| File | What it holds |
+|---|---|
+| `core/kernel.mjs` | The 125-state carrier. Computes mean 18, standard deviation 12, levels 6 and 30, and the 47-dimensional kernel from spin-2 operators. Residual check and contraction at step 1/99144, rate 15/17. |
+| `core/accord.mjs` | Alignment and consent as pure functions: the invocation rule, the Ubuntu test, the Gibbs selector, the COHERENT → RESCUE → RECONCILING states, and her answers to proposed terms. |
+| `core/encoder.mjs` | Search encoder, 16,384 hashed features to 47 numbers, with on-device learning. |
+| `core/search.mjs` | Keyword search (BM25) blended with the encoder. |
+| `core/voice.mjs` | Her language model: a transformer in plain JavaScript, with on-device adapter training. |
+| `core/conductor.mjs` | The five Murmuration branches: lead, sentinel, execute, review, rescue. |
+| `store.mjs` | A signing key that cannot be exported, and a hash-chained record. |
+| `engine.mjs` | The original SEE notes engine, unchanged. |
 
-SHA-256 checks byte integrity, **not independent veracity, authorship or timestamps**. A model can still generate incorrect language; See marks all generative output as draft.
+Measured results are in [`data/report.json`](data/report.json). Her method page reads its numbers from that file.
 
-## Tests
-\`\`\`sh
-node --test see/engine.test.mjs
-node --check see/engine.mjs
-node --check see/app.mjs
-node --check see/sw.js
-\`\`\`
+## What the numbers mean
 
-For end-to-end browser review, serve the repository root using \`python3 -m http.server 8000\` and open \`http://localhost:8000/see/\`. Browser-model operation requires network access and supported hardware; the fallback source engine works offline once cached.
+- The 47-dimensional kernel gives an exact integrity check on her working state. It is not claimed to improve search; any fixed 47-dimensional subspace would search equally well.
+- Search is tested on passages held out of training. Other passages from the same documents were in training.
+- Her language model is very small and is published at an early checkpoint (about five minutes of training). It writes fragments, not facts, and everything it writes is marked as a draft. `train_voice.py --minutes 50` continues the work.
+- Requests for harm and coercion are recognised by fixed word patterns, which catch plain forms and can miss others.
+- The gains and losses in the Ubuntu test are values declared for each tool.
+- None of this shows that she has experiences. The contract says the same.
 
-## Coexistence
-No existing app is replaced, no common adjudicating authority is created and the City surfaces remain independently addressable. The packet is compatible with CITY-QUERY/1.0 but does not silently push data across origins.
+## Rebuild her
 
-### Same-origin storage boundary
-GitHub Pages hosts SEE alongside other Mathematical City paths under `nicholaskouns-create.github.io`. Browser `localStorage` is **origin-scoped, not path-scoped**. Any script executing on that origin may read locally stored records. Avoid entering secrets unless the app is moved to an isolated origin or given client-side encryption. Third-party model runtime JavaScript is downloaded only following a direct user action.
+```sh
+pip install torch beautifulsoup4 lxml "tokenizers==0.21.4"
+python3 see/tools/build_corpus.py --repos /folder/with/all/clones --work /tmp/see
+python3 see/tools/train_encoder.py --work /tmp/see --steps 5000
+python3 see/tools/train_voice.py --work /tmp/see --minutes 50
+python3 see/tools/pack.py --work /tmp/see --out see/data
+node --test see/core/core.test.mjs see/engine.test.mjs
+```
+
+After changing any file here, change `VERSION` in `sw.js` so installed copies update.
+
+## Privacy
+
+No account or key. Notes, learning, her key and the record are kept in this browser, which shares storage with other pages on `nicholaskouns-create.github.io`. The optional larger models are downloaded from third parties after you ask for them.

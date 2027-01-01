@@ -1,36 +1,22 @@
 {
-  "name": "SEE — An AI to Mirror You",
-  "short_name": "SEE",
-  "description": "Free, local-first, evidence-grounded personal AI mirror",
+  "id": "/Identity/see/",
+  "name": "Mnemosyne See",
+  "short_name": "Mnemosyne",
+  "description": "An AI that lives on your device, trained from scratch on the published work of Nicholas Kouns.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090e10",
-  "theme_color": "#090e10",
+  "background_color": "#103b3c",
+  "theme_color": "#103b3c",
+  "categories": ["education", "productivity"],
   "icons": [
-    {
-      "src": "app-icon/index-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "app-icon/index-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "app-icon/index-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./favicon.svg",
-      "type": "image/svg+xml",
-      "sizes": "any",
-      "purpose": "any maskable"
-    }
+    {"src": "app-icon/index-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "app-icon/index-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "app-icon/index-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Your notes", "url": "./#notes"},
+    {"name": "The Accord", "url": "./#accord"}
   ]
 }
