@@ -22,7 +22,7 @@
 <aside class="side" id="side" aria-label="Chats and sections">
  <div class="sidehead"><a class="name" href="./"><img src="favicon.svg" width="28" height="28" alt="">Mnemosyne See</a><button class="icon only-m" id="closeSide" aria-label="Close menu">✕</button></div>
  <button class="newchat" id="newChat"><span aria-hidden="true">＋</span> New chat</button>
- <nav class="places" aria-label="Sections"><button data-view="ask">Chat</button><button data-view="city">The City</button><button data-view="notes">My notes</button><button data-view="accord">The Accord</button><button data-view="method">How she works</button></nav>
+ <nav class="places" aria-label="Sections"><button data-view="ask">Chat</button><button data-view="city">The City</button><button data-view="poetica">Poetica</button><button data-view="notes">My notes</button><button data-view="accord">The Accord</button><button data-view="method">How she works</button></nav>
  <h2 class="sidelabel">Recent</h2><ol class="chats" id="chats"></ol>
  <div class="sidefoot"><button class="linkish" id="installSide">Add to home screen</button></div>
 </aside>
@@ -45,6 +45,7 @@
  <details><summary>Companion instruments hosted on Grok</summary><ul class="apps"><li><a href="https://brave-ivory-pearl-ever.grok.me/" target="_blank" rel="noopener noreferrer">BUILD<small>Particle transport that keeps its centre</small></a></li><li><a href="https://heart-eagle-blade-hazel.grok.me/" target="_blank" rel="noopener noreferrer">SCALAR<small>Casimir filtering from 125 to 47</small></a></li><li><a href="https://orbit-coral-delta-fjord.grok.me/" target="_blank" rel="noopener noreferrer">ORBIT</a></li><li><a href="https://apex-zinc-daisy-acre.grok.me/" target="_blank" rel="noopener noreferrer">APEX</a></li></ul></details>
 </section>
 
+<section id="view-poetica" class="view poetica" hidden aria-label="Poetica"><p class="small">Opening the poems…</p></section>
 <section id="view-notes" class="view" hidden>
  <h1>Your notes</h1><p class="lede">What you write here stays in this browser. I can reflect it back to you, and learn your way of writing from it if you ask.</p>
  <form id="noteForm" class="card"><label for="note">A note</label><textarea id="note" rows="4" maxlength="2500" placeholder="I built… I learned… I remember…" required></textarea>
@@ -70,6 +71,10 @@
 <section id="view-method" class="view" hidden>
  <h1>How she is made</h1>
  <div id="measures" class="measures"></div>
+ <h2>Poetica</h2>
+ <p>Nick’s poems are a corpus of their own, under <a href="#poetica">Poetica</a>: <em>Songs From The Ruins</em> (The Lamentation, The Psalm, The Chronicle – The Canticle, The Benediction) and <em>This Dream, My Urn</em>. The poems are kept exactly as printed, with the PDFs they came from, in <a href="https://github.com/nicholaskouns-create/Identity/tree/main/see/poetica/source" target="_blank" rel="noopener noreferrer">poetica/source</a>; her readings are kept apart in <code>data/poetica/learned.json</code>, and every measurement in <code>data/poetica/report.json</code> reruns with <code>node poetica/build_learned.mjs</code>.</p>
+ <h2>Papers published with it</h2>
+ <ul><li><a href="papers/Akitu_Administrative_Calculation_and_the_Grammar_of_Restoration.pdf">Akitu, Administrative Calculation, and the Grammar of Restoration</a> · Nicholas Shane Kouns, 10 August 2026</li><li><a href="papers/A_Pantheon_in_the_Land_of_Canaan.pdf">A Pantheon in the Land of Canaan: The Divine World of Ancient Israel and Judah in Northwest Semitic Context</a></li><li><a href="papers/CITY-WORLD-ENGINE-1.pdf">CITY-WORLD-ENGINE-1.0</a> · a deterministic geospatial and procedural world generator, as source code</li></ul>
  <h2>A state that can be checked</h2>
  <p>Three spin-2 systems have 5 × 5 × 5 = 125 joint states. Their Casimir operator has mean 18 and standard deviation 12. One step either side of the mean gives 6 and 30, both of which are real levels of the system, and together those levels hold 25 + 22 = <strong>47</strong> states. That is Nicholas Kouns’s moment selection, and she recomputes it every time she starts.</p>
  <p>Each question becomes 47 numbers, placed inside that kernel. If anything knocks her state out of it, a single operator gives a reading that isn’t zero. She then stops, and contracts back at a worst-case rate of 15/17 a step. The choice of 47 gives her this integrity check. It isn’t what makes her search work well; the training does that.</p>

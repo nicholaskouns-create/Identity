@@ -4,6 +4,7 @@ import {readFile} from "node:fs/promises";
 import * as k from "./kernel.mjs";
 import {gate,certify} from "./gate.mjs";
 import * as A from "./accord.mjs";
+import * as PO from "./poetica.mjs";
 import {crc,feats,dot} from "./encoder.mjs";
 import {Library} from "./search.mjs";
 import {Voice} from "./voice.mjs";
@@ -47,3 +48,14 @@ test("the Ωₑ gate: the certificate bound (15/17)ⁿ‖x−Px‖ holds at ever
  for(let t=0;t<5;t++){const x=Float64Array.from({length:125},rnd);for(const n of [1,2,5,20,80]){const c=certify(x,n);assert.ok(c.holds,"bound at n="+n);assert.ok(c.residual>.5*c.bound,"the bound is not loose");}}
  const rt=A.createRuntime(),base=rt.vector.slice(),v=base.slice();v[3]=NaN;A.observe(rt,v);A.rescue(rt);assert.equal(rt.state,"COHERENT");assert.ok(rt.vector.every((x,i)=>x===base[i]),"a non-finite state returns to the last state in the kernel");
  const g=gate(Float64Array.from({length:125},rnd));assert.ok(g.pass&&g.certificate.holds&&g.certificate.rank===47);});
+
+test("Poetica keeps the poems exactly as printed, and its readings apart",async()=>{
+ const S=JSON.parse(await readFile(new URL("../data/poetica/source.json",import.meta.url))),Lr=JSON.parse(await readFile(new URL("../data/poetica/learned.json",import.meta.url))),U=PO.units(S);
+ const {createHash}=await import("node:crypto");for(const p of U.poems)assert.equal(createHash("sha256").update(p.text).digest("hex"),p.sha256,"poem text unchanged: "+p.id);
+ const n=b=>U.poems.filter(p=>p.book===b&&p.ordinal>0).length;assert.deepEqual([n("lamentation"),n("psalm"),n("canticle"),n("benediction"),n("urn")],[60,50,45,10,100]);
+ const w=U.byId.get("sfr.lamentation.01");assert.equal(w.stanzas[0][0],"Each breath shudders—");assert.equal(w.stanzas.length,7);assert.equal(w.stanzas.at(-1).at(-1),"that fills the rest.");
+ assert.ok(!JSON.stringify(Lr).includes("Each breath shudders—\nthe kind of air"),"learned readings do not carry a second copy of the poems");
+ const E=PO.metaphors(U);assert.ok(E.some(e=>e.source==="author"&&e.from==="breath"&&e.to==="witness"));assert.ok(E.filter(e=>e.source==="machine").every(e=>typeof e.line==="string"&&e.line.length));
+ for(const s of U.stanzas.slice(0,80)){const k=PO.survives(PO.carrier(s.text)).kept;assert.ok(k>=0&&k<=1+1e-12);}
+ const st=new Map([["a",.6],["b",.3],["c",.1]]),ed=[{a:"a",b:"b",weight:.8},{a:"b",b:"c",weight:.5}],r=PO.spectral(st,ed,{steps:500,keep:.2}),v=[...r.state.values()];assert.ok(Math.abs(v.reduce((x,y)=>x+y,0)-1)<1e-9&&Math.min(...v)>=0);assert.ok(r.state.get("a")>r.state.get("b")&&r.state.get("b")>r.state.get("c"),"anchored contraction keeps the ranking");
+ const f=PO.structure(U,"urn.001");assert.ok(f[0].roles.includes("Σ"));});

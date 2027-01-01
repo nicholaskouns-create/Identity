@@ -1,0 +1,391 @@
+{
+ "title_unpacking": {
+  "poems": 266,
+  "stanzas_with_own_title_word": 0.6882,
+  "with_another_poems_title_word": 0.0934,
+  "note": "Share of a poem’s stanzas that use a content word of its title, against the same share for the title of a poem seven places on."
+ },
+ "structure": {
+  "lamentation": {
+   "poems": 60,
+   "resolve": 17,
+   "reopen": 10,
+   "turns": 7
+  },
+  "psalm": {
+   "poems": 51,
+   "resolve": 2,
+   "reopen": 11,
+   "turns": 1
+  },
+  "canticle": {
+   "poems": 45,
+   "resolve": 4,
+   "reopen": 3,
+   "turns": 2
+  },
+  "benediction": {
+   "poems": 10,
+   "resolve": 0,
+   "reopen": 3,
+   "turns": 0
+  },
+  "urn": {
+   "poems": 100,
+   "resolve": 61,
+   "reopen": 19,
+   "turns": 104
+  }
+ },
+ "arcs": {
+  "lamentation": {
+   "light": [
+    0.0267,
+    0.0207,
+    0.0281
+   ],
+   "dark": [
+    0.0306,
+    0.0215,
+    0.0283
+   ],
+   "loss": [
+    0.0225,
+    0.0136,
+    0.0346
+   ],
+   "holding": [
+    0.0596,
+    0.0547,
+    0.0507
+   ],
+   "motion": [
+    0.0367,
+    0.037,
+    0.0132
+   ],
+   "breath": [
+    0.0415,
+    0.0269,
+    0.0496
+   ],
+   "silence": [
+    0.0465,
+    0.0602,
+    0.0556
+   ]
+  },
+  "psalm": {
+   "light": [
+    0.0666,
+    0.0864,
+    0.0841
+   ],
+   "dark": [
+    0.0328,
+    0.0312,
+    0.0321
+   ],
+   "loss": [
+    0.0425,
+    0.0136,
+    0.0066
+   ],
+   "holding": [
+    0.0655,
+    0.0602,
+    0.0654
+   ],
+   "motion": [
+    0.0484,
+    0.0396,
+    0.0368
+   ],
+   "breath": [
+    0.0249,
+    0.0245,
+    0.0318
+   ],
+   "silence": [
+    0.0368,
+    0.0341,
+    0.0345
+   ]
+  },
+  "canticle": {
+   "light": [
+    0.0211,
+    0.0225,
+    0.0304
+   ],
+   "dark": [
+    0.0243,
+    0.0137,
+    0.0261
+   ],
+   "loss": [
+    0.0088,
+    0.006,
+    0.0028
+   ],
+   "holding": [
+    0.0255,
+    0.0188,
+    0.0291
+   ],
+   "motion": [
+    0.0037,
+    0.0121,
+    0.0132
+   ],
+   "breath": [
+    0.0099,
+    0.0091,
+    0.014
+   ],
+   "silence": [
+    0.028,
+    0.0147,
+    0.0304
+   ]
+  },
+  "benediction": {
+   "light": [
+    0.037,
+    0.0625,
+    0.0278
+   ],
+   "dark": [
+    0,
+    0.0417,
+    0.0139
+   ],
+   "loss": [
+    0,
+    0,
+    0
+   ],
+   "holding": [
+    0.0664,
+    0.1369,
+    0
+   ],
+   "motion": [
+    0.063,
+    0.0417,
+    0.049
+   ],
+   "breath": [
+    0.0185,
+    0,
+    0.0139
+   ],
+   "silence": [
+    0.0849,
+    0,
+    0.0286
+   ]
+  },
+  "urn": {
+   "light": [
+    0.0193,
+    0.0199,
+    0.0343
+   ],
+   "dark": [
+    0.0167,
+    0.0249,
+    0.0216
+   ],
+   "loss": [
+    0.0255,
+    0.0264,
+    0.0103
+   ],
+   "holding": [
+    0.0443,
+    0.0419,
+    0.0349
+   ],
+   "motion": [
+    0.0562,
+    0.0326,
+    0.049
+   ],
+   "breath": [
+    0.0362,
+    0.0308,
+    0.0182
+   ],
+   "silence": [
+    0.0495,
+    0.0643,
+    0.0542
+   ]
+  }
+ },
+ "heldout_book": {
+  "train": 220,
+  "test": 46,
+  "encoder_centroid": 0.7391,
+  "word_counts": 0.8261,
+  "majority_guess": 0.3696
+ },
+ "heldout_stanza": {
+  "encoder": {
+   "top1": 0.1678,
+   "chance": 0.0217,
+   "queries": 149
+  },
+  "carrier_125": {
+   "top1": 0.047,
+   "chance": 0.0217,
+   "queries": 149
+  },
+  "E47_projection": {
+   "top1": 0.0201,
+   "chance": 0.0217,
+   "queries": 149
+  },
+  "outside_E47": {
+   "top1": 0.0671,
+   "chance": 0.0217,
+   "queries": 149
+  }
+ },
+ "heldout_motifs": {
+  "motifs_from_training": [
+   "still",
+   "find",
+   "hold",
+   "quiet",
+   "light",
+   "breath",
+   "shadow",
+   "silence",
+   "weight",
+   "space",
+   "step",
+   "reminder"
+  ],
+  "held_out_poems_with_a_motif": 1,
+  "motifs_per_held_out_poem": 6.8043,
+  "words_ranked_101_130_per_poem": 2.2609
+ },
+ "e47": {
+  "encoding": "stanza x ∈ ℝ¹²⁵: each content word w adds idf(w) at index crc(\"p\"+w) mod 125 of the product basis |m₁,m₂,m₃⟩; P = projector onto E₄₇ = ker (C−6)(C−30)",
+  "stanzas": 924,
+  "mean_share_kept": 0.3637,
+  "sd": 0.0763,
+  "min": 0,
+  "max": 0.6667,
+  "motif_words": [
+   {
+    "word": "still",
+    "slot": 41,
+    "kept": 0.5683
+   },
+   {
+    "word": "quiet",
+    "slot": 107,
+    "kept": 0.3238
+   },
+   {
+    "word": "find",
+    "slot": 110,
+    "kept": 0.3333
+   },
+   {
+    "word": "hold",
+    "slot": 10,
+    "kept": 0.4
+   },
+   {
+    "word": "light",
+    "slot": 47,
+    "kept": 0.3238
+   },
+   {
+    "word": "breath",
+    "slot": 104,
+    "kept": 0.5778
+   },
+   {
+    "word": "shadow",
+    "slot": 40,
+    "kept": 0.473
+   },
+   {
+    "word": "silence",
+    "slot": 48,
+    "kept": 0.473
+   },
+   {
+    "word": "weight",
+    "slot": 69,
+    "kept": 0.2667
+   },
+   {
+    "word": "space",
+    "slot": 64,
+    "kept": 0.4857
+   },
+   {
+    "word": "never",
+    "slot": 78,
+    "kept": 0.2857
+   },
+   {
+    "word": "step",
+    "slot": 122,
+    "kept": 0.4
+   }
+  ],
+  "note": "A word’s share depends only on the basis state it hashes to; the hash is arbitrary, so projection keeps or drops words for reasons unrelated to their meaning. The stanza test above shows what that costs."
+ },
+ "persistence": {
+  "relations": "the 60 closest pairs of poems from different books, in her 47-d space",
+  "paraphrase": {
+   "kept": 14,
+   "of": 60,
+   "method": "every word Targem renders from the same original as another English word is swapped for it"
+  },
+  "translation": {
+   "kept": 7,
+   "of": 60,
+   "method": "words replaced by their Targem Aramaic/Hebrew equivalent where one exists, then embedded"
+  },
+  "translation_original_space": {
+   "kept": 7,
+   "of": 60,
+   "method": "poems as bags of Targem originals, cosine; top 60 compared"
+  },
+  "context_first_stanza_only": {
+   "kept": 7,
+   "of": 60
+  },
+  "context_without_title": {
+   "kept": 42,
+   "of": 60
+  },
+  "spectral": {
+   "motifs": 50,
+   "edges": 609,
+   "top10_kept_anchored": 10,
+   "top10_kept_unanchored_2000_steps": 0,
+   "epsilon": 0.0203
+  },
+  "survives_paraphrase_translation_and_first_stanza": []
+ },
+ "counts": {
+  "poems": 266,
+  "stanzas": 924,
+  "lines": 4911,
+  "motifs": 80,
+  "metaphor_lines": 443,
+  "metaphor_pairs": 419,
+  "author_title_equations": 160,
+  "poems_with_credential": 165,
+  "motifs_with_art": 151
+ }
+}
