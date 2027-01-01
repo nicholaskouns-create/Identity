@@ -6,7 +6,8 @@ Live: https://nicholaskouns-create.github.io/Identity/see/
 
 ## What she does
 
-- **Answers from the work.** She searches 8,614 passages of Nicholas Kouns's published pages and documents and shows each passage with its source.
+- **Answers like a chat app.** A short answer quoted from the passages found, with numbered citations, and the sources underneath. Conversations are saved in this browser.
+- **Answers from the work.** She searches the text of the site's published pages, documents and datasets (see `data/report.json` for the count) and shows each passage with its source.
 - **Runs the City.** One request can hold several steps: "Train the grid demand forecast, then prove the kernel is 47". She runs instruments in your browser and opens any of the City's pages.
 - **Reflects your notes.** They stay in this browser.
 - **Learns here.** Marking a passage as helpful adjusts how she hears similar questions. Teaching her your writing trains an adapter on her language model, kept only if it improves on text it did not train on.

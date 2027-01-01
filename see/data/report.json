@@ -1,55 +1,55 @@
 {
  "corpus": {
-  "passages": 8614,
-  "characters": 4499188,
+  "passages": 29486,
+  "characters": 8285486,
   "pages": 460,
-  "sources": 1063
+  "sources": 1380
  },
  "encoder": {
   "dimensions": 47,
-  "passages": 8614,
-  "held_out_passages": 861,
-  "blend_weight": 6,
+  "passages": 29486,
+  "held_out_passages": 2948,
+  "blend_weight": 2,
   "sentence_queries": {
-   "queries": 326,
+   "queries": 768,
    "keyword_bm25": {
-    "recall@1": 0.1503,
-    "recall@5": 0.3129,
-    "recall@10": 0.3834,
-    "mrr@10": 0.2259
+    "recall@1": 0.1133,
+    "recall@5": 0.2018,
+    "recall@10": 0.2474,
+    "mrr@10": 0.1517
    },
    "learned_encoder": {
-    "recall@1": 0.1104,
-    "recall@5": 0.2761,
-    "recall@10": 0.3252,
-    "mrr@10": 0.1777
+    "recall@1": 0.0664,
+    "recall@5": 0.1732,
+    "recall@10": 0.2253,
+    "mrr@10": 0.1101
    },
    "blend": {
-    "recall@1": 0.1503,
-    "recall@5": 0.3067,
-    "recall@10": 0.3773,
-    "mrr@10": 0.2154
+    "recall@1": 0.1146,
+    "recall@5": 0.2161,
+    "recall@10": 0.2865,
+    "mrr@10": 0.1585
    }
   },
   "heading_queries_body_only": {
-   "queries": 365,
+   "queries": 1100,
    "keyword_bm25": {
-    "recall@1": 0.0795,
-    "recall@5": 0.2247,
-    "recall@10": 0.2959,
-    "mrr@10": 0.1394
+    "recall@1": 0.4264,
+    "recall@5": 0.5145,
+    "recall@10": 0.54,
+    "mrr@10": 0.4626
    },
    "learned_encoder": {
-    "recall@1": 0.2959,
-    "recall@5": 0.4849,
-    "recall@10": 0.537,
-    "mrr@10": 0.3781
+    "recall@1": 0.3518,
+    "recall@5": 0.5255,
+    "recall@10": 0.5936,
+    "mrr@10": 0.4252
    },
    "blend": {
-    "recall@1": 0.2493,
-    "recall@5": 0.4795,
-    "recall@10": 0.5589,
-    "mrr@10": 0.3453
+    "recall@1": 0.4227,
+    "recall@5": 0.5618,
+    "recall@10": 0.6227,
+    "mrr@10": 0.4824
    }
   }
  },

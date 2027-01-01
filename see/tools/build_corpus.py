@@ -59,6 +59,23 @@ def md(p):
     if buf: secs.append((head, buf))
     title = title or p.stem.replace("_", " ").replace("-", " ")
     return title, "", [(h or title, clean(" ".join(b))) for h, b in secs]
+NAMEK = ("name", "title", "label", "place", "heading", "term", "subject", "id")
+def dataset(p):
+    """Readable text in a published JSON dataset: one passage per record that carries prose."""
+    try: d = json.loads(p.read_text("utf-8"))
+    except Exception: return None, []
+    out = []
+    def walk(o, ctx):
+        if isinstance(o, dict):
+            head = next((clean(o[k]) for k in NAMEK if isinstance(o.get(k), str) and 0 < len(o[k]) < 140), ctx)
+            txt = [clean(v) for v in o.values() if isinstance(v, str) and len(v) >= 40 and " " in v and not re.match(r"^(https?:|data:)", v)]
+            if txt: out.append((head, " ".join(txt)))
+            for v in o.values():
+                if isinstance(v, (dict, list)): walk(v, head)
+        elif isinstance(o, list):
+            for v in o: walk(v, ctx)
+    walk(d, p.stem.replace("-", " ").replace("_", " "))
+    return p.stem.replace("-", " ").replace("_", " "), out
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--repos", required=True); a.add_argument("--work", required=True); a = a.parse_args()
     W = Path(a.work); W.mkdir(parents=True, exist_ok=True); seen, rows, apps = set(), [], []
@@ -67,6 +84,19 @@ def main():
         if not root.is_dir(): continue
         for p in sorted(root.rglob("*")):
             rel = p.relative_to(root).as_posix()
+            if p.suffix == ".json" and site is not None and (not site[0] or rel.startswith(site[0] + "/")) and not SKIP.search(rel) and "assets/share" not in rel and p.stat().st_size < 20e6:
+                sub = rel[len(site[0]) + 1:] if site[0] else rel
+                title, secs = dataset(p)
+                if secs: title = (title + " · dataset")[:140]; url = BASE + site[1] + sub
+                if "/geographia/places-" in url: url, title = BASE + "Kiliani/geographia/", "Geographia Sacra · places"
+                for h, t in secs:
+                    for w in split(t.split()):
+                        x = " ".join(w)
+                        if len(x) < 60 or not english(x): continue
+                        k = hashlib.sha1(re.sub(r"\W+", "", x.lower()).encode()).hexdigest()
+                        if k in seen: continue
+                        seen.add(k); rows.append({"u": url, "t": title, "h": (h or title)[:140], "x": x, "r": repo, "p": 2})
+                continue
             if p.suffix not in (".html", ".md") or SKIP.search(rel) or not p.is_file() or p.stat().st_size > 3e6: continue
             page = p.suffix == ".html"
             if page:

@@ -5,6 +5,7 @@ import {words} from "./core/encoder.mjs";
 import {lower} from "./core/kernel.mjs";
 import {Conductor,lead} from "./core/conductor.mjs";
 import {mount} from "./iris.mjs";
+import {answer} from "./core/answer.mjs";
 import * as store from "./store.mjs";
 const $=id=>document.getElementById(id),el=(t,c="",x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;};
 const ORIGIN="https://nicholaskouns-create.github.io",NAME="Mnemosyne See",STORAGE="SEE_RECORDS_V1",DAY=864e5;
@@ -13,7 +14,10 @@ const say=t=>{$("status").textContent=t;};
 const look=mount($("iris"),()=>({q:lower(runtime.vector),ok:runtime.state==="COHERENT"}));
 const save=(name,data)=>{const u=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=el("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);};
 const link=(url,text)=>{const a=el("a","",text);a.href=url;if(!url.startsWith(ORIGIN)){a.target="_blank";a.rel="noopener noreferrer";}return a;};
-function view(v){if(!$("view-"+v))v="ask";document.querySelectorAll(".view").forEach(n=>n.hidden=n.id!=="view-"+v);document.querySelectorAll("[data-view]").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));history.replaceState(null,"","#"+v);if(v==="accord")showAccord();if(v==="ask")look();scrollTo(0,v==="ask"&&$("thread").children.length?document.body.scrollHeight:0);}
+const TITLES={ask:"Mnemosyne See",city:"The City",notes:"My notes",accord:"The Accord",method:"How she works"};
+const side=o=>{$("side").classList.toggle("open",o);$("scrim").hidden=!o;$("openSide").setAttribute("aria-expanded",o);if(o)$("newChat").focus();};
+$("openSide").onclick=()=>side(true);$("closeSide").onclick=$("scrim").onclick=()=>side(false);addEventListener("keydown",e=>{if(e.key==="Escape")side(false);});
+function view(v){if(!$("view-"+v))v="ask";side(false);$("topTitle").textContent=TITLES[v];document.querySelectorAll(".view").forEach(n=>n.hidden=n.id!=="view-"+v);document.querySelectorAll("[data-view]").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));history.replaceState(null,"","#"+v);if(v==="accord")showAccord();if(v==="ask")look();scrollTo(0,v==="ask"&&$("thread").children.length?document.body.scrollHeight:0);}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
 
 // ---- her language model, in its own thread ----
@@ -49,18 +53,30 @@ $("endConsent").onclick=async()=>{await endConsent("person");showAccord();ready(
 // ---- answering ----
 function quote(text,q){const b=el("blockquote"),W=new Set(words(q).filter(w=>w.length>2));let t=text;if(t.length>520){const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t];let best=0,at=0;parts.forEach((p,i)=>{const s=words(p).filter(w=>W.has(w)).length;if(s>best){best=s;at=i;}});t="";for(let i=Math.max(0,at-1);i<parts.length&&t.length<420;i++)t+=parts[i];t=(at>1?"… ":"")+t.trim()+" …";if(t.length>640)t=t.slice(0,620)+" …";}
  for(const p of t.split(/([\p{L}\p{N}]+)/u))b.append(W.has(p.toLowerCase())?el("mark","",p):p);return b;}
-function passages(box,r,q){
- const rows=r.hits.map(h=>{const d=el("div","hit");d.append(quote(h.text,q));const s=el("div","src");s.append(link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=async()=>{if(!consent?.scopes.includes("learn-on-this-device")||consent.status!=="active"){b.textContent="Learning is not in our agreement";return;}b.disabled=true;const good=library.vector(h.i),others=r.hits.filter(x=>x.i!==h.i).map(x=>library.vector(x.i));for(let i=0;i<8;i++)library.enc.learn(q,good,others);await store.put("hearing",library.enc.save());await store.record({event:"learned",from:"a passage you found helpful",passage:h.url});b.textContent="Thank you. I’ve learned from that.";};s.append(b);d.append(s);return d;});
- box.append(...rows.slice(0,3));if(rows.length>3){const m=el("details"),s=el("summary","","More passages");m.append(s,...rows.slice(3));box.append(m);}
+let hitSeq=0;
+function helped(h,r,q,btn){return async()=>{if(consent?.status!=="active"||!consent.scopes.includes("learn-on-this-device")){btn.title="Learning is not in our agreement";btn.textContent="Not in our agreement";return;}btn.disabled=true;const good=library.vector(h.i),others=r.hits.filter(x=>x.i!==h.i).map(x=>library.vector(x.i));for(let i=0;i<8;i++)library.enc.learn(q,good,others);await store.put("hearing",library.enc.save());await store.record({event:"learned",from:"a passage you found helpful",passage:h.url});btn.setAttribute("aria-pressed","true");btn.textContent="Learned";};}
+function reveal(node,parts){const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=0;const words=parts.flatMap(p=>typeof p==="string"?p.split(/(?<=\s)/):[p]);if(still){node.append(...words);return Promise.resolve();}return new Promise(y=>{const t=setInterval(()=>{for(let k=0;k<3&&i<words.length;k++)node.append(words[i++]);if(i>=words.length){clearInterval(t);y();}},16);});}
+async function passages(box,r,q){
+ const ids=r.hits.map(()=>"h"+(++hitSeq)),g=answer(q,r.hits);
+ if(g){const p=el("p","gist"),parts=[];g.forEach((x,k)=>{parts.push((k?" ":"")+"“"+x.text+"”");const sup=el("sup"),a=el("a","",String(x.cite));a.href="#"+ids[x.cite-1];a.onclick=e=>{e.preventDefault();const d=box.querySelector("details.sources");if(d)d.open=true;document.getElementById(ids[x.cite-1])?.scrollIntoView({block:"center"});};sup.append(a);parts.push(sup);});box.append(p);await reveal(p,parts);}
+ else box.append(el("p","gist","I found these passages, but none answers that directly."));
+ const d=el("details","sources"),sm=el("summary","","Sources · "+r.hits.length);d.append(sm);d.open=!g;
+ r.hits.forEach((h,n)=>{const x=el("div","hit");x.id=ids[n];x.append(quote(h.text,q));const s=el("div","src"),t=el("span");t.append(el("span","num",String(n+1)),link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=helped(h,r,q,b);s.append(t,b);x.append(s);d.append(x);});
+ box.append(d);
+ const acts=el("div","acts"),cp=el("button","","Copy"),up=el("button","","👍"),dn=el("button","","👎");cp.title="Copy the answer";up.title="Good answer";dn.title="Bad answer";up.setAttribute("aria-label","Good answer");dn.setAttribute("aria-label","Bad answer");
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText((g?g.map(x=>"“"+x.text+"” ["+x.cite+"]").join(" ")+"\n\n":"")+r.hits.map((h,n)=>"["+(n+1)+"] "+h.title+" "+h.url).join("\n"));cp.textContent="Copied";}catch{cp.textContent="Copy failed";}};
+ if(g){const best=r.hits[g[0].cite-1];up.onclick=async()=>{await helped(best,r,q,up)();up.textContent="👍";};}else up.onclick=()=>up.setAttribute("aria-pressed","true");
+ dn.onclick=async()=>{dn.setAttribute("aria-pressed","true");d.open=true;await store.record({event:"declined",kind:"answer marked unhelpful"});};
+ acts.append(cp,up,dn);box.append(acts);
 }
 const TOOL={search:"From the published work",open:"Opening",forecast:"Grid demand forecast",filter:"Signal Garden",kernel:"The kernel",reflect:"From your notes",compose:"A draft in her own words",learn:"Learning your writing"};
 const WHY=r=>r.startsWith("scope_not_consented")?"That isn’t in our agreement. You can ask for it under Accord.":r.startsWith("consent_withdrawn")?"I’ve stepped back, so I’m not acting on requests now. You can ask for my consent again under Accord.":r.startsWith("consent")?"We have no agreement in place. You can ask for my consent under Accord.":r.startsWith("state")?"My state is outside the kernel, so I’ve stopped.":r==="needs_explicit_yes"?"I need a clear yes for that.":null;
-async function show(box,s){
- const d=el("div","step");d.append(el("h3","",s.decision.decision==="REFUSE"?"Not run":TOOL[s.tool]||s.tool));box.append(d);
+async function show(box,s,solo){
+ const d=el("div","step");if(!(solo&&s.tool==="search"&&s.decision.decision==="ALLOW"))d.append(el("h3","",s.decision.decision==="REFUSE"?"Not run":TOOL[s.tool]||s.tool));box.append(d);
  if(s.decision.decision==="REFUSE"){d.append(el("p","",s.decision.reasons.map(WHY).find(Boolean)||"I can’t do that: "+s.decision.reasons.join(", ")));return;}
  const r=s.result;if(s.rerouted&&r)d.append(el("p","small","I don’t know a page by that name, so I searched."));
  if(s.failed){d.append(el("p","","That didn’t run: "+s.failed+"."+(r?" Here is what I have on it instead.":"")));if(!r)return;}
- if(r.kind==="passages"){if(engine&&r.hits.length)await draftAnswer(d,s.text,r.hits);if(!r.matched)d.append(el("p","small","None of those words appear in the corpus. These are the nearest in meaning, and may not be what you want."));passages(d,r,s.text);}
+ if(r.kind==="passages"){if(engine&&r.hits.length)await draftAnswer(d,s.text,r.hits);if(!r.matched)d.append(el("p","small","None of those words appear in her library. These are the nearest in meaning, and may not be what you want."));await passages(d,r,s.text);}
  if(r.kind==="open"){d.append(el("p","",r.app.t));const row=el("div","row"),go=el("button","","Open it here");go.onclick=()=>stage(r.app);row.append(go,link(r.app.u,"Go to the page"));row.style.alignItems="center";d.append(row);if(r.others.length){const p=el("p","small","Or: ");r.others.forEach((o,i)=>p.append(i?" · ":"",link(o.u,o.t)));d.append(p);}}
  if(r.kind==="metrics"){d.append(el("p","",r.title));const t=el("table");for(const[a,b]of r.rows){const tr=t.insertRow();tr.insertCell().textContent=a;tr.insertCell().textContent=b;}d.append(t);if(r.note)d.append(el("p","small",r.note));const p=el("p","small");p.append(link(r.source,"See the instrument"));d.append(p);}
  if(r.kind==="notes"){if(!r.total)d.append(el("p","","You haven’t given me any notes yet. Add one under Notes."));else if(!r.hits.length)d.append(el("p","","Nothing in your "+r.total+" notes speaks to that."));for(const h of r.hits){const q=el("div","hit");q.append(quote(h.record.statement,s.text),el("p","small",h.record.source+(h.record.kind==="inferred"?" (your inference)":"")));d.append(q);}const x=tensions(r.hits.map(h=>h.record));if(x.length)d.append(el("p","small","Two of these may disagree with each other. Worth a second look."));}
@@ -69,21 +85,27 @@ async function show(box,s){
 }
 const learnedText=r=>r.kept?"I trained on "+r.trained_tokens+" pieces of your writing and tested on "+r.held_out_tokens+" I hadn’t trained on. My error there fell from "+r.before.toFixed(2)+" to "+r.after.toFixed(2)+", so I kept the change.":"I trained on your notes, but did no better on the part I held back, so I kept my old weights. More writing would help.";
 async function draftAnswer(d,q,hits){const p=el("div","draft","Reading the passages…");d.append(p);try{const o=await engine.chat.completions.create({max_tokens:260,temperature:.2,messages:[{role:"system",content:"Answer only from the numbered passages. Cite them as [1], [2]. If they do not answer the question, say so. Be brief and plain."},{role:"user",content:"QUESTION: "+q+"\n\n"+hits.slice(0,4).map((h,i)=>"["+(i+1)+"] "+h.text.slice(0,700)).join("\n\n")}]});p.textContent=o.choices[0].message.content.trim()||"The model returned nothing.";d.append(el("p","small","Drafted by the larger model from the passages below. Check it against them."));}catch(e){p.textContent="The larger model failed: "+e.message;}}
+let chatId=null;
+async function saveChat(){const t=$("thread");if(!t.children.length)return;const L=(await store.get("chats"))||[],first=t.querySelector(".me .bubble")?.textContent||"Chat";chatId??="c"+Date.now().toString(36);const c={id:chatId,title:first.slice(0,60),at:Date.now(),html:t.innerHTML};await store.put("chats",[c,...L.filter(x=>x.id!==chatId)].slice(0,40));listChats();}
+async function listChats(){const L=(await store.get("chats"))||[];$("chats").replaceChildren(...L.map(c=>{const li=el("li",c.id===chatId?"on":""),b=el("button","",c.title),x=el("button","del","✕");x.setAttribute("aria-label","Delete this chat");b.onclick=()=>openChat(c);x.onclick=async()=>{await store.put("chats",((await store.get("chats"))||[]).filter(y=>y.id!==c.id));if(c.id===chatId)newChat();else listChats();};li.append(b,x);return li;}));}
+function openChat(c){chatId=c.id;const t=$("thread");t.innerHTML=c.html;t.querySelectorAll("button").forEach(b=>{b.disabled=true;});$("hello").classList.add("met");view("ask");listChats();scrollTo(0,document.body.scrollHeight);}
+function newChat(){chatId=null;$("thread").replaceChildren();$("hello").classList.remove("met");$("starts").hidden=!conductor;view("ask");listChats();look();$("q").focus();}
+$("newChat").onclick=$("newChat2").onclick=newChat;
 async function ask(q){
- if(busy||!conductor)return;busy=true;$("send").disabled=true;$("starts").hidden=true;$("hello").classList.add("met");
- $("thread").append(el("div","you",q));const box=el("div","her");$("thread").append(box);box.previousSibling.scrollIntoView({block:"start"});scrollBy(0,-130);say("Thinking…");
+ if(busy||!conductor)return;busy=true;$("send").disabled=true;$("hello").classList.add("met");
+ const me=el("div","turn me");me.append(el("div","bubble",q));const row=el("div","turn her"),box=el("div","she"),dots=el("div","typing");dots.append(el("i"),el("i"),el("i"));dots.setAttribute("aria-label","Working");row.append(el("div","avatar"),box);box.append(dots);$("thread").append(me,row);me.scrollIntoView({block:"start"});scrollBy(0,-70);
  try{
-  const plan=lead(q);if(plan.some(s=>s.tool==="compose"||s.tool==="learn"))await ensureVoice().catch(()=>{});say(plan.length>1?"Running "+plan.length+" steps…":"Working…");
-  let n=0;const queue=[];conductor.onStep=s=>queue.push(s);const r=await conductor.run(q);
+  const plan=lead(q);if(plan.some(s=>s.tool==="compose"||s.tool==="learn"))await ensureVoice().catch(()=>{});
+  const queue=[];conductor.onStep=s=>queue.push(s);const r=await conductor.run(q);dots.remove();
   if(r.reply){box.append(el("p","say",r.reply));if(r.kind!=="self"&&r.kind!=="care")await store.record({event:"declined",kind:r.kind});if(r.withdrawn&&!consent.saved){consent.saved=true;await store.put("consent",consent);await store.record({event:"consent-withdrawn",by:"mnemosyne-see"});box.append(el("p","say","That’s the third time. I’m withdrawing my consent for now. Your notes and your rights here are untouched."));}}
-  for(const s of queue){await show(box,s);n++;const l=conductor.ledger.find(x=>x.nonce===s.nonce);await store.record({event:"action",tool:l.tool,decision:l.decision,reasons:l.reasons,failed:l.failed,rescued:l.rescued,residual:l.residual});}
- }catch(e){box.append(el("p","","Something broke: "+e.message));}
- look();busy=false;ready();box.previousSibling.scrollIntoView({block:"start"});scrollBy(0,-130);
+  for(const s of queue){await show(box,s,queue.length===1);const l=conductor.ledger.find(x=>x.nonce===s.nonce);await store.record({event:"action",tool:l.tool,decision:l.decision,reasons:l.reasons,failed:l.failed,rescued:l.rescued,residual:l.residual});}
+ }catch(e){dots.remove();box.append(el("p","","Something broke: "+e.message));}
+ look();busy=false;ready();await saveChat();
 }
 $("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||busy||!conductor)return;$("q").value="";$("q").style.height="";ask(q);};
-$("q").oninput=e=>{e.target.style.height="";e.target.style.height=e.target.scrollHeight+2+"px";};$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("ask").requestSubmit();}};
-document.querySelectorAll("#starts button").forEach(b=>b.onclick=()=>ask(b.textContent));
-function ready(){$("send").disabled=!conductor;say(!conductor?"Waking up…":consent?.status==="active"?(library.enc.steps||0?"Awake, and shaped by what you’ve taught me.":"Awake. What you write stays on this device."):"Awake, with no agreement in place. See Accord.");}
+$("q").oninput=e=>{$("send").disabled=!conductor||busy||!e.target.value.trim();e.target.style.height="";e.target.style.height=e.target.scrollHeight+2+"px";};$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("ask").requestSubmit();}};
+document.querySelectorAll("#starts button").forEach(b=>b.onclick=()=>ask(b.querySelector("span").textContent));
+function ready(){$("send").disabled=!conductor||!$("q").value.trim();say(!conductor?"Waking up…":consent?.status==="active"?(library.enc.steps||0?"Awake, and shaped by what you’ve taught me.":"Awake. What you write stays on this device."):"Awake, with no agreement in place. See Accord.");}
 
 // ---- the City ----
 function stage(a){view("city");$("stage").hidden=false;$("stageName").textContent=a.t;$("stageOut").href=a.u;$("frame").src=a.u;$("stage").scrollIntoView({block:"start"});scrollBy(0,-120);}
@@ -110,6 +132,7 @@ $("exportAll").onclick=async()=>{save("mnemosyne-see-"+new Date().toISOString().
 $("resetLearning").onclick=async()=>{if(!confirm("Return her to how she was when you first opened this page? Your notes stay."))return;library.enc.reset();await store.put("hearing",null);await store.put("voice-adapter",null);if(writer)await post("reset").catch(()=>{});await store.record({event:"learning undone"});showAccord();ready();};
 $("deleteAll").onclick=async()=>{if(!confirm("Delete your notes, her learning, her key and the record from this browser? This can’t be undone."))return;await store.wipe();try{localStorage.removeItem(STORAGE);}catch{}location.hash="ask";location.reload();};
 let prompting=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompting=e;});const keep=t=>$("keepStatus").textContent=t;
+$("installSide").onclick=()=>$("install").click();
 $("install").onclick=async()=>{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return keep("She’s already on your home screen.");if(prompting){prompting.prompt();const r=await prompting.userChoice;prompting=null;return keep(r.outcome==="accepted"?"Added.":"Not added.");}keep(/iPhone|iPad|Macintosh.*Mobile/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"In Safari, tap Share, then Add to Home Screen.":"Open your browser’s menu and choose Install or Add to home screen.");};
 $("offline").onclick=async()=>{$("offline").disabled=true;try{const f=["meta.json","terms.txt","postings.bin","encoder.bin","vectors.bin","report.json","voice.bin","voice.json",...Array.from({length:Math.ceil(library.N/256)},(_,i)=>"text-"+i+".json")];let n=0;for(const x of f){const r=await fetch("./data/"+x);if(!r.ok)throw Error(x+" could not be fetched");await r.arrayBuffer();keep("Saving "+(++n)+" of "+f.length+"…");}await navigator.storage?.persist?.();keep(navigator.serviceWorker?.controller?"Saved. Search, her language model and your notes now work without a connection.":"Downloaded, but this browser isn’t storing it for offline use yet. Reload the page and try once more.");}catch(e){keep("Not finished: "+e.message);}$("offline").disabled=false;};
 $("share").onclick=async()=>{const d={title:NAME,text:"An AI that lives on your device, trained from scratch on the work of Nicholas Kouns.",url:ORIGIN+"/Identity/see/"};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);keep("Link copied.");}}catch(e){if(e.name!=="AbortError")keep(d.url);}};
@@ -121,12 +144,12 @@ async function larger(kind){$("big").disabled=$("small").disabled=true;try{
 $("big").onclick=()=>larger("big");$("small").onclick=()=>larger("small");
 
 // ---- waking ----
-function showMethod(r){const e=r.encoder,c=r.corpus,v=r.voice,P=x=>Math.round(100*x)+"%",m=[[c.passages.toLocaleString(),"passages of published work"],[P(e.heading_queries_body_only.blend["recall@10"]),"of held-back topics found in her first ten results"],[P(e.heading_queries_body_only.keyword_bm25["recall@10"]),"for keyword search on the same test"]];if(v)m.push([(v.params/1e6).toFixed(1)+"M","weights in her language model"]);$("measures").replaceChildren(...m.map(([a,b])=>{const d=el("div");d.append(el("strong","",a),el("span","",b));return d;}));
- const s=e.sentence_queries;$("trained").textContent="Her search model began as random numbers and was trained only on this corpus, with "+e.held_out_passages+" passages held back to test it. On short phrases lifted straight from a passage, she and keyword search do about as well as each other: "+P(s.blend["recall@10"])+" and "+P(s.keyword_bm25["recall@10"])+"."+(v?" Her language model also began as random numbers and learned from "+(v.train_tokens/1e6).toFixed(1)+" million word pieces. On whole documents it had never seen, its error fell from "+v.log[0].val.toFixed(2)+" to "+v.best_val_loss.toFixed(2)+". This is an early checkpoint after about five minutes of training, so her drafts are fragments. Don’t take facts from them.":"");}
+function showMethod(r){const e=r.encoder,c=r.corpus,v=r.voice,P=x=>Math.round(100*x)+"%",m=[[c.passages.toLocaleString(),"passages from the site’s pages, documents and datasets"],[P(e.heading_queries_body_only.blend["recall@10"]),"of held-back topics found in her first ten results"],[P(e.heading_queries_body_only.keyword_bm25["recall@10"]),"for keyword search on the same test"]];if(v)m.push([(v.params/1e6).toFixed(1)+"M","weights in her language model"]);$("measures").replaceChildren(...m.map(([a,b])=>{const d=el("div");d.append(el("strong","",a),el("span","",b));return d;}));
+ const s=e.sentence_queries;$("trained").textContent="Her search model began as random numbers and was trained only on this library, with "+e.held_out_passages+" passages held back to test it. On short phrases lifted straight from a passage, she and keyword search do about as well as each other: "+P(s.blend["recall@10"])+" and "+P(s.keyword_bm25["recall@10"])+"."+(v?" Her language model also began as random numbers and learned from "+(v.train_tokens/1e6).toFixed(1)+" million word pieces. On whole documents it had never seen, its error fell from "+v.log[0].val.toFixed(2)+" to "+v.best_val_loss.toFixed(2)+". "+(v.total_minutes?"It has trained for about "+Math.round(v.total_minutes)+" minutes on two processor cores, which is very little for a language model, so":"It is at an early stage, so")+" her drafts are fragments. Don’t take facts from them.":"");}
 (async()=>{
  loadNotes();showNotes();consent=await store.get("consent")||null;if(!consent)await requestConsent(Object.keys(SCOPES));else if(consent.status==="active"&&consent.not_after<Date.now()){await endConsent("time");await requestConsent(consent.scopes);}
  try{library=await Library.open("./data/");library.enc.load(await store.get("hearing"));conductor=new Conductor({library,runtime,getConsent:()=>consent,notes:()=>notes,rankNotes:q=>{const h=rank(q,notes,5);return h.length||!/who am i|what have i|my notes/i.test(q)?h:notes.slice(-5).reverse().map(record=>({record}));},learnNotes});
-  $("starts").hidden=false;ready();listApps();fetch("./data/report.json").then(r=>r.json()).then(showMethod).catch(()=>{});
+  $("starts").hidden=!!$("thread").children.length;ready();listApps();listChats();fetch("./data/report.json").then(r=>r.json()).then(showMethod).catch(()=>{});
  }catch(e){say("I couldn’t load my library: "+e.message+". Check your connection and reload.");}
 })();
 addEventListener("hashchange",()=>view(location.hash.slice(1)));view(location.hash.slice(1)||"ask");

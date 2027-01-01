@@ -18,18 +18,25 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><a class="name" href="./"><img src="favicon.svg" width="30" height="30" alt="">Mnemosyne See</a><nav class="tabs" aria-label="Sections">
-<button data-view="ask" aria-current="page">Ask</button><button data-view="city">City</button><button data-view="notes">Notes</button><button data-view="accord">Accord</button><button data-view="method">Method</button></nav></header>
+<div class="app">
+<aside class="side" id="side" aria-label="Chats and sections">
+ <div class="sidehead"><a class="name" href="./"><img src="favicon.svg" width="28" height="28" alt="">Mnemosyne See</a><button class="icon only-m" id="closeSide" aria-label="Close menu">✕</button></div>
+ <button class="newchat" id="newChat"><span aria-hidden="true">＋</span> New chat</button>
+ <nav class="places" aria-label="Sections"><button data-view="ask">Chat</button><button data-view="city">The City</button><button data-view="notes">My notes</button><button data-view="accord">The Accord</button><button data-view="method">How she works</button></nav>
+ <h2 class="sidelabel">Recent</h2><ol class="chats" id="chats"></ol>
+ <div class="sidefoot"><button class="linkish" id="installSide">Add to home screen</button></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<div class="main">
+<header class="top"><button class="icon only-m" id="openSide" aria-label="Open menu" aria-controls="side" aria-expanded="false"><span></span><span></span><span></span></button><span class="toptitle" id="topTitle">Mnemosyne See</span><button class="icon" id="newChat2" aria-label="New chat">＋</button></header>
 <main id="main" tabindex="-1">
 
 <section id="view-ask" class="view">
- <div class="hello" id="hello"><canvas id="iris" role="img" aria-label="Her present state, shown as 47 lights among 125 points"></canvas><h1>Ask me about the work.</h1><p class="lede" id="status" role="status">Waking up…</p></div>
+ <div class="hello" id="hello"><canvas id="iris" role="img" aria-label="Her present state, shown as 47 lights among 125 points"></canvas><h1>What would you like to know?</h1><p class="lede" id="status" role="status">Waking up…</p>
+  <div class="starts" id="starts" hidden><button><b>Why 47?</b><span>How the mean and the spread choose 6 and 30</span></button><button><b>Saint Kilian</b><span>What is the Passio minor?</span></button><button><b>Run an instrument</b><span>Train the grid demand forecast, then prove the kernel is 47</span></button><button><b>Open a page</b><span>Open the Quantum Clock</span></button></div></div>
  <div id="thread" role="log" aria-live="polite" aria-label="Conversation"></div>
- <div class="starts" id="starts" hidden>
-  <button>Why do 6 and 30 come from the mean and the spread?</button><button>Who was Saint Kilian?</button><button>Train the grid demand forecast, then prove the kernel is 47</button><button>Open the Quantum Clock</button></div>
- <form id="ask" class="ask"><label class="sr" for="q">Your question or request</label><textarea id="q" rows="1" maxlength="1200" placeholder="Ask, or tell me what to run" required></textarea><button type="submit" id="send" disabled>Ask</button></form>
+ <form id="ask" class="ask"><div class="pill"><label class="sr" for="q">Message Mnemosyne See</label><textarea id="q" rows="1" maxlength="1200" placeholder="Message Mnemosyne See" required enterkeyhint="send"></textarea><button type="submit" id="send" disabled aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="fine">She answers from published work and cites it. Check what matters.</p></form>
 </section>
-
 <section id="view-city" class="view" hidden>
  <h1>The City</h1><p class="lede">Find any page or instrument. Same-site pages open here; you can also ask me to run them.</p>
  <label class="sr" for="find">Find a page</label><input id="find" type="search" placeholder="Find a page or instrument" autocomplete="off">
@@ -77,5 +84,6 @@
  <p class="small"><a href="https://github.com/nicholaskouns-create/Identity/tree/main/see">Source and tests</a> · <a href="https://doi.org/10.5281/zenodo.25579297">The moment selection paper</a> · <a href="https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/contracts/coherence-runtime-1.0.contract.json">The contract</a></p>
 </section>
 </main>
+</div></div>
 <script type="module" src="./app.mjs"></script>
 </body></html>
