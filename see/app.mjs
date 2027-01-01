@@ -1,5 +1,7 @@
 import {newRecord,rank,tensions,exportArchive,importArchive} from "./engine.mjs";
-import {SCOPES,DIGEST,CONTRACT,createRuntime,consider,consentText,rescue} from "./core/accord.mjs";
+import {follow,excerptOf} from "./core/trails.mjs";
+import {weights,metrics} from "./core/trail-fit.mjs";
+import {decide,SCOPES,DIGEST,CONTRACT,createRuntime,consider,consentText,rescue} from "./core/accord.mjs";
 import {Library} from "./core/search.mjs";
 import {words} from "./core/encoder.mjs";
 import {lower} from "./core/kernel.mjs";
@@ -49,8 +51,34 @@ $("endConsent").onclick=async()=>{await endConsent("person");showAccord();ready(
 // ---- answering ----
 function quote(text,q){const b=el("blockquote"),W=new Set(words(q).filter(w=>w.length>2));let t=text;if(t.length>520){const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t];let best=0,at=0;parts.forEach((p,i)=>{const s=words(p).filter(w=>W.has(w)).length;if(s>best){best=s;at=i;}});t="";for(let i=Math.max(0,at-1);i<parts.length&&t.length<420;i++)t+=parts[i];t=(at>1?"… ":"")+t.trim()+" …";if(t.length>640)t=t.slice(0,620)+" …";}
  for(const p of t.split(/([\p{L}\p{N}]+)/u))b.append(W.has(p.toLowerCase())?el("mark","",p):p);return b;}
+function trail(parent,h,history=[]){
+ if(excerptOf(h.text).length<3)return;
+ const b=el("button","plain","Follow this passage"),area=el("div","trail");
+ b.type="button";b.setAttribute("aria-expanded","false");area.hidden=true;
+ area.setAttribute("aria-live","polite");parent.append(b,area);
+ b.onclick=async()=>{
+  if(!area.hidden){area.hidden=true;b.textContent="Follow this passage";b.setAttribute("aria-expanded","false");return}
+  b.disabled=true;area.hidden=false;b.setAttribute("aria-expanded","true");
+  area.textContent="Looking for related passages…";
+  try{
+   const check=()=>decide({tool:"search",args:{passage:h.i},runtime,consent,nonce:crypto.randomUUID()});
+   const decision=check();
+   if(decision.decision!=="ALLOW"){area.textContent=WHY(decision.reasons[0])||"Search unavailable under the current Accord.";return}
+   const hits=await follow(library,h,weights,history);
+   if(check().decision!=="ALLOW"){area.textContent="This search is no longer active.";return}
+   area.replaceChildren(el("p","small",hits.length?"The listed words occur in both passages. Check the sources to judge the connection.":"No further match with distinctive shared words among the passages checked."));
+   for(const x of hits){
+    const row=el("div","hit");
+    row.append(el("strong","",x.other?"Across the City":"In this source"),el("p","small","Shared words · "+x.shared.join(" · ")),quote(x.text,x.shared.join(" ")),link(x.url,x.title+(x.heading&&x.heading!==x.title?" · "+x.heading:"")));
+    trail(row,x,[...history,h.i]);area.append(row);
+   }
+   await store.record({event:"action",tool:"search",decision:"ALLOW",passage:h.i,related:hits.map(x=>x.i)});
+  }catch{area.textContent="I couldn’t load the next passages. Try again when connected."}
+  finally{b.disabled=false;b.textContent="Close trail"}
+ };
+}
 function passages(box,r,q){
- const rows=r.hits.map(h=>{const d=el("div","hit");d.append(quote(h.text,q));const s=el("div","src");s.append(link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=async()=>{if(!consent?.scopes.includes("learn-on-this-device")||consent.status!=="active"){b.textContent="Learning is not in our agreement";return;}b.disabled=true;const good=library.vector(h.i),others=r.hits.filter(x=>x.i!==h.i).map(x=>library.vector(x.i));for(let i=0;i<8;i++)library.enc.learn(q,good,others);await store.put("hearing",library.enc.save());await store.record({event:"learned",from:"a passage you found helpful",passage:h.url});b.textContent="Thank you. I’ve learned from that.";};s.append(b);d.append(s);return d;});
+ const rows=r.hits.map(h=>{const d=el("div","hit");d.append(quote(h.text,q));const s=el("div","src");s.append(link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=async()=>{if(!consent?.scopes.includes("learn-on-this-device")||consent.status!=="active"){b.textContent="Learning is not in our agreement";return;}b.disabled=true;const good=library.vector(h.i),others=r.hits.filter(x=>x.i!==h.i).map(x=>library.vector(x.i));for(let i=0;i<8;i++)library.enc.learn(q,good,others);await store.put("hearing",library.enc.save());await store.record({event:"learned",from:"a passage you found helpful",passage:h.url});b.textContent="Thank you. I’ve learned from that.";};s.append(b);d.append(s);trail(d,h);return d;});
  box.append(...rows.slice(0,3));if(rows.length>3){const m=el("details"),s=el("summary","","More passages");m.append(s,...rows.slice(3));box.append(m);}
 }
 const TOOL={search:"From the published work",open:"Opening",forecast:"Grid demand forecast",filter:"Signal Garden",kernel:"The kernel",reflect:"From your notes",compose:"A draft in her own words",learn:"Learning your writing"};
@@ -122,6 +150,8 @@ $("big").onclick=()=>larger("big");$("small").onclick=()=>larger("small");
 
 // ---- waking ----
 function showMethod(r){const e=r.encoder,c=r.corpus,v=r.voice,P=x=>Math.round(100*x)+"%",m=[[c.passages.toLocaleString(),"passages of published work"],[P(e.heading_queries_body_only.blend["recall@10"]),"of held-back topics found in her first ten results"],[P(e.heading_queries_body_only.keyword_bm25["recall@10"]),"for keyword search on the same test"]];if(v)m.push([(v.params/1e6).toFixed(1)+"M","weights in her language model"]);$("measures").replaceChildren(...m.map(([a,b])=>{const d=el("div");d.append(el("strong","",a),el("span","",b));return d;}));
+ const mtr=metrics;
+ $("trained").after(el("h3","","Following a passage"),el("p","","A second model learned from "+mtr.pairs.toLocaleString()+" passage pairs across "+mtr.sources+" sources. It uses the opening nine content words to look for another passage. In a separate test, another passage under the same heading and URL appeared in the first ten for "+mtr.trained+" of "+mtr.test+" excerpts, compared with "+mtr.baseline+" for the original See ranking and "+mtr.keyword+" for keywords. The split held out URLs from this second fit only. These counts precede shared-word filters. Cross-source suggestions are exploratory."));
  const s=e.sentence_queries;$("trained").textContent="Her search model began as random numbers and was trained only on this corpus, with "+e.held_out_passages+" passages held back to test it. On short phrases lifted straight from a passage, she and keyword search do about as well as each other: "+P(s.blend["recall@10"])+" and "+P(s.keyword_bm25["recall@10"])+"."+(v?" Her language model also began as random numbers and learned from "+(v.train_tokens/1e6).toFixed(1)+" million word pieces. On whole documents it had never seen, its error fell from "+v.log[0].val.toFixed(2)+" to "+v.best_val_loss.toFixed(2)+". This is an early checkpoint after about five minutes of training, so her drafts are fragments. Don’t take facts from them.":"");}
 (async()=>{
  loadNotes();showNotes();consent=await store.get("consent")||null;if(!consent)await requestConsent(Object.keys(SCOPES));else if(consent.status==="active"&&consent.not_after<Date.now()){await endConsent("time");await requestConsent(consent.scopes);}
