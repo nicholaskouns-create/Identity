@@ -59,3 +59,12 @@ main .newchat{color:var(--ink)}
 main .studio-bar button,main .seg button{background:#1d5456!important;border:1px solid #3f6b68!important;color:#f6f4ed!important;min-height:40px!important;padding:6px 14px!important;border-radius:999px!important}main .seg{display:flex;gap:4px}main .seg button[aria-pressed=true]{background:#99f4cc!important;color:#103b3c!important}
 .studio p.small{color:#cfe9dd;padding:0 16px 14px;margin:0}.studio-actions{display:flex;gap:8px;margin:8px 0}main .studio-actions button{background:none!important;color:var(--teal)!important;min-height:40px!important;padding:6px 14px!important;border-radius:999px!important}
 .studio-list{font-size:15px}.studio-list li{padding:3px 0}
+
+.discovery{overflow-wrap:anywhere;line-height:1.5}
+.discovery details{margin:1rem 0;border-top:1px solid var(--rule);padding-top:.85rem}
+.discovery summary{cursor:pointer;font-weight:600;color:var(--teal)}
+.discovery blockquote{margin:.6rem 0 1rem;padding-left:.9rem;border-left:2px solid var(--rule)}
+.discovery small{display:block;color:var(--quiet);margin:.5rem 0}
+.discovery .objects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:1rem}
+.discovery img{width:100%;height:145px;object-fit:contain;background:var(--soft);border-radius:10px}
+.discovery button.plain{min-height:42px;text-align:left}

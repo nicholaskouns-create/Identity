@@ -63,7 +63,7 @@ function mirror(box,ctx){
   g.fillStyle=C.paper;g.fillText("The same state in the 125 states, in five slices",pad,h*.53);const cs=Math.min((w-2*pad-4*12)/25,h*.06),ca=Math.max(...d.carrier.map(Math.abs))||1;
   for(let s=0;s<5;s++)for(let y=0;y<5;y++)for(let x=0;x<5;x++){const i=s*25+y*5+x,a=Math.abs(d.carrier[i])/ca;g.fillStyle=`rgba(153,244,204,${.08+.92*a})`;g.fillRect(pad+s*(5*cs+12)+x*cs,h*.56+y*cs,cs-1.5,cs-1.5);}
   const ey=h*.56+5*cs+26;g.fillStyle=C.paper;g.fillText("Energy by level",pad,ey);d.sectors.forEach((x,i)=>{const bx=pad+i*((w-2*pad)/7);g.fillStyle=C.teal2;g.fillRect(bx,ey+8,(w-2*pad)/7-8,10);g.fillStyle=x.energy>1e-6?C.mint:C.dim;g.fillRect(bx,ey+8,((w-2*pad)/7-8)*x.energy,10);g.fillStyle=x.energy>1e-6?C.paper:"#8fb3ad";g.font="11px system-ui,sans-serif";g.fillText(String(x.level),bx,ey+32);if(x.energy>1e-6){g.font="600 11px system-ui,sans-serif";g.fillText(Math.round(100*x.energy)+"%",bx,ey+46);}g.font="12px system-ui,sans-serif";});
-  read.textContent="Distance from the kernel "+d.residual.toExponential(1)+" · learned from "+ctx.learned()+" marked passages · state "+ctx.state();};
+  read.textContent="Distance from the kernel "+d.residual.toExponential(1)+" · "+ctx.learned()+" learning steps · state "+ctx.state();};
  const read=el("p","small");const b=el("button","","Refresh");b.onclick=draw;const bar=el("div","studio-bar");bar.append(b);f.append(bar);box.append(read);draw();ctx.onChange?.(draw);
  exports(box,"mnemosyne-mirror",{canvas:c,json:()=>S.mirrorData(ctx.vector())});
  box.append(el("p","small","This is her working state after your last question: 47 numbers, the same vector spread over the 125 states, and its energy by level. All of it sits at 6 and 30, the kernel. It changes with each question you ask."));}
