@@ -21,6 +21,7 @@ export const TOOLS={
  search:{scope:"answer-from-published-work",effect:[1,0,1]},
  open:{scope:"operate-city-instruments",effect:[1,0,1]},
  forecast:{scope:"operate-city-instruments",effect:[1,0,1]},
+ qgnn:{scope:"operate-city-instruments",effect:[1,0,1]},
  filter:{scope:"operate-city-instruments",effect:[1,0,1]},
  kernel:{scope:"answer-from-published-work",effect:[1,0,1]},
  render:{scope:"answer-from-published-work",effect:[1,0,1]},

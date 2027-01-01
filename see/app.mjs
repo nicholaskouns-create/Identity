@@ -99,7 +99,7 @@ async function passages(box,r,q){
  dn.onclick=async()=>{dn.setAttribute("aria-pressed","true");d.open=true;await store.record({event:"declined",kind:"answer marked unhelpful"});};
  acts.append(cp,up,dn);box.append(acts);
 }
-const TOOL={compare:"Across the collections",render:"A picture",search:"From the published work",open:"Opening",forecast:"Grid demand forecast",filter:"Signal Garden",kernel:"The kernel",reflect:"From your notes",compose:"A draft in her own words",learn:"Learning your writing"};
+const TOOL={compare:"Across the collections",render:"A picture",search:"From the published work",open:"Opening",forecast:"Grid demand forecast",qgnn:"Quantum graph network",filter:"Signal Garden",kernel:"The kernel",reflect:"From your notes",compose:"A draft in her own words",learn:"Learning your writing"};
 const WHY=r=>r.startsWith("scope_not_consented")?"That isn’t in our agreement. You can ask for it under Accord.":r.startsWith("consent_withdrawn")?"I’ve stepped back, so I’m not acting on requests now. You can ask for my consent again under Accord.":r.startsWith("consent")?"We have no agreement in place. You can ask for my consent under Accord.":r.startsWith("state")?"My state is outside the kernel, so I’ve stopped.":r==="needs_explicit_yes"?"I need a clear yes for that.":null;
 async function show(box,s,solo){
  const d=el("div","step");if(!(solo&&s.tool==="search"&&s.decision.decision==="ALLOW"))d.append(el("h3","",s.decision.decision==="REFUSE"?"Not run":TOOL[s.tool]||s.tool));box.append(d);
@@ -195,7 +195,7 @@ function showMethod(r){const e=r.encoder,c=r.corpus,v=r.voice,P=x=>Math.round(10
  $("trained").after(el("h3","","Following a passage"),el("p","","A second model learned from "+mtr.pairs.toLocaleString()+" passage pairs across "+mtr.sources+" sources. It uses the opening nine content words to look for another passage. In a separate test, another passage under the same heading and URL appeared in the first ten for "+mtr.trained+" of "+mtr.test+" excerpts, compared with "+mtr.baseline+" for the original See ranking and "+mtr.keyword+" for keywords. The split held out URLs from this second fit only. These counts precede shared-word filters. Cross-source suggestions are exploratory."));
 (async()=>{
  loadNotes();showNotes();consent=await store.get("consent")||null;if(!consent)await requestConsent(Object.keys(SCOPES));else if(consent.status==="active"&&consent.not_after<Date.now()){await endConsent("time");await requestConsent(consent.scopes);}
- try{library=await Library.open("./data/");library.enc.load(await store.get("hearing"));conductor=new Conductor({library,runtime,getConsent:()=>consent,notes:()=>notes,rankNotes:q=>{const h=rank(q,notes,5);return h.length||!/who am i|what have i|my notes/i.test(q)?h:notes.slice(-5).reverse().map(record=>({record}));},learnNotes});
+ try{library=await Library.open("./data/");library.enc.load(await store.get("hearing"));conductor=new Conductor({qgnnLedger:{get:async()=>(await store.get("qgnn-ledger"))||[],set:v=>store.put("qgnn-ledger",v)},library,runtime,getConsent:()=>consent,notes:()=>notes,rankNotes:q=>{const h=rank(q,notes,5);return h.length||!/who am i|what have i|my notes/i.test(q)?h:notes.slice(-5).reverse().map(record=>({record}));},learnNotes});
   $("starts").hidden=!!$("thread").children.length;ready();listApps();listChats();fetch("./data/report.json").then(r=>r.json()).then(showMethod).catch(()=>{});
  }catch(e){say("I couldn’t load my library: "+e.message+". Check your connection and reload.");}
 })();

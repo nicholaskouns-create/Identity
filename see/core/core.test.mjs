@@ -64,3 +64,26 @@ test("family placement: E47 holds exactly the family part of a stanza",async()=>
  for(const c of PO.COMPLEMENT.slice(0,10)){const p=project(c);assert.ok(Math.hypot(...p)<1e-9);}
  const fam=new Map([["breath",3],["silence",10]]),x=PO.placed("the breath and the silence and the glass",fam),p=project(x);
  const want=new Float64Array(125);for(const[w,k]of fam)for(let i=0;i<125;i++)want[i]+=BASIS[k][i];assert.ok(p.every((v,i)=>Math.abs(v-want[i])<1e-9),"P keeps the family words and nothing else");});
+
+// Exact rational checks of the Poetica report, read from the data (BigInt fractions, no rounding).
+test("Poetica report: the stated relations hold exactly in the counts",async()=>{
+ const r=JSON.parse(await readFile(new URL("../data/poetica/report.json",import.meta.url)));
+ const g=(a,b)=>b?g(b,a%b):a,Q=(n,d)=>{n=BigInt(n);d=BigInt(d);const k=g(n<0n?-n:n,d);return[n/k,d/k];},add=([a,b],[c,d])=>Q(a*d+c*b,b*d),lt=([a,b],[c,d])=>a*d<c*b,eq=([a,b],[c,d])=>a*d===c*b,div=([a,b],n)=>Q(a,b*BigInt(n));
+ const C=r.title_unpacking.counts;let own=[0n,1n],oth=[0n,1n];for(const[,a,b,n]of C){own=add(own,Q(a,n));oth=add(oth,Q(b,n));}own=div(own,C.length);oth=div(oth,C.length);
+ assert.deepEqual(own.map(String),["38443","55860"]);assert.deepEqual(oth.map(String),["2609","27930"]);const rho=Q(own[0]*oth[1],own[1]*oth[0]);assert.ok(lt(Q(7,1),rho)&&lt(rho,Q(15,2)),"7 < rho_seed < 15/2 (it is about 7.37, not 23/3)");
+ const b=r.heldout_book;assert.deepEqual([b.correct.word_counts,b.correct.encoder_centroid,b.correct.majority_guess,b.test],[38,34,17,46]);assert.ok(eq(Q(b.correct.encoder_centroid,b.test),Q(2*b.correct.majority_guess,b.test)),"encoder = exactly twice the majority guess");
+ const s=r.heldout_stanza,q=s.encoder.queries,ch=Q(...s.encoder.chance_exact);assert.equal(q,149);assert.equal(s.encoder.hits,25);assert.equal(s.E47_projection.hits,3);
+ assert.ok(lt(Q(s.E47_projection.hits,q),ch)&&lt(ch,Q(s.carrier_125.hits,q))&&lt(Q(s.carrier_125.hits,q),Q(s.encoder.hits,q)),"P∘h < chance < h125 < Enc47");
+ const p=r.persistence,k=[p.context_without_title.kept,p.paraphrase.kept,p.translation.kept,p.context_first_stanza_only.kept];assert.deepEqual(k,[42,14,7,7]);assert.equal(p.survives_paraphrase_translation_and_first_stanza.length,0);});
+
+test("the E47 recursive QGNN: her port matches Nick's Python, and the lineage detects tampering",async()=>{const Q=await import("./qgnn.mjs"),F=JSON.parse(await readFile(new URL("./qgnn-fixture.json",import.meta.url)));
+ const d=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i]))),x=Array.from({length:7},(_,i)=>-.8+1.7*i/6);assert.ok(d([...Q.circuit(x,Q.THETA0).z],F.python.z)<1e-12);
+ const rows=Q.rowsFrom(F);assert.equal(rows.length,F.python.rows);const e=Q.encode(rows.slice(0,9));assert.ok(d(e.x,F.python.x)<1e-12&&Math.abs(e.eta-F.python.eta)<1e-12);
+ const r=Q.replay(rows);assert.ok(d(r.theta,F.python.theta)<1e-10);assert.equal(r.accepted_updates,F.python.m.accepted_updates);assert.ok(Math.abs(r.metrics.qgnn_residual_replay.rmse_mw-F.python.m.metrics.qgnn_residual_replay.rmse_mw)<1e-6);
+ const a=await Q.learnVisit(F,[]);assert.equal(a.status,"accepted");assert.ok(await Q.verify(a.ledger));const bad=structuredClone(a.ledger);bad[0].body.theta[0]+=.001;assert.equal(await Q.verify(bad),false);
+ const two=await Q.learnVisit(F,a.ledger);assert.equal(two.result.online_updates,0,"hours already learned from are not learned twice");assert.ok(await Q.verify(two.ledger)&&two.ledger.length===2&&two.ledger[1].body.parent_sha256===a.ledger[0].sha256);
+ const far=Q.replay(rows,[9,9,9,9]);assert.equal(far.accepted_updates,0,"every update that would jump to the clip bound is refused by the Ω test");assert.deepEqual(far.theta,[9,9,9,9],"so the state is kept");});
+test("the temporal graph net: GRU gradients are exact and the clock roll is undone in the backward pass",async()=>{const Q=await import("./qgnn.mjs"),R=Q.rng(0),p=Q.initParams(R),n=2,x=new Float64Array(94).map(()=>R.n()),h=new Float64Array(94).map(()=>R.n()),{next,cache}=Q.gru(x,h,p,n),{g,dx,dh}=Q.gruBack(next.map(v=>2*v),cache,p,n),L=()=>Q.gru(x,h,p,n).next.reduce((s,v)=>s+v*v,0);let w=0;
+ for(const k of Object.keys(p))for(const i0 of[0,5,100,2000]){const i=i0%p[k].length,o=p[k][i];p[k][i]=o+1e-6;const a=L();p[k][i]=o-1e-6;const b=L();p[k][i]=o;w=Math.max(w,Math.abs((a-b)/2e-6-g[k][i]));}
+ for(const[A,D]of[[x,dx],[h,dh]])for(const i of[0,17,60]){const o=A[i];A[i]=o+1e-6;const a=L();A[i]=o-1e-6;const b=L();A[i]=o;w=Math.max(w,Math.abs((a-b)/2e-6-D[i]));}assert.ok(w<1e-6);
+ assert.equal(Q.auc([1,2,3,4],[0,0,1,1]),1);assert.equal(Q.auc([1,1,1,1],[0,1,0,1]),.5);});

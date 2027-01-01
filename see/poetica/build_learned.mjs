@@ -4,6 +4,7 @@ import {readFile,writeFile} from "node:fs/promises";
 import {Library} from "../core/search.mjs";
 import {Originals} from "../core/originals.mjs";
 import {dot,crc} from "../core/encoder.mjs";
+import * as QG from "../core/qgnn.mjs";
 import {units,motifs,metaphors,graph,content,lemma,relations,vectors,spectral,carrier,survives,unsupplied,structure,profile,LEX,families,placed,COMPLEMENT} from "../core/poetica.mjs";
 const dir=new URL("../data/",import.meta.url),get=async(n,t)=>{const b=await readFile(new URL(n,dir));return t==="json"?JSON.parse(b):t==="text"?b.toString():b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
 const S=await get("poetica/source.json","json"),ART=await get("poetica/art.json","json"),L=await Library.open("",get),O=await Originals.open(get),enc=L.enc,U=units(S);
@@ -40,7 +41,8 @@ const metaphorsOut=G.filter(g=>g.weight>=2||g.author).sort((a,b)=>b.weight-a.wei
 {const rows=U.poems.filter(p=>content(p.title).length).map(p=>{const tw=new Set(content(p.title)),st=U.stanzas.filter(s=>s.poem===p.id);return st.filter(s=>content(s.text).some(w=>tw.has(w))).length/st.length;});
  // Baseline: the same question asked with another poem's title (shuffled by one within the collection).
  const P=U.poems.filter(p=>content(p.title).length),base=P.map((p,i)=>{const q=P[(i+7)%P.length],tw=new Set(content(q.title)),st=U.stanzas.filter(s=>s.poem===p.id);return st.filter(s=>content(s.text).some(w=>tw.has(w))).length/st.length;});
- const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;R.title_unpacking={poems:rows.length,stanzas_with_own_title_word:round(mean(rows)),with_another_poems_title_word:round(mean(base)),note:"Share of a poem’s stanzas that use a content word of its title, against the same share for the title of a poem seven places on."};}
+ const counts=P.map((p,i)=>{const st=U.stanzas.filter(s=>s.poem===p.id),t=new Set(content(p.title)),q=P[(i+7)%P.length],t2=new Set(content(q.title));return[p.id,st.filter(s=>content(s.text).some(w=>t.has(w))).length,st.filter(s=>content(s.text).some(w=>t2.has(w))).length,st.length];});
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;R.title_unpacking={counts_columns:["poem","stanzas_with_own_title_word","stanzas_with_title_word_of_poem_seven_on","stanzas"],counts,poems:rows.length,stanzas_with_own_title_word:round(mean(rows)),with_another_poems_title_word:round(mean(base)),note:"Share of a poem’s stanzas that use a content word of its title, against the same share for the title of a poem seven places on."};}
 // 2. Structure: how often a closing stanza resolves (Ωₑ) and reopens (α), by book.
 {const by={};for(const p of U.poems){const s=structure(U,p.id),last=s[s.length-1];by[p.book]??={poems:0,resolve:0,reopen:0,turns:0};by[p.book].poems++;if(last.roles.includes("Ωₑ"))by[p.book].resolve++;if(last.roles.includes("α"))by[p.book].reopen++;by[p.book].turns+=s.filter(x=>x.roles.includes("Ψ")).length;}R.structure=by;}
 // 3. Transitions: the arc of each book, as the mean share of each dimension in first, middle and last thirds of the book.
@@ -54,10 +56,10 @@ const held=p=>crc("hold"+p.id)%5===0,train=U.poems.filter(p=>!held(p)),test=U.po
  const W=new Map(books.map(b=>[b,new Map()]));for(const p of train)for(const w of content(p.text))W.get(p.book).set(w,(W.get(p.book).get(w)||0)+1);
  let okw=0;for(const p of test){let best=null,bv=-Infinity;for(const[b,m]of W){let tot=0;for(const x of m.values())tot+=x;let s=0;for(const w of content(p.text))s+=Math.log(((m.get(w)||0)+1)/(tot+5000));if(s>bv){bv=s;best=b;}}okw+=best===p.book;}
  const freq=new Map();for(const p of test)freq.set(p.book,(freq.get(p.book)||0)+1);const trainMaj=[...books].sort((a,b)=>train.filter(p=>p.book===b).length-train.filter(p=>p.book===a).length)[0];
- R.heldout_book={train:train.length,test:test.length,encoder_centroid:round(ok/test.length),word_counts:round(okw/test.length),majority_guess:round((freq.get(trainMaj)||0)/test.length)};}
+ R.heldout_book={correct:{encoder_centroid:ok,word_counts:okw,majority_guess:freq.get(trainMaj)||0},train:train.length,test:test.length,encoder_centroid:round(ok/test.length),word_counts:round(okw/test.length),majority_guess:round((freq.get(trainMaj)||0)/test.length)};}
 {// 4b. Stanza to its own poem, held-out poems only: rank the other stanzas; success if the nearest is from the same poem.
  const T=U.stanzas.filter(s=>held(U.byId.get(s.poem))),ids=T.map(s=>s.poem),same=i=>T.filter((s,j)=>j!==i&&ids[j]===ids[i]).length;
- const val=(emb)=>{const v=T.map(s=>emb(s.text));let hit=0,n=0,chance=0;for(let i=0;i<T.length;i++){if(!same(i))continue;n++;chance+=same(i)/(T.length-1);let b=-1,bv=-Infinity;for(let j=0;j<T.length;j++){if(j===i)continue;const s=dot(v[i],v[j]);if(s>bv){bv=s;b=j;}}hit+=ids[b]===ids[i];}return{top1:round(hit/n),chance:round(chance/n),queries:n};};
+ const val=(emb)=>{const v=T.map(s=>emb(s.text));let hit=0,n=0,chance=0;for(let i=0;i<T.length;i++){if(!same(i))continue;n++;chance+=same(i)/(T.length-1);let b=-1,bv=-Infinity;for(let j=0;j<T.length;j++){if(j===i)continue;const s=dot(v[i],v[j]);if(s>bv){bv=s;b=j;}}hit+=ids[b]===ids[i];}return{top1:round(hit/n),hits:hit,chance:round(chance/n),chance_exact:[Math.round(chance*1e9),n*1e9],queries:n};};
  const nrm=x=>{let s=0;for(const a of x)s+=a*a;s=Math.sqrt(s)||1;return x.map(a=>a/s);};
  const x125=t=>nrm(carrier(t,idf)),px=t=>nrm(survives(carrier(t,idf)).projected),qx=t=>{const x=carrier(t,idf),p=survives(x).projected;return nrm(x.map((a,i)=>a-p[i]));};
  R.heldout_stanza={encoder:val(t=>enc.query(t)),carrier_125:val(x125),E47_projection:val(px),outside_E47:val(qx)};}
@@ -129,6 +131,12 @@ let FAM=null;
   context_first_stanza_only:{kept:C1.kept,of:C1.of},context_without_title:{kept:C2.kept,of:C2.of},
   spectral:{motifs:50,edges:edges.length,top10_kept_anchored:ov(r0,rank(sA.state)),top10_kept_unanchored_2000_steps:ov(r0,rank(sB.state)),epsilon:round(sA.epsilon)},
   survives_paraphrase_translation_and_first_stanza:invariant};}
+// 8. Nick's temporal graph net (period-47 clock) on the poems: which image follows which, stanza to stanza.
+{const M16=motifs(U,{min:4,top:16}).map(m=>m.word),ix=new Map(M16.map((w,i)=>[w,i])),order=U.poems.filter(p=>p.ordinal>0);
+ const trans=p=>{const st=U.stanzas.filter(s=>s.poem===p.id).map(s=>new Set(content(s.text).filter(w=>ix.has(w)).map(w=>ix.get(w))));const e=new Set();for(let k=1;k<st.length;k++)for(const a of st[k-1])for(const b of st[k])if(a!==b)e.add(a+","+b);return[...e].map(x=>x.split(",").map(Number));};
+ const steps=[];for(let i=0;i<order.length;i+=5){const E=new Set();for(const p of order.slice(i,i+5))for(const e of trans(p))E.add(e+"");if(E.size)steps.push([...E].map(x=>x.split(",").map(Number)));}
+ const seeds=[47,0,1,2,3,4,5,6,7,8],runs=seeds.map(seed=>({seed,no_clock:round(QG.trainScore(steps,16,{clock:false,seed})),clock:round(QG.trainScore(steps,16,{clock:true,seed}))})),mean=k=>round(runs.reduce((a,r)=>a+r[k],0)/runs.length);
+ R.tgn_poems={graph:"16 nodes (the strongest images); a directed edge a→b when a is in one stanza and b in the next; one time step per five poems in book order, "+steps.length+" steps",images:M16,held_out:"the last time step (the end of This Dream, My Urn), scored by ROC AUC against random non-links",runs,mean_no_clock:mean("no_clock"),mean_clock:mean("clock"),clock_wins:runs.filter(r=>r.clock>r.no_clock).length,memory_baseline:round(QG.memoryAUC(steps,16)),memory_baseline_is:"a pair scored by how often that link appeared before"};}
 // 7. Associations nobody supplied.
 const uns=unsupplied(U,enc,{top:20}).map(x=>{const a=U.stanzas.find(s=>s.id===x.a),b=U.stanzas.find(s=>s.id===x.b);return{...x,closeness:round(x.closeness),aText:a.text,bText:b.text,aTitle:U.byId.get(a.poem).title,bTitle:U.byId.get(b.poem).title};});
 R.counts={poems:U.poems.length,stanzas:U.stanzas.length,lines:U.lines.length,motifs:M.length,metaphor_lines:E.length,metaphor_pairs:G.length,author_title_equations:E.filter(e=>e.source==="author").length,poems_with_credential:Object.keys(credentials).length,motifs_with_art:Object.keys(ART.motifs).length};

@@ -11,6 +11,7 @@ const nonce=()=>{const b=crypto.getRandomValues(new Uint8Array(12));return [...b
 // Intent patterns give a cost to each tool; the Gibbs selector takes the least costly and reports how clear the choice was.
 const CUES={
  render:/\b(render|draw|visuali[sz]e|plot|chart|animate|illustrate|diagram|mirror)\b|\b(map|graph|network|web) (of|the|my|between|among|linking)\b|\bshow me (how you|your|the (spectrum|cube|kernel|levels|carrier|states))|^\s*\{\s*"render"/i,
+ qgnn:/\bq-?gnns?\b|\bquantum graph\b|\bgraph neural\b|\btemporal graph (net|network)\b/i,
  forecast:/\b(forecast|predict\w*|train)\b.*\b(demand|grid|power|electric\w*|california|caiso)\b|\b(grid|power|demand)\b.*\b(forecast|predict\w*|train)\b/i,
  filter:/\b(filter|contract\w*|run)\b.*\b(signal|spectral|garden|casimir)\b/i,
  kernel:/\b(prove|derive|recompute|compute|verify|check)\b.*\b(47|kernel|e.?47|carrier|125)\b/i,
@@ -27,7 +28,7 @@ export function lead(request){
   return{text,tool:names[i],probability:p[i],alternatives:names.map((n,j)=>({tool:n,p:p[j]})).filter(x=>x.p>.02)};});
 }
 export class Conductor{
- constructor({library,runtime,getConsent,notes=()=>[],rankNotes=()=>[],voice=null,learnNotes=null,load=null,onStep=()=>{}}){Object.assign(this,{library,runtime,getConsent,notes,rankNotes,voice,learnNotes,onStep});this.load=load||(async p=>import(new URL(p,globalThis.location?.origin===SITE.slice(0,-1)?location.origin:SITE).href));this.ledger=[];}
+ constructor({library,runtime,getConsent,notes=()=>[],rankNotes=()=>[],voice=null,learnNotes=null,load=null,onStep=()=>{},qgnnLedger=null}){Object.assign(this,{library,runtime,getConsent,notes,rankNotes,voice,learnNotes,onStep,qgnnLedger});this.load=load||(async p=>import(new URL(p,globalThis.location?.origin===SITE.slice(0,-1)?location.origin:SITE).href));this.ledger=[];}
  async run(request,{confirmed=false}={}){
   const kind=read(request);
   if(kind!=="ok"){if(kind==="coerce")breach(this.runtime,this.getConsent());return{request,kind,steps:[],reply:REPLIES[kind],withdrawn:this.getConsent()?.status==="withdrawn"};}
@@ -66,6 +67,11 @@ export class Conductor{
    return{kind:"visual",spec,source:SITE+"Identity/see/"};}
   if(tool==="kernel"){const k=kernel;return{kind:"metrics",title:"The kernel, recomputed just now on this device",source:SITE+"start/",rows:[["States in the carrier",k.STATES],["Mean of the Casimir",+k.MEAN.toFixed(9)],["Standard deviation",+k.SPREAD.toFixed(9)],["Selected levels",k.ROOTS.join(" and ")],["Dimension of the kernel",k.DIM],["Ratio",k.DIM/k.STATES],["Her own state, distance from the kernel",this.runtime.residual.toExponential(1)]]};}
   if(tool==="filter"){const e=await this.load(OBS+"engine.mjs"),r=e.spectralRun({seed:47,selectedWeight:.376,steps:12,angle:0}),a=r.records[0],b=r.records.at(-1);return{kind:"metrics",title:"Signal Garden, twelve filter steps",source:SITE+OBS.slice(1),rows:[["Share inside the kernel at the start",pct(a.probability)],["After twelve steps",pct(b.probability)],["Distance left to go",b.error.toExponential(2)]]};}
+  if(tool==="qgnn"){const Q=await import("./qgnn.mjs"),P=await this.load(OBS+"predictive.mjs");let card,src="live scorecard";
+   try{const r=await fetch(P.SOURCE,{cache:"no-cache"});if(!r.ok)throw 0;card=await r.json();}catch{const r=await fetch(SITE+OBS.slice(1)+"grid-training-snapshot.json");card=(await r.json()).scorecard;src="saved snapshot";}
+   const L=this.qgnnLedger,before=L?await L.get():[],ok=await Q.verify(before),v=await Q.learnVisit(card,ok?before:[],src);if(v.status==="accepted"&&L)await L.set(v.ledger);
+   const m=v.result.metrics,rows=[["Scored hours read","" +v.rows],["Hours it predicted before learning from them",""+v.result.paired_cases],["New hours learned from this visit, accepted by the Ω = 47/125 test",v.result.accepted_updates+" of "+v.result.online_updates],["Typical error, E47 memory forecast",m.e47_memory?Math.round(m.e47_memory.rmse_mw)+" MW":"—"],["Typical error, with the QGNN's correction",m.qgnn_residual_replay?Math.round(m.qgnn_residual_replay.rmse_mw)+" MW":"—"],["This visit",v.status==="accepted"?"accepted, coherence "+v.coherence.toFixed(3)+"; chained as state "+v.ledger.length+" ("+v.ledger.at(-1).sha256.slice(0,12)+"…)":"rejected, coherence "+v.coherence.toFixed(3)+" < 0.376; last state kept"],["Her lineage",(ok?"verified, ":"failed to verify and was restarted, ")+v.ledger.length+" state"+(v.ledger.length===1?"":"s")]];
+   return{kind:"metrics",title:"The E47 recursive QGNN, learning on this device ("+src+")",source:SITE+"Identity/grid/lab/qgnn-lolp/",note:"Seven qubits on a lag graph, simulated exactly. It learns the CAISO demand residual online, one hour after each outcome is known, and keeps an update only if it stays coherent with her last state. It controls nothing on the grid. Its record of what it learned stays in this browser. For the temporal graph net trained on Nick’s poems, open Poetica → What was measured.",rows};}
   if(tool==="forecast"){
    const{out:o,src}=await this.trainForecast(),m=o.metrics,rows=[["Trained on this device from",o.scored_count+" scored hours"],["Test hours it had not seen",m.neural.cases],["Typical error, best untrained forecast",Math.round(Math.min(m.candidate.rmse,m.temporal_linear.rmse,m.e47_memory.rmse,m.persistence.rmse))+" MW"],["Typical error, trained network",Math.round(m.neural.rmse)+" MW"],["Typical error, with the 47-state feature",Math.round(m.qgnn_neural.rmse)+" MW"]];
    if(o.current)rows.push(["Next target, "+new Date(o.current.target).toLocaleString([],{month:"short",day:"numeric",hour:"numeric"}),Math.round(o.current.predictions.qgnn_neural).toLocaleString()+" MW"]);
