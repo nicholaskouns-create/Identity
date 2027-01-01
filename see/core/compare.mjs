@@ -1,6 +1,10 @@
 // Compare one theme across named collections: the best passages from each, set side by side,
 // with the words they share and how close they are in meaning. Leads to check, not findings.
 import {words,dot} from "./encoder.mjs";
+import {Originals} from "./originals.mjs";
+// Which Targem table reads each collection in its original language, and the English words that stand for each kind.
+const TABLE={talmud:"talmud",sumerian:"etcsl"};
+const KIND_WORDS={vow:["oath","vow","swear"],name:["name"],lineage:["son","father","seed"],death:["death","die"],memory:["remember","forever"],law:["law","judgment"],invariance:["forever","never","eternal"]};
 export const COLLECTIONS=[
  {id:"talmud",name:"Jerusalem Talmud",cue:/\btalmud\w*|\byerushalmi\b|\bgemara\b|\bmishna\w*/i,in:(L,i)=>L.m.c?.[i]===2},
  {id:"sumerian",name:"Sumerian literature",cue:/\bsumer\w*|\betcsl\b|\binan+a\b|\benlil\b|\benki\b|\bgilgame[sš]\w*/i,in:(L,i)=>L.m.c?.[i]===3},
@@ -22,9 +26,14 @@ export async function compare(L,q,{per=3}={}){
  // Each collection is ranked mainly by meaning: translated scripture, Sumerian poetry and the papers rarely share vocabulary.
  const want=themeKinds(t+" "+q),bits=want.reduce((m,k)=>m|1<<(L.m.kinds||[]).indexOf(k),0);
  const rank=new Float32Array(L.N);for(let i=0;i<L.N;i++){let s=dot(y,L.vector(i))+.3*(bm?b[i]/bm:0);if(bits&&L.m.k){const hit=L.m.k[i]&bits;let n=0;for(let x=hit;x;x&=x-1)n++;s+=.06*n;}rank[i]=s;}
+ // The Targem bridge: in the Talmud and the Sumerian texts, also look for the original words the theme's English most likely stands for.
+ let O=L.originals;if(O===undefined){try{O=L.originals=await Originals.open(L.get);}catch{O=L.originals=null;}}
+ const eng=[...new Set([...words(t),...want.flatMap(k=>KIND_WORDS[k]||[])])],orig={},inOrig=new Map();
+ if(O)for(const c of cs){const tb=TABLE[c.id];if(!tb)continue;const found=O.lookup(tb,eng);orig[c.id]=found;for(const f of found)for(const i of f.passages){if(!inOrig.has(i))inOrig.set(i,[]);inOrig.get(i).push(f);}}
+ for(const[i,fs]of inOrig)rank[i]+=Math.min(.2,fs.reduce((a,f)=>a+.5*f.score,0));
  const groups=[];
  for(const c of cs){const ids=[];for(let i=0;i<L.N;i++)if(c.in(L,i))ids.push(i);ids.sort((a,b)=>rank[b]-rank[a]);const seen=new Set(),pick=[];for(const i of ids){const x=L.info(i);if(seen.has(x.url+x.heading))continue;seen.add(x.url+x.heading);pick.push(i);if(pick.length===per)break;}
-  const hits=await Promise.all(pick.map(async i=>({...L.info(i),text:await L.passage(i),v:L.vector(i),closeness:dot(y,L.vector(i)),kinds:kindsOf(L,i)})));groups.push({...c,size:ids.length,hits});}
+  const hits=await Promise.all(pick.map(async i=>({...L.info(i),text:await L.passage(i),v:L.vector(i),closeness:dot(y,L.vector(i)),kinds:kindsOf(L,i),original:(inOrig.get(i)||[]).map(f=>({english:f.english,original:f.original,score:f.score}))})));groups.push({...c,size:ids.length,hits,originals:(orig[c.id]||[]).map(f=>({english:f.english,original:f.original,score:f.score,count:f.passages.length})),lang:TABLE[c.id]&&O?O.t[TABLE[c.id]].lang:null});}
  // Words that appear in passages of two or more collections, weighted by how rare they are in the whole library.
  const N=L.N,idf=w=>{const k=L.terms.get(w);return k===undefined?0:Math.log(N/(1+L.off[k+1]-L.off[k]));},where=new Map(),tw=new Set(words(t));
  groups.forEach((g,gi)=>g.hits.forEach(h=>{for(const w of new Set(words(h.text)))if(w.length>3&&!/\d/.test(w)){if(!where.has(w))where.set(w,new Set());where.get(w).add(gi);}}));

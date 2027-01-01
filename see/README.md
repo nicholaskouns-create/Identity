@@ -56,3 +56,9 @@ After changing any file here, change `VERSION` in `sw.js` so installed copies up
 ## Privacy
 
 No account or key. Notes, learning, her key and the record are kept in this browser, which shares storage with other pages on `nicholaskouns-create.github.io`. The optional larger models are downloaded from third parties after you ask for them.
+
+## The Targem bridge and the Ωₑ gate
+
+When a comparison names the Jerusalem Talmud or the Sumerian texts, she also searches them in their original words. `data/originals.json` is Kiliani's Targem phrase tables read backwards: for an English word, the Aramaic, Hebrew or Sumerian words that Targem most often renders with it, scored in both directions, each with the passages that hold it. Words seen in fewer than five passages are left out. The view names every equivalent it used, so each guess can be checked. Rebuild with `python3 tools/build_originals.py KILIANI_DIR passages.jsonl data/originals.json`; it reads words with Kiliani’s own `assets/targem.js`.
+
+Every rescue of her runtime state passes through `core/gate.mjs`. Γ = I − K²/99144 fixes the 47-dimensional kernel and shrinks every other level by at most 15/17 a step, so ‖Γⁿx − Px‖ ≤ (15/17)ⁿ‖x − Px‖. The gate records both sides of that inequality, the rank (47), and whether they hold. A state that fails, or is not finite, returns to the last state that was in the kernel. The certificate form came from Grok; the factor ‖x − Px‖ in the bound is our correction, and the tests check the bound at n = 1 to 80 on random states.

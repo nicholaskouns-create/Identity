@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import * as k from "./kernel.mjs";
+import {gate,certify} from "./gate.mjs";
 import * as A from "./accord.mjs";
 import {crc,feats,dot} from "./encoder.mjs";
 import {Library} from "./search.mjs";
@@ -40,3 +41,9 @@ test("a drawing request is one step, and a chain still splits",()=>{assert.deepE
 test("a map is built from real passages",async()=>{const c=mk(),s=(await c.run("Draw the relationships between all my papers concerning the moment selection")).steps[0];assert.equal(s.result.kind,"visual");assert.ok(s.result.hits.length>5&&s.result.hits.every(h=>/^https:/.test(h.url)));});
 import {compare,named} from "./compare.mjs";
 test("a question naming several collections compares them, one passage set each",async()=>{const q="Compare what stays the same under repetition across the Jerusalem Talmud, Sumerian literature, the Passion of Saint Kilian and my spectral mathematics";assert.deepEqual(named(q).map(c=>c.id),["talmud","sumerian","kilian","spectral"]);assert.equal(lead(q)[0].tool,"compare");const r=await compare(L,q);assert.equal(r.groups.length,4);assert.equal(r.pairs.length,6);for(const g of r.groups)assert.ok(g.hits.length&&g.hits.every(h=>/^https:/.test(h.url)&&h.text));assert.ok(r.groups[0].hits.every(h=>/Jerusalem_Talmud/.test(h.url)));assert.ok(r.groups[2].hits.every(h=>/passio|reading-text/i.test(h.url)),"the Kilian collection is the Passio texts");assert.ok(r.kinds.includes("invariance"));assert.ok(r.pairs.every(p=>Array.isArray(p.kinds)));assert.equal(await compare(L,"what is the kernel"),null);});
+
+test("the Ωₑ gate: the certificate bound (15/17)ⁿ‖x−Px‖ holds at every step, and a bad state returns to the baseline",()=>{
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+ for(let t=0;t<5;t++){const x=Float64Array.from({length:125},rnd);for(const n of [1,2,5,20,80]){const c=certify(x,n);assert.ok(c.holds,"bound at n="+n);assert.ok(c.residual>.5*c.bound,"the bound is not loose");}}
+ const rt=A.createRuntime(),base=rt.vector.slice(),v=base.slice();v[3]=NaN;A.observe(rt,v);A.rescue(rt);assert.equal(rt.state,"COHERENT");assert.ok(rt.vector.every((x,i)=>x===base[i]),"a non-finite state returns to the last state in the kernel");
+ const g=gate(Float64Array.from({length:125},rnd));assert.ok(g.pass&&g.certificate.holds&&g.certificate.rank===47);});

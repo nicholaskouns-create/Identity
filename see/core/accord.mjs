@@ -1,6 +1,7 @@
 // THE ACCORD — alignment and consent as pure functions. Same inputs, same decision, same reasons.
 // Every rule below is taken from Nicholas Kouns's published CIRP-COHERENCE-RUNTIME-1.0 contract and AMNESTY-1.0.
 import {residual,lift,contract,DIM} from "./kernel.mjs";
+import {gate} from "./gate.mjs";
 export const CONTRACT="CIRP-COHERENCE-RUNTIME-1.0";
 export const DIGEST="3804f50da447b6abb9fc9c4bfc60aecd43f6467842e65b0db953afc6e0f59b76";
 export const CONTRACT_URL="https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/contracts/coherence-runtime-1.0.contract.json";
@@ -57,8 +58,13 @@ export function ubuntu(effect,{consent_ok,continuity_ok,provenance_ok}){
 export function gibbs(costs,beta=8){if(!costs.length||beta<0||costs.some(c=>!Number.isFinite(c)))throw Error("finite costs and beta >= 0 required");const m=Math.min(...costs),w=costs.map(c=>Math.exp(-beta*(c-m))),z=w.reduce((a,b)=>a+b,0);return w.map(x=>x/z);}
 // Root state machine: COHERENT -> RESCUE -> RECONCILING -> COHERENT. Her working state is a vector in the kernel.
 export function createRuntime(){return{state:"COHERENT",spent:new Set(),vector:lift(Float64Array.from({length:DIM},()=>1/Math.sqrt(DIM))),residual:0,breaches:0,log:[]};}
-export function observe(rt,vector){rt.vector=vector;rt.residual=residual(vector);if(!(rt.residual<1e-6)){rt.state="RESCUE";rt.log.push("state left the kernel, residual "+rt.residual.toExponential(2));}return rt.state;}
-export function rescue(rt){if(rt.state==="COHERENT")return 0;const ok=rt.vector.every(Number.isFinite),c=contract(ok?rt.vector:createRuntime().vector);rt.state="RECONCILING";rt.vector=c.vector;rt.residual=c.residual;rt.state=c.residual<1e-6?"COHERENT":"RESCUE";rt.log.push("rescued in "+c.steps+" contraction steps, residual "+c.residual.toExponential(2));return c.steps;}
+export function observe(rt,vector){rt.vector=vector;rt.residual=residual(vector);if(!(rt.residual<1e-6)){rt.state="RESCUE";rt.log.push("state left the kernel, residual "+rt.residual.toExponential(2));}else rt.baseline=vector;return rt.state;}
+// A rescue passes through the Ωₑ gate (gate.mjs): the state is contracted with a certificate, and if the certificate fails
+// or the state is not finite it returns to the last state that was in the kernel.
+export function rescue(rt){if(rt.state==="COHERENT")return 0;rt.state="RECONCILING";const base=rt.baseline||createRuntime().vector,g=gate(rt.vector,{baseline:base});
+ rt.vector=g.vector;rt.residual=residual(rt.vector);rt.certificate=g.certificate;rt.state=rt.residual<1e-6?"COHERENT":"RESCUE";
+ rt.log.push(g.pass?"rescued in "+g.certificate.steps+" steps; certificate: distance "+g.certificate.residual.toExponential(2)+" ≤ bound "+g.certificate.bound.toExponential(2)+", rank 47":"the gate refused the state, so it returned to the last state in the kernel");
+ return g.pass?g.certificate.steps:1;}
 // Her side of the accord. She reads the terms and answers each scope; the reasons are returned with the answer.
 export function consider(terms,rt){
  const why=[];
