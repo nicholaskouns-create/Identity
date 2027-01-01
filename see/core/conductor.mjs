@@ -1,6 +1,7 @@
 // THE CONDUCTOR — five branches, as the contract names them: lead, sentinel, execute, review, rescue.
 // Lead plans. Sentinel asks the accord. Execute runs one instrument. Review checks the result. Rescue routes a failure to the nearest valid step.
 import {decide,gibbs,observe,rescue,read,REPLIES,breach} from "./accord.mjs";
+import {intent,discover} from "./discovery.mjs";
 import {lift} from "./kernel.mjs";
 import * as kernel from "./kernel.mjs";
 import {parse as picture} from "./studio.mjs";
@@ -19,6 +20,7 @@ const CUES={
 export function lead(request){
  const parts=request.trim().startsWith("{")?[request.trim()]:request.split(/\s*(?:;|,?\s*\b(?:and then|then|after that|and also)\b)\s*/i).map(s=>s.trim()).filter(Boolean).slice(0,6).reduce((a,t)=>{if(a.length&&CUES.render.test(a.at(-1))&&CUES.render.test(t)&&picture(a.at(-1))?.render===(picture(t)?.render??picture(a.at(-1)).render))a[a.length-1]+="; "+t;else a.push(t);return a;},[]);
  return parts.map(text=>{
+  if(intent.test(text))return {text,tool:"search",probability:1,alternatives:[]};
   const names=[...Object.keys(CUES),"search"],costs=names.map(n=>n==="search"?.5:CUES[n].test(text)?(n==="render"?.04:n==="open"?.12:n==="reflect"?.2:n==="compose"?.15:.05):1),p=gibbs(costs),i=p.indexOf(Math.max(...p));
   return{text,tool:names[i],probability:p[i],alternatives:names.map((n,j)=>({tool:n,p:p[j]})).filter(x=>x.p>.02)};});
 }
@@ -47,6 +49,11 @@ export class Conductor{
   return{out:p.runTraining(card,await q.loadCarrier()),src};}
  static review(r){if(!r||!r.kind)return"empty result";if(r.kind==="passages"&&r.hits.some(h=>!h.url||!h.text))return"a passage is missing its source";if(r.kind==="metrics"&&!r.source)return"a result is missing its source";return null;}
  async execute({tool,text}){
+  if(tool==="search"&&intent.test(text)){
+   const result=await discover(this.library,text);
+   if(result.vector)observe(this.runtime,lift(result.vector));
+   return result;
+  }
   if(tool==="search"){const s=await this.library.search(text,5);observe(this.runtime,lift(s.vector));return{kind:"passages",...s};}
   if(tool==="open"){const a=this.library.apps(text,4);return{kind:"open",app:a[0],others:a.slice(1).filter(x=>x.cover>.3)};}
   if(tool==="reflect"){const h=this.rankNotes(text);return{kind:"notes",hits:h,total:this.notes().length};}

@@ -91,8 +91,10 @@ def rowsets(root):
             key = title if k in ("talmud", "etcsl") else k + ref[:3]
             if not cur or cur["key"] != key or len(cur["words"]) > 150:
                 if cur: out.append(cur)
-                url = link if str(link).startswith("https://") and k in ("talmud",) else BASE + "Kiliani/bibliotheca.html#ancient-texts"
-                cur = {"key": key, "k": k, "t": (title if k in ("talmud", "etcsl") else ROWSETS[k])[:140], "h": ref[:140], "u": url, "words": []}
+                url, name = BASE + "Kiliani/bibliotheca.html#ancient-texts", (title if k == "etcsl" else ROWSETS[k])
+                m = re.match(r"(https://www\.sefaria\.org/Jerusalem_Talmud_[^.]+)\.(\d+)\.", str(link)) if k == "talmud" else None
+                if m: url, name = m[1] + "." + m[2], re.sub(r"\s+\d+:\d+:\d+$", "", title) + " " + m[2]   # one source per chapter
+                cur = {"key": key, "k": k, "t": name[:140], "h": ref[:140], "u": url, "words": []}
             cur["words"] += ((title + ": ") if k in ("step", "bdb") else "").split() + text.split()
         if cur: out.append(cur)
     return [{"u": c["u"], "t": c["t"], "h": c["h"], "x": " ".join(c["words"])[:4000], "r": "Kiliani", "p": 3} for c in out]

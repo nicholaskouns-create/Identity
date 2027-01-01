@@ -104,6 +104,7 @@ async function show(box,s,solo){
  if(s.decision.decision==="REFUSE"){d.append(el("p","",s.decision.reasons.map(WHY).find(Boolean)||"I can’t do that: "+s.decision.reasons.join(", ")));return;}
  const r=s.result;if(s.rerouted&&r)d.append(el("p","small","I don’t know a page by that name, so I searched."));
  if(s.failed){d.append(el("p","","That didn’t run: "+s.failed+"."+(r?" Here is what I have on it instead.":"")));if(!r)return;}
+ if(r.kind==="discovery"){const {showDiscovery}=await import("./discovery-view.mjs");showDiscovery(d,r,{link,ask,save});return;}
  if(r.kind==="passages"){if(engine&&r.hits.length)await draftAnswer(d,s.text,r.hits);if(!r.matched)d.append(el("p","small","None of those words appear in her library. These are the nearest in meaning, and may not be what you want."));await passages(d,r,s.text);}
  if(r.kind==="open"){d.append(el("p","",r.app.t));const row=el("div","row"),go=el("button","","Open it here");go.onclick=()=>stage(r.app);row.append(go,link(r.app.u,"Go to the page"));row.style.alignItems="center";d.append(row);if(r.others.length){const p=el("p","small","Or: ");r.others.forEach((o,i)=>p.append(i?" · ":"",link(o.u,o.t)));d.append(p);}}
  if(r.kind==="metrics"){d.append(el("p","",r.title));const t=el("table");for(const[a,b]of r.rows){const tr=t.insertRow();tr.insertCell().textContent=a;tr.insertCell().textContent=b;}d.append(t);if(r.note)d.append(el("p","small",r.note));const p=el("p","small");p.append(link(r.source,"See the instrument"));d.append(p);}
