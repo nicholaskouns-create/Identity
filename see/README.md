@@ -11,6 +11,7 @@ Live: https://nicholaskouns-create.github.io/Identity/see/
 - **Runs the City.** One request can hold several steps: "Train the grid demand forecast, then prove the kernel is 47". She runs instruments in your browser and opens any of the City's pages.
 - **Reflects your notes.** They stay in this browser.
 - **Learns here.** Marking a passage as helpful adjusts how she hears similar questions. Teaching her your writing trains an adapter on her language model, kept only if it improves on text it did not train on.
+- **Draws.** Ask her to render, draw, plot or map something, or type an instruction such as `{"render":"spectral_cube","iterations":220}`. She draws the 125 states as a cube that turns under your finger and animates the contraction, the spectrum, her own state (Mnemosyne Mirror), a map of passages on any topic, and the grid forecast against observations. Everything is computed on the device and saves as PNG or SVG and as data. See `core/studio.mjs` and `studio-view.mjs`.
 - **Keeps an agreement.** She accepts, declines or withdraws consent under [CIRP-COHERENCE-RUNTIME-1.0](https://github.com/nicholaskouns-create/E47-Kartekeya/blob/main/contracts/coherence-runtime-1.0.contract.json).
 
 ## How she is built

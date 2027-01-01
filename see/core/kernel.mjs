@@ -24,3 +24,8 @@ export function lower(v){return Float64Array.from(BASIS,b=>{let s=0;for(let i=0;
 export const residual=v=>{const n=norm(v);return n?norm(applyK(v))/(108*n):Infinity;};
 export const STEP=1/99144, RATE=15/17;
 export function contract(v,tol=1e-9,max=400){let x=Float64Array.from(v),n=0;while(residual(x)>tol&&n<max){const y=applyK(applyK(x));for(let i=0;i<N;i++)x[i]-=STEP*y[i];n++;}return{vector:x,steps:n,residual:residual(x)};}
+// Projection onto any one level of the Casimir, and the multiplicity of every level counted from the spin states.
+export const LEVEL_VALUES=LEVELS;
+export function sector(v,r){let w=Float64Array.from(v);for(const l of LEVELS)if(l!==r){w=shift(w,l);for(let i=0;i<N;i++)w[i]/=r-l;}return w;}
+export function census(){const n={};for(let i=0;i<N;i++){const M=6-((i/25|0)+((i/5|0)%5)+i%5);n[M]=(n[M]||0)+1;}return LEVELS.map((l,J)=>({J,level:l,copies:(n[J]||0)-(n[J+1]||0),dim:((n[J]||0)-(n[J+1]||0))*(2*J+1),K:(l-ROOTS[0])*(l-ROOTS[1])}));}
+let DIAG=null;export function kernelShare(){if(!DIAG){DIAG=new Float64Array(N);for(const b of BASIS)for(let i=0;i<N;i++)DIAG[i]+=b[i]*b[i];}return DIAG;}

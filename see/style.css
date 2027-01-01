@@ -54,3 +54,8 @@ main .acts button{background:none!important;border:0!important;color:var(--quiet
 main .starts button{background:var(--paper)!important;color:var(--ink)!important;border:1px solid var(--rule)!important}main .starts button:hover{background:var(--soft)!important}
 main .newchat{color:var(--ink)}
 .trail{margin:10px 0 4px 14px;padding-left:14px;border-left:2px solid var(--rule)}.trail .hit{padding:10px 0}.trail strong{font-weight:600;font-size:15px}
+.studio{margin:8px 0 6px;border-radius:16px;overflow:hidden;background:#103b3c;color:#f6f4ed}.studio figcaption{font:400 19px var(--serif);padding:14px 16px 8px}.studio-canvas{display:block;width:100%;background:#103b3c;cursor:grab}.studio svg{display:block;width:100%;height:auto}
+.studio-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px 14px}.studio-bar input[type=range]{flex:1;min-width:140px;accent-color:#99f4cc;padding:0;background:none;border:0}.studio-read{color:#cfe9dd;font-size:14px}
+main .studio-bar button,main .seg button{background:#1d5456!important;border:1px solid #3f6b68!important;color:#f6f4ed!important;min-height:40px!important;padding:6px 14px!important;border-radius:999px!important}main .seg{display:flex;gap:4px}main .seg button[aria-pressed=true]{background:#99f4cc!important;color:#103b3c!important}
+.studio p.small{color:#cfe9dd;padding:0 16px 14px;margin:0}.studio-actions{display:flex;gap:8px;margin:8px 0}main .studio-actions button{background:none!important;color:var(--teal)!important;min-height:40px!important;padding:6px 14px!important;border-radius:999px!important}
+.studio-list{font-size:15px}.studio-list li{padding:3px 0}
