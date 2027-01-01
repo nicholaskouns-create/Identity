@@ -53,3 +53,4 @@ main{padding:12px 20px 190px;max-width:780px;width:100%}
 main .acts button{background:none!important;border:0!important;color:var(--quiet)!important;min-height:40px!important;padding:6px 10px!important;border-radius:8px!important}main .acts button:hover{background:var(--soft)!important}main .acts button[aria-pressed=true]{color:var(--link)!important;background:var(--soft)!important}
 main .starts button{background:var(--paper)!important;color:var(--ink)!important;border:1px solid var(--rule)!important}main .starts button:hover{background:var(--soft)!important}
 main .newchat{color:var(--ink)}
+.trail{margin:10px 0 4px 14px;padding-left:14px;border-left:2px solid var(--rule)}.trail .hit{padding:10px 0}.trail strong{font-weight:600;font-size:15px}

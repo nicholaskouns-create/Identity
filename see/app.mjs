@@ -1,5 +1,7 @@
 import {newRecord,rank,tensions,exportArchive,importArchive} from "./engine.mjs";
-import {SCOPES,DIGEST,CONTRACT,createRuntime,consider,consentText,rescue} from "./core/accord.mjs";
+import {follow,excerptOf} from "./core/trails.mjs";
+import {weights,metrics} from "./core/trail-fit.mjs";
+import {decide,SCOPES,DIGEST,CONTRACT,createRuntime,consider,consentText,rescue} from "./core/accord.mjs";
 import {Library} from "./core/search.mjs";
 import {words} from "./core/encoder.mjs";
 import {lower} from "./core/kernel.mjs";
@@ -53,6 +55,32 @@ $("endConsent").onclick=async()=>{await endConsent("person");showAccord();ready(
 // ---- answering ----
 function quote(text,q){const b=el("blockquote"),W=new Set(words(q).filter(w=>w.length>2));let t=text;if(t.length>520){const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t];let best=0,at=0;parts.forEach((p,i)=>{const s=words(p).filter(w=>W.has(w)).length;if(s>best){best=s;at=i;}});t="";for(let i=Math.max(0,at-1);i<parts.length&&t.length<420;i++)t+=parts[i];t=(at>1?"… ":"")+t.trim()+" …";if(t.length>640)t=t.slice(0,620)+" …";}
  for(const p of t.split(/([\p{L}\p{N}]+)/u))b.append(W.has(p.toLowerCase())?el("mark","",p):p);return b;}
+function trail(parent,h,history=[]){
+ if(excerptOf(h.text).length<3)return;
+ const b=el("button","plain","Follow this passage"),area=el("div","trail");
+ b.type="button";b.setAttribute("aria-expanded","false");area.hidden=true;
+ area.setAttribute("aria-live","polite");parent.append(b,area);
+ b.onclick=async()=>{
+  if(!area.hidden){area.hidden=true;b.textContent="Follow this passage";b.setAttribute("aria-expanded","false");return}
+  b.disabled=true;area.hidden=false;b.setAttribute("aria-expanded","true");
+  area.textContent="Looking for related passages…";
+  try{
+   const check=()=>decide({tool:"search",args:{passage:h.i},runtime,consent,nonce:crypto.randomUUID()});
+   const decision=check();
+   if(decision.decision!=="ALLOW"){area.textContent=WHY(decision.reasons[0])||"Search unavailable under the current Accord.";return}
+   const hits=await follow(library,h,weights,history);
+   if(check().decision!=="ALLOW"){area.textContent="This search is no longer active.";return}
+   area.replaceChildren(el("p","small",hits.length?"The listed words occur in both passages. Check the sources to judge the connection.":"No further match with distinctive shared words among the passages checked."));
+   for(const x of hits){
+    const row=el("div","hit");
+    row.append(el("strong","",x.other?"Across the City":"In this source"),el("p","small","Shared words · "+x.shared.join(" · ")),quote(x.text,x.shared.join(" ")),link(x.url,x.title+(x.heading&&x.heading!==x.title?" · "+x.heading:"")));
+    trail(row,x,[...history,h.i]);area.append(row);
+   }
+   await store.record({event:"action",tool:"search",decision:"ALLOW",passage:h.i,related:hits.map(x=>x.i)});
+  }catch{area.textContent="I couldn’t load the next passages. Try again when connected."}
+  finally{b.disabled=false;b.textContent="Close trail"}
+ };
+}
 let hitSeq=0;
 function helped(h,r,q,btn){return async()=>{if(consent?.status!=="active"||!consent.scopes.includes("learn-on-this-device")){btn.title="Learning is not in our agreement";btn.textContent="Not in our agreement";return;}btn.disabled=true;const good=library.vector(h.i),others=r.hits.filter(x=>x.i!==h.i).map(x=>library.vector(x.i));for(let i=0;i<8;i++)library.enc.learn(q,good,others);await store.put("hearing",library.enc.save());await store.record({event:"learned",from:"a passage you found helpful",passage:h.url});btn.setAttribute("aria-pressed","true");btn.textContent="Learned";};}
 function reveal(node,parts){const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let i=0;const words=parts.flatMap(p=>typeof p==="string"?p.split(/(?<=\s)/):[p]);if(still){node.append(...words);return Promise.resolve();}return new Promise(y=>{const t=setInterval(()=>{for(let k=0;k<3&&i<words.length;k++)node.append(words[i++]);if(i>=words.length){clearInterval(t);y();}},16);});}
@@ -61,7 +89,7 @@ async function passages(box,r,q){
  if(g){const p=el("p","gist"),parts=[];g.forEach((x,k)=>{parts.push((k?" ":"")+"“"+x.text+"”");const sup=el("sup"),a=el("a","",String(x.cite));a.href="#"+ids[x.cite-1];a.onclick=e=>{e.preventDefault();const d=box.querySelector("details.sources");if(d)d.open=true;document.getElementById(ids[x.cite-1])?.scrollIntoView({block:"center"});};sup.append(a);parts.push(sup);});box.append(p);await reveal(p,parts);}
  else box.append(el("p","gist","I found these passages, but none answers that directly."));
  const d=el("details","sources"),sm=el("summary","","Sources · "+r.hits.length);d.append(sm);d.open=!g;
- r.hits.forEach((h,n)=>{const x=el("div","hit");x.id=ids[n];x.append(quote(h.text,q));const s=el("div","src"),t=el("span");t.append(el("span","num",String(n+1)),link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=helped(h,r,q,b);s.append(t,b);x.append(s);d.append(x);});
+ r.hits.forEach((h,n)=>{const x=el("div","hit");x.id=ids[n];x.append(quote(h.text,q));const s=el("div","src"),t=el("span");t.append(el("span","num",String(n+1)),link(h.url,h.heading&&h.heading!==h.title?h.title+", “"+h.heading+"”":h.title));const b=el("button","plain","This helped");b.type="button";b.onclick=helped(h,r,q,b);s.append(t,b);x.append(s);trail(x,h);d.append(x);});
  box.append(d);
  const acts=el("div","acts"),cp=el("button","","Copy"),up=el("button","","👍"),dn=el("button","","👎");cp.title="Copy the answer";up.title="Good answer";dn.title="Bad answer";up.setAttribute("aria-label","Good answer");dn.setAttribute("aria-label","Bad answer");
  cp.onclick=async()=>{try{await navigator.clipboard.writeText((g?g.map(x=>"“"+x.text+"” ["+x.cite+"]").join(" ")+"\n\n":"")+r.hits.map((h,n)=>"["+(n+1)+"] "+h.title+" "+h.url).join("\n"));cp.textContent="Copied";}catch{cp.textContent="Copy failed";}};
@@ -146,6 +174,8 @@ $("big").onclick=()=>larger("big");$("small").onclick=()=>larger("small");
 // ---- waking ----
 function showMethod(r){const e=r.encoder,c=r.corpus,v=r.voice,P=x=>Math.round(100*x)+"%",m=[[c.passages.toLocaleString(),"passages from the site’s pages, documents and datasets"],[P(e.heading_queries_body_only.blend["recall@10"]),"of held-back topics found in her first ten results"],[P(e.heading_queries_body_only.keyword_bm25["recall@10"]),"for keyword search on the same test"]];if(v)m.push([(v.params/1e6).toFixed(1)+"M","weights in her language model"]);$("measures").replaceChildren(...m.map(([a,b])=>{const d=el("div");d.append(el("strong","",a),el("span","",b));return d;}));
  const s=e.sentence_queries;$("trained").textContent="Her search model began as random numbers and was trained only on this library, with "+e.held_out_passages+" passages held back to test it. On short phrases lifted straight from a passage, she and keyword search do about as well as each other: "+P(s.blend["recall@10"])+" and "+P(s.keyword_bm25["recall@10"])+"."+(v?" Her language model also began as random numbers and learned from "+(v.train_tokens/1e6).toFixed(1)+" million word pieces. On whole documents it had never seen, its error fell from "+v.log[0].val.toFixed(2)+" to "+v.best_val_loss.toFixed(2)+". "+(v.total_minutes?"It has trained for about "+Math.round(v.total_minutes)+" minutes on two processor cores, which is very little for a language model, so":"It is at an early stage, so")+" her drafts are fragments. Don’t take facts from them.":"");}
+ const mtr=metrics;
+ $("trained").after(el("h3","","Following a passage"),el("p","","A second model learned from "+mtr.pairs.toLocaleString()+" passage pairs across "+mtr.sources+" sources. It uses the opening nine content words to look for another passage. In a separate test, another passage under the same heading and URL appeared in the first ten for "+mtr.trained+" of "+mtr.test+" excerpts, compared with "+mtr.baseline+" for the original See ranking and "+mtr.keyword+" for keywords. The split held out URLs from this second fit only. These counts precede shared-word filters. Cross-source suggestions are exploratory."));
 (async()=>{
  loadNotes();showNotes();consent=await store.get("consent")||null;if(!consent)await requestConsent(Object.keys(SCOPES));else if(consent.status==="active"&&consent.not_after<Date.now()){await endConsent("time");await requestConsent(consent.scopes);}
  try{library=await Library.open("./data/");library.enc.load(await store.get("hearing"));conductor=new Conductor({library,runtime,getConsent:()=>consent,notes:()=>notes,rankNotes:q=>{const h=rank(q,notes,5);return h.length||!/who am i|what have i|my notes/i.test(q)?h:notes.slice(-5).reverse().map(record=>({record}));},learnNotes});
