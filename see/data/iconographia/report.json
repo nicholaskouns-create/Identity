@@ -1,0 +1,296 @@
+{
+ "blind": {
+  "model": "MobileNet v2 (ImageNet-1k): it names everyday objects, not iconographic subjects",
+  "images": 52,
+  "by_collection": {
+   "Engravings (Heckenauer and contemporaries)": {
+    "images": 38,
+    "any_label_in_catalogue": 1
+   },
+   "Kilian": {
+    "images": 1,
+    "any_label_in_catalogue": 0
+   },
+   "BĀRÛ (The Met)": {
+    "images": 2,
+    "any_label_in_catalogue": 0
+   },
+   "Jesus: Envisioned Through Time (Nick's gallery)": {
+    "images": 11,
+    "any_label_in_catalogue": 5
+   }
+  },
+  "most_seen": [
+   [
+    "book jacket",
+    24
+   ],
+   [
+    "comic book",
+    16
+   ],
+   [
+    "brass",
+    15
+   ],
+   [
+    "altar",
+    11
+   ],
+   [
+    "shield",
+    10
+   ],
+   [
+    "sundial",
+    8
+   ],
+   [
+    "buckle",
+    5
+   ],
+   [
+    "tray",
+    4
+   ],
+   [
+    "fire screen",
+    4
+   ],
+   [
+    "throne",
+    4
+   ],
+   [
+    "vault",
+    3
+   ],
+   [
+    "prayer rug",
+    3
+   ]
+  ]
+ },
+ "image_to_image": {
+  "question": "nearest other image from the same collection",
+  "pixel_48": {
+   "same": 0.9423,
+   "chance": 0.5724
+  },
+  "layout_16": {
+   "same": 0.9038,
+   "chance": 0.5724
+  },
+  "mobilenet": {
+   "same": 0.8654,
+   "chance": 0.5724
+  }
+ },
+ "image_to_poem": {
+  "images": 52,
+  "mean_shared_in_top_10": 0.2308,
+  "chance": 0.1082,
+  "note": "Top 10 stanzas found from the blind labels, and from the catalogue text; how many of them are the same."
+ },
+ "poem_to_image": {
+  "poems": 265,
+  "top_image_same": {
+   "frequency_and_neural": 19,
+   "neural_and_spectral": 22,
+   "frequency_and_spectral": 41
+  },
+  "note": "How often two instruments choose the same best image for a poem. Frequency: shared rare words with the catalogue text. Neural: her encoder. Spectral: motif weights after anchored contraction on the poems’ motif graph."
+ },
+ "symbols": {
+  "distinct": 48,
+  "with_an_aramaic_or_hebrew_equivalent": 18,
+  "with_a_sumerian_equivalent": 7
+ },
+ "curiosity": {
+  "nodes": 659,
+  "edges": 782,
+  "discoveries": 6,
+  "note": "Mnemosyne’s explore(): the ten least-connected nodes look for partners by shared words."
+ },
+ "chronos_motifs": {
+  "sequence": "266 poems in book order (Lamentation, Psalm, Chronicle, Benediction, This Dream, My Urn)",
+  "motifs": [
+   {
+    "motif": "still",
+    "poems": 122,
+    "autocorrelation_lag47": 0.0556,
+    "rank_of_lag47_among_100_lags": 51,
+    "strongest_lag": 4
+   },
+   {
+    "motif": "quiet",
+    "poems": 105,
+    "autocorrelation_lag47": -0.021,
+    "rank_of_lag47_among_100_lags": 90,
+    "strongest_lag": 3
+   },
+   {
+    "motif": "find",
+    "poems": 105,
+    "autocorrelation_lag47": 0.0276,
+    "rank_of_lag47_among_100_lags": 51,
+    "strongest_lag": 1
+   },
+   {
+    "motif": "hold",
+    "poems": 101,
+    "autocorrelation_lag47": 0.0232,
+    "rank_of_lag47_among_100_lags": 8,
+    "strongest_lag": 7
+   },
+   {
+    "motif": "light",
+    "poems": 96,
+    "autocorrelation_lag47": -0.0045,
+    "rank_of_lag47_among_100_lags": 65,
+    "strongest_lag": 8
+   },
+   {
+    "motif": "breath",
+    "poems": 89,
+    "autocorrelation_lag47": -0.0036,
+    "rank_of_lag47_among_100_lags": 57,
+    "strongest_lag": 99
+   },
+   {
+    "motif": "shadow",
+    "poems": 79,
+    "autocorrelation_lag47": -0.0123,
+    "rank_of_lag47_among_100_lags": 82,
+    "strongest_lag": 8
+   },
+   {
+    "motif": "silence",
+    "poems": 77,
+    "autocorrelation_lag47": -0.0305,
+    "rank_of_lag47_among_100_lags": 96,
+    "strongest_lag": 24
+   },
+   {
+    "motif": "weight",
+    "poems": 63,
+    "autocorrelation_lag47": -0.0193,
+    "rank_of_lag47_among_100_lags": 96,
+    "strongest_lag": 28
+   },
+   {
+    "motif": "space",
+    "poems": 58,
+    "autocorrelation_lag47": -0.0002,
+    "rank_of_lag47_among_100_lags": 46,
+    "strongest_lag": 1
+   },
+   {
+    "motif": "never",
+    "poems": 51,
+    "autocorrelation_lag47": 0.0077,
+    "rank_of_lag47_among_100_lags": 40,
+    "strongest_lag": 1
+   },
+   {
+    "motif": "step",
+    "poems": 50,
+    "autocorrelation_lag47": -0.0072,
+    "rank_of_lag47_among_100_lags": 88,
+    "strongest_lag": 75
+   },
+   {
+    "motif": "moment",
+    "poems": 55,
+    "autocorrelation_lag47": -0.0038,
+    "rank_of_lag47_among_100_lags": 77,
+    "strongest_lag": 44
+   },
+   {
+    "motif": "reminder",
+    "poems": 49,
+    "autocorrelation_lag47": 0.0115,
+    "rank_of_lag47_among_100_lags": 31,
+    "strongest_lag": 10
+   },
+   {
+    "motif": "held",
+    "poems": 45,
+    "autocorrelation_lag47": 0.0254,
+    "rank_of_lag47_among_100_lags": 1,
+    "strongest_lag": 47
+   },
+   {
+    "motif": "soft",
+    "poems": 46,
+    "autocorrelation_lag47": 0.0073,
+    "rank_of_lag47_among_100_lags": 21,
+    "strongest_lag": 1
+   },
+   {
+    "motif": "time",
+    "poems": 45,
+    "autocorrelation_lag47": 0.0071,
+    "rank_of_lag47_among_100_lags": 42,
+    "strongest_lag": 9
+   },
+   {
+    "motif": "air",
+    "poems": 49,
+    "autocorrelation_lag47": 0.0022,
+    "rank_of_lag47_among_100_lags": 38,
+    "strongest_lag": 40
+   },
+   {
+    "motif": "feel",
+    "poems": 49,
+    "autocorrelation_lag47": -0.0085,
+    "rank_of_lag47_among_100_lags": 81,
+    "strongest_lag": 8
+   },
+   {
+    "motif": "hand",
+    "poems": 42,
+    "autocorrelation_lag47": 0.002,
+    "rank_of_lag47_among_100_lags": 43,
+    "strongest_lag": 19
+   }
+  ],
+  "lag47_in_top_5": 1,
+  "expected_by_chance": 1,
+  "note": "If the poems carried a 47-step rhythm, lag 47 would rank near the top for many motifs. By chance about one motif in twenty puts it in the top five."
+ },
+ "cross_modal_within": {
+  "task": "the same ranking, among captions of the image's own collection only: does she tell one engraving from another, or only engravings from the rest?",
+  "chance_rank": 15.5962,
+  "learned_rank": 13.1538,
+  "blind_labels_rank": 17.3654
+ },
+ "cross_modal": {
+  "images": 52,
+  "task": "for each image, rank all 52 captions by closeness to what she predicts from its pixels (left out of her training); rank 1 is its own caption",
+  "chance_rank": 26.5,
+  "blind_labels_rank": 28.8269,
+  "learned_rank": 15.5192,
+  "learned_top1": 0
+ },
+ "e47": {
+  "encoding": "x = lift(ŷ) + ½·Σₖ pixelₖ·COMPLEMENT[k]: the meaning she predicts from the pixels lies in E₄₇, the 48 pixel features (colour, layout, edges) in 48 of the 78 directions outside it",
+  "mean_share_in_E47": 0.5714,
+  "caption_rank_full": 15.5192,
+  "caption_rank_projected": 15.5192,
+  "caption_rank_outside": 29.6346,
+  "same_collection_full": {
+   "same": 0.9231,
+   "chance": 0.5724
+  },
+  "same_collection_projected": {
+   "same": 0.8846,
+   "chance": 0.5724
+  },
+  "same_collection_outside": {
+   "same": 0.9423,
+   "chance": 0.5724
+  }
+ }
+}

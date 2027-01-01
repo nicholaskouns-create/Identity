@@ -92,3 +92,16 @@ test("Mnemosyne Chronos: U is orthogonal, of period 47, commutes with K, and ΓU
  assert.ok(Math.abs(n(Q.chronos(v))-n(v))<1e-12);assert.ok(n(Q.chronos(v,47).map((x,i)=>x-v[i]))<1e-10);
  const a=k.applyK(Q.chronos(v)),b=Q.chronos(k.applyK(v));assert.ok(n(a.map((x,i)=>x-b[i]))<1e-10*n(k.applyK(v)));
  const p=k.project(v),off=n(v.map((x,i)=>x-p[i]));let c=k.lower(v);for(let t=1;t<=20;t++){c=c.map((_,i)=>c[(i+46)%47]);if(t%5)continue;const g=Q.chronosGamma(v,t),tg=k.lift(c);assert.ok(n(g.map((x,i)=>x-tg[i]))<=(15/17)**t*off*(1+1e-9));}});
+test("Chronos phase limits: T = ΓU, T⁴⁷ = Γ⁴⁷, and Tⁿ reaches its phase Q S^(n mod 47) Qᵀ at exactly (15/17)ⁿ",async()=>{const Q=await import("./qgnn.mjs"),k=await import("./kernel.mjs"),n=x=>Math.hypot(...x);let s=21;const rnd=()=>(s=(s*16807)%2147483647)/2147483647-.5;
+ const v=Float64Array.from({length:125},rnd),G=(x,m)=>{for(let t=0;t<m;t++){const y=k.applyK(k.applyK(x));x=x.map((a,i)=>a-y[i]/99144);}return x;};
+ const a=Q.chronosGamma(v,47),b=G(Float64Array.from(v),47);assert.ok(n(a.map((x,i)=>x-b[i]))<1e-10*n(v),"T⁴⁷ = Γ⁴⁷");
+ for(const r of[0,1,23,46]){const m=2,t=Q.chronosGamma(v,47*m+r);let c=k.lower(v);for(let j=0;j<r;j++)c=c.map((_,i)=>c[(i+46)%47]);const lim=k.lift(c),p=k.project(v),off=n(v.map((x,i)=>x-p[i]));assert.ok(n(t.map((x,i)=>x-lim[i]))<=(15/17)**(47*m+r)*off*(1+1e-9),"phase "+r);}
+ // The rate is attained: a vector in the Casimir-42 sector (K = 432, Γ = −15/17 there) sits exactly on the bound.
+ const w=k.sector(Float64Array.from({length:125},rnd),42),wt=Q.chronosGamma(w,10);assert.ok(Math.abs(n(wt)/n(w)-(15/17)**10)<1e-9,"‖Tⁿ − limit‖ = (15/17)ⁿ exactly on that sector");});
+test("Iconographia: she looked before she read, and Mnemosyne's engine keeps evidence apart",async()=>{const {createHash}=await import("node:crypto"),raw=await readFile(new URL("../data/iconographia/observations.json",import.meta.url)),cat=JSON.parse(await readFile(new URL("../data/iconographia/catalogue.json",import.meta.url)));
+ assert.equal(createHash("sha256").update(raw).digest("hex"),cat.observations_sha256,"the catalogue was sealed against these observations");const ob=JSON.parse(raw).observations;assert.equal(ob.length,cat.items.length);
+ for(const o of ob){assert.ok(!("title" in o)&&!("description" in o),"no catalogue text in an observation");assert.equal(o.pixel.features.length,48);assert.equal(o.embedding.length,1000);}
+ const {Iconographia}=await import("./iconographia.mjs"),{pixelFeatures}=await import("./iconographia-vision.mjs"),I=new Iconographia({vision:async()=>({objects:[{label:"lantern",confidence:.9}],status:"observed"})});
+ await I.observeImage({id:"a",image:null,metadata:{title:"A lantern at night"}});assert.ok(I.nodes.has("symbol:lantern"));I.indexMetadata("a");assert.equal(I.nodes.get("a:metadata").text,"A lantern at night");
+ I.ingestPoem({id:"p",title:"The Lantern’s Glow",stanzas:["I took the old lantern","and lit it"]});assert.ok(I.discover("symbol:lantern",{kinds:["stanza"]}).some(d=>d.target==="p:stanza:0"));
+ const f=pixelFeatures(new Uint8ClampedArray(64*64*4).fill(128));assert.equal(f.features.length,48);});
