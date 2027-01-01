@@ -11,11 +11,11 @@
    "about": "What sort of object it is, from the catalogue",
    "eyes": {
     "pixel": {
-     "images": 77,
+     "images": 88,
      "concepts": 4,
-     "recognised": 0.8831,
+     "recognised": 0.8636,
      "chance_uniform": 0.25,
-     "chance_majority": 0.6494,
+     "chance_majority": 0.5682,
      "per_concept": {
       "print or drawing on paper": {
        "images": 50,
@@ -23,15 +23,15 @@
       },
       "Mesopotamian clay object": {
        "images": 2,
-       "recognised": 2
+       "recognised": 1
       },
       "image from Nick's gallery": {
        "images": 11,
        "recognised": 9
       },
       "manuscript page": {
-       "images": 14,
-       "recognised": 13
+       "images": 25,
+       "recognised": 22
       }
      },
      "confusions": [
@@ -40,21 +40,25 @@
        6
       ],
       [
+       "manuscript page → Mesopotamian clay object",
+       3
+      ],
+      [
        "image from Nick's gallery → print or drawing on paper",
        2
       ],
       [
-       "manuscript page → Mesopotamian clay object",
+       "Mesopotamian clay object → manuscript page",
        1
       ]
      ]
     },
     "model": {
-     "images": 77,
+     "images": 88,
      "concepts": 4,
-     "recognised": 0.8442,
+     "recognised": 0.8636,
      "chance_uniform": 0.25,
-     "chance_majority": 0.6494,
+     "chance_majority": 0.5682,
      "per_concept": {
       "print or drawing on paper": {
        "images": 50,
@@ -69,8 +73,8 @@
        "recognised": 11
       },
       "manuscript page": {
-       "images": 14,
-       "recognised": 14
+       "images": 25,
+       "recognised": 25
       }
      },
      "confusions": [
@@ -85,11 +89,11 @@
      ]
     },
     "both": {
-     "images": 77,
+     "images": 88,
      "concepts": 4,
-     "recognised": 0.8442,
+     "recognised": 0.8636,
      "chance_uniform": 0.25,
-     "chance_majority": 0.6494,
+     "chance_majority": 0.5682,
      "per_concept": {
       "print or drawing on paper": {
        "images": 50,
@@ -104,8 +108,8 @@
        "recognised": 10
       },
       "manuscript page": {
-       "images": 14,
-       "recognised": 14
+       "images": 25,
+       "recognised": 25
       }
      },
      "confusions": [
@@ -152,11 +156,11 @@
    "about": "Which collection it comes from",
    "eyes": {
     "pixel": {
-     "images": 76,
+     "images": 88,
      "concepts": 8,
-     "recognised": 0.6053,
+     "recognised": 0.6136,
      "chance_uniform": 0.125,
-     "chance_majority": 0.4872,
+     "chance_majority": 0.4222,
      "per_concept": {
       "Engravings (Heckenauer and contemporaries)": {
        "images": 38,
@@ -164,15 +168,15 @@
       },
       "BĀRÛ (The Met)": {
        "images": 2,
-       "recognised": 2
+       "recognised": 1
       },
       "Jesus: Envisioned Through Time (Nick's gallery)": {
        "images": 11,
        "recognised": 9
       },
       "Clm 4585, Vitae et passiones sanctorum (BSB)": {
-       "images": 15,
-       "recognised": 14
+       "images": 27,
+       "recognised": 23
       },
       "Augsburg prints (The Met)": {
        "images": 2,
@@ -197,6 +201,10 @@
        3
       ],
       [
+       "Clm 4585, Vitae et passiones sanctorum (BSB) → BĀRÛ (The Met)",
+       3
+      ],
+      [
        "Engravings (Heckenauer and contemporaries) → Portrait of Lucas Kilian (HAB)",
        2
       ],
@@ -217,6 +225,10 @@
        2
       ],
       [
+       "BĀRÛ (The Met) → Clm 4585, Vitae et passiones sanctorum (BSB)",
+       1
+      ],
+      [
        "Jesus: Envisioned Through Time (Nick's gallery) → Lucas Kilian (The Met)",
        1
       ],
@@ -225,17 +237,17 @@
        1
       ],
       [
-       "Clm 4585, Vitae et passiones sanctorum (BSB) → BĀRÛ (The Met)",
+       "Clm 4585, Vitae et passiones sanctorum (BSB) → Engravings (Heckenauer and contemporaries)",
        1
       ]
      ]
     },
     "model": {
-     "images": 76,
+     "images": 88,
      "concepts": 8,
-     "recognised": 0.6711,
+     "recognised": 0.7159,
      "chance_uniform": 0.125,
-     "chance_majority": 0.4872,
+     "chance_majority": 0.4222,
      "per_concept": {
       "Engravings (Heckenauer and contemporaries)": {
        "images": 38,
@@ -250,8 +262,8 @@
        "recognised": 10
       },
       "Clm 4585, Vitae et passiones sanctorum (BSB)": {
-       "images": 15,
-       "recognised": 14
+       "images": 27,
+       "recognised": 26
       },
       "Augsburg prints (The Met)": {
        "images": 2,
@@ -318,11 +330,11 @@
      ]
     },
     "both": {
-     "images": 76,
+     "images": 88,
      "concepts": 8,
-     "recognised": 0.75,
+     "recognised": 0.7727,
      "chance_uniform": 0.125,
-     "chance_majority": 0.4872,
+     "chance_majority": 0.4222,
      "per_concept": {
       "Engravings (Heckenauer and contemporaries)": {
        "images": 38,
@@ -337,8 +349,8 @@
        "recognised": 10
       },
       "Clm 4585, Vitae et passiones sanctorum (BSB)": {
-       "images": 15,
-       "recognised": 15
+       "images": 27,
+       "recognised": 26
       },
       "Augsburg prints (The Met)": {
        "images": 2,
@@ -379,6 +391,10 @@
        1
       ],
       [
+       "Clm 4585, Vitae et passiones sanctorum (BSB) → Engravings (Heckenauer and contemporaries)",
+       1
+      ],
+      [
        "Augsburg prints (The Met) → Portrait of Lucas Kilian (HAB)",
        1
       ],
@@ -402,7 +418,7 @@
     {
      "id": "clm4585-0001",
      "nearest": "Clm 4585, Vitae et passiones sanctorum (BSB)",
-     "closeness": 0.6249
+     "closeness": 0.6344
     },
     {
      "id": "dj-modern-day",
@@ -415,9 +431,9 @@
      "closeness": 0.6998
     },
     {
-     "id": "dj-physics",
-     "nearest": "Jesus: Envisioned Through Time (Nick's gallery)",
-     "closeness": 0.7262
+     "id": "clm4585-0002",
+     "nearest": "Engravings (Heckenauer and contemporaries)",
+     "closeness": 0.7055
     }
    ]
   },
@@ -425,23 +441,93 @@
    "about": "Which part of the manuscript Clm 4585 a page comes from (Claude’s reading of each page, after looking)",
    "eyes": {
     "pixel": {
-     "images": 14,
+     "images": 25,
      "concepts": 3,
-     "recognised": 0.7143,
+     "recognised": 0.88,
      "chance_uniform": 0.3333,
-     "chance_majority": 0.4286,
+     "chance_majority": 0.48,
      "per_concept": {
       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
-       "images": 6,
-       "recognised": 2
+       "images": 10,
+       "recognised": 8
       },
       "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
-       "images": 6,
-       "recognised": 6
+       "images": 12,
+       "recognised": 11
       },
       "Clm 4585, last leaves (a later hand; chant with neumes)": {
-       "images": 2,
+       "images": 3,
+       "recognised": 3
+      }
+     },
+     "confusions": [
+      [
+       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, last leaves (a later hand; chant with neumes)",
+       1
+      ],
+      [
+       "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+       1
+      ],
+      [
+       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, folios 114–119 (with the Passio of Kilian)",
+       1
+      ]
+     ]
+    },
+    "model": {
+     "images": 25,
+     "concepts": 3,
+     "recognised": 0.68,
+     "chance_uniform": 0.3333,
+     "chance_majority": 0.48,
+     "per_concept": {
+      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
+       "images": 10,
+       "recognised": 7
+      },
+      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
+       "images": 12,
+       "recognised": 8
+      },
+      "Clm 4585, last leaves (a later hand; chant with neumes)": {
+       "images": 3,
        "recognised": 2
+      }
+     },
+     "confusions": [
+      [
+       "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+       4
+      ],
+      [
+       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, folios 114–119 (with the Passio of Kilian)",
+       3
+      ],
+      [
+       "Clm 4585, last leaves (a later hand; chant with neumes) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+       1
+      ]
+     ]
+    },
+    "both": {
+     "images": 25,
+     "concepts": 3,
+     "recognised": 0.72,
+     "chance_uniform": 0.3333,
+     "chance_majority": 0.48,
+     "per_concept": {
+      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
+       "images": 10,
+       "recognised": 6
+      },
+      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
+       "images": 12,
+       "recognised": 9
+      },
+      "Clm 4585, last leaves (a later hand; chant with neumes)": {
+       "images": 3,
+       "recognised": 3
       }
      },
      "confusions": [
@@ -450,74 +536,8 @@
        3
       ],
       [
-       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, last leaves (a later hand; chant with neumes)",
-       1
-      ]
-     ]
-    },
-    "model": {
-     "images": 14,
-     "concepts": 3,
-     "recognised": 0.1429,
-     "chance_uniform": 0.3333,
-     "chance_majority": 0.4286,
-     "per_concept": {
-      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
-       "images": 6,
-       "recognised": 0
-      },
-      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
-       "images": 6,
-       "recognised": 0
-      },
-      "Clm 4585, last leaves (a later hand; chant with neumes)": {
-       "images": 2,
-       "recognised": 2
-      }
-     },
-     "confusions": [
-      [
        "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
-       6
-      ],
-      [
-       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, folios 114–119 (with the Passio of Kilian)",
-       5
-      ],
-      [
-       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, last leaves (a later hand; chant with neumes)",
-       1
-      ]
-     ]
-    },
-    "both": {
-     "images": 14,
-     "concepts": 3,
-     "recognised": 0.3571,
-     "chance_uniform": 0.3333,
-     "chance_majority": 0.4286,
-     "per_concept": {
-      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
-       "images": 6,
-       "recognised": 1
-      },
-      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
-       "images": 6,
-       "recognised": 2
-      },
-      "Clm 4585, last leaves (a later hand; chant with neumes)": {
-       "images": 2,
-       "recognised": 2
-      }
-     },
-     "confusions": [
-      [
-       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, folios 114–119 (with the Passio of Kilian)",
-       4
-      ],
-      [
-       "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
-       4
+       3
       ],
       [
        "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, last leaves (a later hand; chant with neumes)",
@@ -528,29 +548,138 @@
    },
    "strangest": [
     {
-     "id": "clm4585-0245",
-     "nearest": "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
-     "closeness": 0.9314
-    },
-    {
-     "id": "clm4585-0010",
-     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
-     "closeness": 0.9351
-    },
-    {
-     "id": "clm4585-0007",
+     "id": "clm4585-0345",
      "nearest": "Clm 4585, last leaves (a later hand; chant with neumes)",
-     "closeness": 0.9553
+     "closeness": 0.864
     },
     {
      "id": "clm4585-0344",
      "nearest": "Clm 4585, last leaves (a later hand; chant with neumes)",
-     "closeness": 0.9595
+     "closeness": 0.9028
     },
     {
-     "id": "clm4585-0346",
+     "id": "clm4585-0007",
      "nearest": "Clm 4585, last leaves (a later hand; chant with neumes)",
-     "closeness": 0.9595
+     "closeness": 0.9181
+    },
+    {
+     "id": "clm4585-0236",
+     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
+     "closeness": 0.9329
+    },
+    {
+     "id": "clm4585-0246",
+     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
+     "closeness": 0.9458
+    }
+   ]
+  },
+  "clm4585_same_imaging": {
+   "about": "The same question on the high-contrast pages only, so that a difference in scanning cannot decide it: opening leaves against folios 114–119 (grey pages set aside by Claude’s eye)",
+   "eyes": {
+    "pixel": {
+     "images": 21,
+     "concepts": 2,
+     "recognised": 0.9524,
+     "chance_uniform": 0.5,
+     "chance_majority": 0.5714,
+     "per_concept": {
+      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
+       "images": 9,
+       "recognised": 9
+      },
+      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
+       "images": 12,
+       "recognised": 11
+      }
+     },
+     "confusions": [
+      [
+       "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+       1
+      ]
+     ]
+    },
+    "model": {
+     "images": 21,
+     "concepts": 2,
+     "recognised": 0.6667,
+     "chance_uniform": 0.5,
+     "chance_majority": 0.5714,
+     "per_concept": {
+      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
+       "images": 9,
+       "recognised": 6
+      },
+      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
+       "images": 12,
+       "recognised": 8
+      }
+     },
+     "confusions": [
+      [
+       "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+       4
+      ],
+      [
+       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, folios 114–119 (with the Passio of Kilian)",
+       3
+      ]
+     ]
+    },
+    "both": {
+     "images": 21,
+     "concepts": 2,
+     "recognised": 0.6667,
+     "chance_uniform": 0.5,
+     "chance_majority": 0.5714,
+     "per_concept": {
+      "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)": {
+       "images": 9,
+       "recognised": 6
+      },
+      "Clm 4585, folios 114–119 (with the Passio of Kilian)": {
+       "images": 12,
+       "recognised": 8
+      }
+     },
+     "confusions": [
+      [
+       "Clm 4585, folios 114–119 (with the Passio of Kilian) → Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+       4
+      ],
+      [
+       "Clm 4585, opening leaves (Symphorian; Cosmas and Damian) → Clm 4585, folios 114–119 (with the Passio of Kilian)",
+       3
+      ]
+     ]
+    }
+   },
+   "strangest": [
+    {
+     "id": "clm4585-0236",
+     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
+     "closeness": 0.9329
+    },
+    {
+     "id": "clm4585-0246",
+     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
+     "closeness": 0.9458
+    },
+    {
+     "id": "clm4585-0010",
+     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
+     "closeness": 0.9491
+    },
+    {
+     "id": "clm4585-0245",
+     "nearest": "Clm 4585, folios 114–119 (with the Passio of Kilian)",
+     "closeness": 0.9562
+    },
+    {
+     "id": "clm4585-0239",
+     "nearest": "Clm 4585, opening leaves (Symphorian; Cosmas and Damian)",
+     "closeness": 0.9648
     }
    ]
   }
@@ -591,19 +720,19 @@
       "stanza": "sfr.canticle.09.s2",
       "poem": "The Song of Creeks and Coal",
       "line": "We played along its banks,",
-      "closeness": 0.4452
+      "closeness": 0.4459
      },
      {
       "stanza": "sfr.lamentation.58.s2",
       "poem": "This Silence, My Prism",
       "line": "It bends inward,",
-      "closeness": 0.4092
+      "closeness": 0.41
      },
      {
       "stanza": "urn.064.s5",
       "poem": "This Moment, My Fragment",
       "line": "And in this fragment,",
-      "closeness": 0.4067
+      "closeness": 0.4081
      }
     ]
    },
@@ -640,19 +769,19 @@
       "stanza": "sfr.canticle.38.s2",
       "poem": "The Side Streets",
       "line": "There was freedom",
-      "closeness": 0.5252
+      "closeness": 0.5255
      },
      {
       "stanza": "urn.033.s3",
       "poem": "This Ground, My Flight",
       "line": "This ground, it whispers,",
-      "closeness": 0.4809
+      "closeness": 0.4829
      },
      {
       "stanza": "urn.063.s5",
       "poem": "This Time, My Crack",
       "line": "And in this time,",
-      "closeness": 0.4764
+      "closeness": 0.4768
      }
     ]
    },
@@ -689,46 +818,46 @@
       "stanza": "sfr.canticle.22.s1",
       "poem": "The Library’s Glow",
       "line": "The small-town library",
-      "closeness": 0.6168
+      "closeness": 0.6146
      },
      {
       "stanza": "sfr.canticle.17.s2",
       "poem": "The Rail’s Long Call",
       "line": "The call was a dare,",
-      "closeness": 0.6012
+      "closeness": 0.6027
      },
      {
       "stanza": "sfr.canticle.05.s2",
       "poem": "The Bet and the Red Devil",
       "line": "Between touchdowns and secrets,",
-      "closeness": 0.5885
+      "closeness": 0.587
      }
     ]
    },
    "manuscript page": {
-    "images": 14,
+    "images": 25,
     "seen_most": [
      {
       "label": "menu",
-      "images": 14,
+      "images": 24,
       "aramaic_or_hebrew": null,
       "sumerian": null
      },
      {
       "label": "book jacket",
-      "images": 11,
+      "images": 20,
       "aramaic_or_hebrew": "ספרנ",
       "sumerian": null
      },
      {
       "label": "brass",
-      "images": 7,
+      "images": 12,
       "aramaic_or_hebrew": "הנחשת",
       "sumerian": null
      },
      {
       "label": "binder",
-      "images": 5,
+      "images": 7,
       "aramaic_or_hebrew": null,
       "sumerian": null
      }
@@ -738,19 +867,19 @@
       "stanza": "urn.072.s4",
       "poem": "This Shadow, My Becoming",
       "line": "The shadow is not the end,",
-      "closeness": 0.4098
+      "closeness": 0.4063
      },
      {
       "stanza": "urn.040.s2",
       "poem": "This Darkness, My Release",
       "line": "It offers no judgment,",
-      "closeness": 0.3844
+      "closeness": 0.3761
      },
      {
       "stanza": "sfr.lamentation.07.s2",
       "poem": "This Shadow, My Burden",
       "line": "This shadow doesn’t ask me",
-      "closeness": 0.3501
+      "closeness": 0.3443
      }
     ]
    }

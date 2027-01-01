@@ -156,7 +156,7 @@
    "id": "m011",
    "kind": "finding",
    "evidence": "computed",
-   "statement": "She looks before she reads: the 78 image observations are hashed before any catalogue text is written, and the learned stage refuses to run if that hash no longer matches.",
+   "statement": "She looks before she reads: the 90 image observations are hashed before any catalogue text is written, and the learned stage refuses to run if that hash no longer matches.",
    "source": "iconographia/build_corpus.mjs; data/iconographia/catalogue.json → observations_sha256",
    "tags": [
     "iconographia",
@@ -170,7 +170,7 @@
    "id": "m012",
    "kind": "finding",
    "evidence": "computed",
-   "statement": "Nearest other image from the same collection: 82% by colour, layout and edges, 74% by the vision model; chance 30%.",
+   "statement": "Nearest other image from the same collection: 83% by colour, layout and edges, 77% by the vision model; chance 28%.",
    "source": "data/iconographia/report.json → image_to_image",
    "tags": [
     "iconographia",
@@ -183,7 +183,7 @@
    "id": "m013",
    "kind": "finding",
    "evidence": "computed",
-   "statement": "Learning meaning from pixels: predicting a caption’s meaning from the image (each left out of its own training), the true caption ranks 19.5 of 78 on average; chance 39.5, her blind labels alone 43.6. Within its own collection it ranks 10.8 against chance 12.4.",
+   "statement": "Learning meaning from pixels: predicting a caption’s meaning from the image (each left out of its own training), the true caption ranks 21.4 of 90 on average; chance 45.5, her blind labels alone 50.7. Within its own collection it ranks 12.4 against chance 13.7.",
    "source": "data/iconographia/report.json → cross_modal, cross_modal_within",
    "tags": [
     "iconographia",
@@ -196,7 +196,7 @@
    "id": "m014",
    "kind": "finding",
    "evidence": "computed",
-   "statement": "E₄₇ encoding of images: meaning inside E₄₇, pixels outside. 57% of each image lies inside; the projection keeps the caption rank exactly (19.5).",
+   "statement": "E₄₇ encoding of images: meaning inside E₄₇, pixels outside. 57% of each image lies inside; the projection keeps the caption rank exactly (21.4).",
    "source": "data/iconographia/report.json → e47",
    "tags": [
     "iconographia",
@@ -222,7 +222,7 @@
    "id": "m016",
    "kind": "finding",
    "evidence": "computed",
-   "statement": "Anamnesis, kind of object (manuscript page, print or drawing, clay object, Nick’s gallery): each image held out from the prototypes, the nearest μ_c is right 88% by pixel features and 84% by the vision model; always guessing the largest kind is right 65%.",
+   "statement": "Anamnesis, kind of object (manuscript page, print or drawing, clay object, Nick’s gallery): each image held out from the prototypes, the nearest μ_c is right 86% by pixel features and 86% by the vision model; always guessing the largest kind is right 57%.",
    "source": "data/anamnesis/report.json → layers.kind",
    "tags": [
     "anamnesis",
@@ -235,7 +235,7 @@
    "id": "m017",
    "kind": "finding",
    "evidence": "computed",
-   "statement": "Anamnesis, collection: with both eyes joined, the nearest collection prototype is right 75% (majority guess 49%). Of Lucas Kilian’s 8 prints at The Met, 3 are recognised as his; the others go to Engravings (2), Jesus: Envisioned Through Time (2), Augsburg prints (1).",
+   "statement": "Anamnesis, collection: with both eyes joined, the nearest collection prototype is right 77% (majority guess 42%). Of Lucas Kilian’s 8 prints at The Met, 3 are recognised as his; the others go to Engravings (2), Jesus: Envisioned Through Time (2), Augsburg prints (1).",
    "source": "data/anamnesis/report.json → layers.collection",
    "tags": [
     "anamnesis",
@@ -246,10 +246,10 @@
   },
   {
    "id": "m018",
-   "kind": "open",
+   "kind": "finding",
    "evidence": "computed",
-   "statement": "Anamnesis inside Clm 4585: pixel prototypes place a page in the right part of the manuscript 71% of the time (majority 43%), and all six pages of folios 114–119 with the Passio of Kilian. But the scans differ in tone (some grey photographs, some high-contrast), so this may be the imaging, not the hand. Untested until pages of one imaging campaign are compared.",
-   "source": "data/anamnesis/report.json → layers.clm4585_section",
+   "statement": "Anamnesis inside Clm 4585: pixel prototypes place a page in the right part of the manuscript 88% of the time (largest group 48%), 11 of the 12 pages of folios 114–119 with the Passio of Kilian among them. Scans of two kinds could have decided this, grey photographs and high-contrast pages, so the test was repeated on the high-contrast pages alone: 95% by pixels, 67% by the vision model, against 57% for the largest group. Which difference on the page she uses (hand, ink, layout or quire) is not yet tested.",
+   "source": "data/anamnesis/report.json → layers.clm4585_section, layers.clm4585_same_imaging",
    "tags": [
     "anamnesis",
     "clm 4585",

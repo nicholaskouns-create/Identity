@@ -1,7 +1,7 @@
 {
  "blind": {
   "model": "MobileNet v2 (ImageNet-1k): it names everyday objects, not iconographic subjects",
-  "images": 78,
+  "images": 90,
   "by_collection": {
    "Engravings (Heckenauer and contemporaries)": {
     "images": 38,
@@ -20,7 +20,7 @@
     "any_label_in_catalogue": 5
    },
    "Clm 4585, Vitae et passiones sanctorum (BSB)": {
-    "images": 15,
+    "images": 27,
     "any_label_in_catalogue": 0
    },
    "Portrait of Lucas Kilian (HAB)": {
@@ -39,19 +39,19 @@
   "most_seen": [
    [
     "book jacket",
-    43
+    52
+   ],
+   [
+    "brass",
+    29
    ],
    [
     "comic book",
     24
    ],
    [
-    "brass",
-    24
-   ],
-   [
     "menu",
-    14
+    24
    ],
    [
     "shield",
@@ -62,49 +62,49 @@
     11
    ],
    [
+    "web site",
+    10
+   ],
+   [
     "sundial",
     8
+   ],
+   [
+    "binder",
+    8
+   ],
+   [
+    "envelope",
+    7
    ],
    [
     "fire screen",
     6
    ],
    [
-    "web site",
-    6
-   ],
-   [
-    "binder",
-    6
-   ],
-   [
     "buckle",
     5
-   ],
-   [
-    "tray",
-    4
    ]
   ]
  },
  "image_to_image": {
   "question": "nearest other image from the same collection",
   "pixel_48": {
-   "same": 0.8205,
-   "chance": 0.2974
+   "same": 0.8333,
+   "chance": 0.2844
   },
   "layout_16": {
-   "same": 0.7436,
-   "chance": 0.2974
+   "same": 0.7667,
+   "chance": 0.2844
   },
   "mobilenet": {
-   "same": 0.7436,
-   "chance": 0.2974
+   "same": 0.7667,
+   "chance": 0.2844
   }
  },
  "image_to_poem": {
-  "images": 78,
-  "mean_shared_in_top_10": 0.1667,
+  "images": 90,
+  "mean_shared_in_top_10": 0.1778,
   "chance": 0.1082,
   "note": "Top 10 stanzas found from the blind labels, and from the catalogue text; how many of them are the same."
  },
@@ -118,13 +118,13 @@
   "note": "How often two instruments choose the same best image for a poem. Frequency: shared rare words with the catalogue text. Neural: her encoder. Spectral: motif weights after anchored contraction on the poems’ motif graph."
  },
  "symbols": {
-  "distinct": 57,
-  "with_an_aramaic_or_hebrew_equivalent": 21,
+  "distinct": 59,
+  "with_an_aramaic_or_hebrew_equivalent": 22,
   "with_a_sumerian_equivalent": 8
  },
  "curiosity": {
-  "nodes": 694,
-  "edges": 860,
+  "nodes": 708,
+  "edges": 896,
   "discoveries": 6,
   "note": "Mnemosyne’s explore(): the ten least-connected nodes look for partners by shared words."
  },
@@ -278,35 +278,35 @@
  },
  "cross_modal_within": {
   "task": "the same ranking, among captions of the image's own collection only: does she tell one engraving from another, or only engravings from the rest?",
-  "chance_rank": 12.4487,
-  "learned_rank": 10.8462,
-  "blind_labels_rank": 13.6795
+  "chance_rank": 13.6556,
+  "learned_rank": 12.3889,
+  "blind_labels_rank": 15.2444
  },
  "cross_modal": {
-  "images": 78,
-  "task": "for each image, rank all 78 captions by closeness to what she predicts from its pixels (left out of her training); rank 1 is its own caption",
-  "chance_rank": 39.5,
-  "blind_labels_rank": 43.5513,
-  "learned_rank": 19.4615,
+  "images": 90,
+  "task": "for each image, rank all 90 captions by closeness to what she predicts from its pixels (left out of her training); rank 1 is its own caption",
+  "chance_rank": 45.5,
+  "blind_labels_rank": 50.6778,
+  "learned_rank": 21.4222,
   "learned_top1": 0
  },
  "e47": {
   "encoding": "x = lift(ŷ) + ½·Σₖ pixelₖ·COMPLEMENT[k]: the meaning she predicts from the pixels lies in E₄₇, the 48 pixel features (colour, layout, edges) in 48 of the 78 directions outside it",
   "mean_share_in_E47": 0.5714,
-  "caption_rank_full": 19.4615,
-  "caption_rank_projected": 19.4615,
-  "caption_rank_outside": 41.0128,
+  "caption_rank_full": 21.4222,
+  "caption_rank_projected": 21.4222,
+  "caption_rank_outside": 49.9,
   "same_collection_full": {
-   "same": 0.8077,
-   "chance": 0.2974
+   "same": 0.8333,
+   "chance": 0.2844
   },
   "same_collection_projected": {
-   "same": 0.7692,
-   "chance": 0.2974
+   "same": 0.7778,
+   "chance": 0.2844
   },
   "same_collection_outside": {
-   "same": 0.8205,
-   "chance": 0.2974
+   "same": 0.8333,
+   "chance": 0.2844
   }
  }
 }
