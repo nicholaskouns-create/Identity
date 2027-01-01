@@ -33,6 +33,8 @@ Each walk starts at the selected publication. The frontier contains links from v
 
 Rebuilt by Claude after the library grew to 44,087 passages with the Bibliotheca's Talmud, Sumerian literature and lexicons. Talmud passages are grouped as one source per chapter. The script and method are unchanged. Held-out sources: 205. First and top ten out of 205: words 175 and 198, characters 168 and 194, SVD topics 158 and 199, See encoder 175 and 201, learned combination 181 and 203, random 1 and 6. URL pairs out of 79: words 47, characters 41, SVD topics 29, See encoder 44, learned combination 40, fusion 48, random 1. The table above is the first build, on 29,486 passages.
 
+Rebuilt a second time the same day after her search model was retrained on the full library: See encoder 187 first and 200 in the top ten, learned combination 181 and 201, words 175 and 198, random 1 and 6, out of 205 held-out sources. URL pairs: words 47, See encoder 43, learned combination 39, fusion 45, random 1.
+
 ## Reproduce
 
 From the Identity root, with NumPy and scikit-learn installed, run

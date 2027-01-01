@@ -1,56 +1,77 @@
 {
  "corpus": {
   "passages": 44087,
-  "encoder_tested_on": 29486,
+  "encoder_tested_on": 44087,
   "characters": 18069154,
   "pages": 460,
   "sources": 1678
  },
  "encoder": {
   "dimensions": 47,
-  "passages": 29486,
-  "held_out_passages": 2948,
-  "blend_weight": 2,
+  "passages": 44087,
+  "held_out_passages": 4408,
+  "blend_weight": 0.5,
   "sentence_queries": {
-   "queries": 768,
+   "queries": 1380,
    "keyword_bm25": {
-    "recall@1": 0.1133,
-    "recall@5": 0.2018,
-    "recall@10": 0.2474,
-    "mrr@10": 0.1517
+    "recall@1": 0.1514,
+    "recall@5": 0.2804,
+    "recall@10": 0.3217,
+    "mrr@10": 0.2055
    },
    "learned_encoder": {
-    "recall@1": 0.0664,
-    "recall@5": 0.1732,
-    "recall@10": 0.2253,
-    "mrr@10": 0.1101
+    "recall@1": 0.0746,
+    "recall@5": 0.1616,
+    "recall@10": 0.2094,
+    "mrr@10": 0.1115
    },
    "blend": {
-    "recall@1": 0.1146,
-    "recall@5": 0.2161,
-    "recall@10": 0.2865,
-    "mrr@10": 0.1585
+    "recall@1": 0.1493,
+    "recall@5": 0.2819,
+    "recall@10": 0.3348,
+    "mrr@10": 0.2069
    }
   },
   "heading_queries_body_only": {
-   "queries": 1100,
+   "queries": 1833,
    "keyword_bm25": {
-    "recall@1": 0.4264,
-    "recall@5": 0.5145,
-    "recall@10": 0.54,
-    "mrr@10": 0.4626
+    "recall@1": 0.2531,
+    "recall@5": 0.3175,
+    "recall@10": 0.3448,
+    "mrr@10": 0.2817
    },
    "learned_encoder": {
-    "recall@1": 0.3518,
-    "recall@5": 0.5255,
-    "recall@10": 0.5936,
-    "mrr@10": 0.4252
+    "recall@1": 0.2144,
+    "recall@5": 0.3279,
+    "recall@10": 0.377,
+    "mrr@10": 0.2635
    },
    "blend": {
-    "recall@1": 0.4227,
-    "recall@5": 0.5618,
-    "recall@10": 0.6227,
-    "mrr@10": 0.4824
+    "recall@1": 0.2646,
+    "recall@5": 0.3361,
+    "recall@10": 0.3595,
+    "mrr@10": 0.2951
+   }
+  },
+  "fair_comparison": {
+   "note": "Sentence queries on passages held out of both the previous and this model, top-ten recall with the encoder alone.",
+   "previous_model": {
+    "site": 0.146,
+    "talmud": 0.1,
+    "sumerian": 0.045,
+    "lexicon": 0.167
+   },
+   "this_model": {
+    "site": 0.146,
+    "talmud": 0.228,
+    "sumerian": 0.155,
+    "lexicon": 0.222
+   },
+   "queries": {
+    "site": 137,
+    "talmud": 1030,
+    "sumerian": 155,
+    "lexicon": 72
    }
   }
  },

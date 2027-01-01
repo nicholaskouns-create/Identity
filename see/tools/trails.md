@@ -16,3 +16,6 @@ For each multi-passage section, use up to nine opening content tokens from the f
 The final test measures a top-ten section match among all other indexed passages. The original score, keyword score and learned score see the same candidates without a per-page cap. Refitted on 1 January 2027 after the library grew to 29,486 passages: counts were 64, 49 and 69 respectively on 189 queries (first fit, on 8,614 passages: 73, 48 and 75 on 161). The small difference does not establish a general search improvement. This test differs from the original heading benchmark.
 
 The browser offers one same-source and one different-source suggestion when available. It requires shared terms in actual passage bodies, excluding generic and frequent terms. The different-source option requires at least two. These links are prompts for comparison. They do not establish equivalence, corroboration or shared historical identity. No cross-source relevance labels were used. Existing Ask rankings and language model weights remain unchanged.
+
+
+Refitted again on 1 January 2027 after her search model was retrained on all 44,087 passages: 61, 48 and 56 for the original, keyword and learned scores on 189 queries.
