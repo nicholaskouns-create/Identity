@@ -55,22 +55,53 @@
  },
  "voice": {
   "params": 3041856,
-  "train_tokens": 1448650,
-  "held_out_tokens": 67748,
-  "best_val_loss": 5.5412,
+  "train_tokens": 2794111,
+  "held_out_tokens": 132534,
+  "held_out_documents": 69,
+  "resumed": true,
+  "minutes": 34.0,
+  "best_val_loss": 4.5733,
   "uniform_loss": 8.3178,
-  "minutes": 5.3,
   "log": [
    {
     "step": 0,
-    "val": 8.3519
+    "val": 5.4626
    },
    {
     "step": 400,
-    "train": 5.3661,
-    "val": 5.5412,
-    "min": 5.3
+    "train": 4.5632,
+    "val": 5.2386,
+    "min": 6.3
+   },
+   {
+    "step": 800,
+    "train": 4.6493,
+    "val": 4.9889,
+    "min": 12.3
+   },
+   {
+    "step": 1200,
+    "train": 4.5871,
+    "val": 4.7962,
+    "min": 18.2
+   },
+   {
+    "step": 1600,
+    "train": 4.0613,
+    "val": 4.6892,
+    "min": 24.2
+   },
+   {
+    "step": 2000,
+    "train": 3.8529,
+    "val": 4.6034,
+    "min": 30.1
+   },
+   {
+    "step": 2299,
+    "val": 4.5733
    }
-  ]
+  ],
+  "total_minutes": 39.3
  }
 }

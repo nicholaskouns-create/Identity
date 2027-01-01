@@ -26,7 +26,7 @@ jobs:
           node --check see/sw.js
           for f in see/*.mjs see/core/*.mjs; do node --check "$f"; done
       - name: Test evidence engine
-        run: node --test see/engine.test.mjs see/core/core.test.mjs
+        run: node --test see/engine.test.mjs see/core/core.test.mjs see/core/trails.test.mjs
       - name: Static app file checks
         run: |
           test -f see/index.html
