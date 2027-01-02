@@ -287,5 +287,5 @@ for name,S in [('A',+A),('B',+B)]:
 33      0.003968635  0.000690851   6.14097e−6   1.06901e−6
 65      0.005649586  0.000700745   9.02638e−6   1.11958e−6
 129     0.007917090  0.000697061   1.26152e−5   1.11071e−6</pre><p>Both raw singular values increase, while normalized values decline from 65 to 129 observations. This is a numerical example, not a globally optimal design. Reproduce using the rates from <a href="coherence_samples.py">the committed sampling script</a> and NumPy: for each N in (9,17,33,65,129), compute V=np.exp(-2*np.linspace(0,2,N)[:,None]*a), then s=np.linalg.svd(V,compute_uv=False)[-1]; report s and s/np.sqrt(N). Analytic proof and CPU numerical experiment; no compiler or quantum hardware result.</p></section>
-</main></html>
+<p><a href="https://nicholaskouns-create.github.io/Identity/site/proof/lean-coq/#hermitian-bridge">E₄₇ · Hermitian norm bridge and Lie algebra</a> · Analytic extension, executed Python regression and retained inverse-metric failure; compiler bridge pending.</p></main></html>
 <aside style="padding:1rem;margin:1rem auto;max-width:72ch"><a href="https://nicholaskouns-create.github.io/Identity/leri/apotheosis/tail-of-truth/">The Invariant Truth of Recursive Transformation</a> · Twenty-domain companion proof and reproducible evidence.</aside>
