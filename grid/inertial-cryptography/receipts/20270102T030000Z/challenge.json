@@ -1,0 +1,1 @@
+{"cadence_seconds":3600,"issued":"2027-01-02T01:57:52Z","mode":"prospective","nonce":"6e2af6488a65110d39aa9670b6232aba1ba0445cf3ed078cde0a5921b33692ca","regions":["CAL","CAR","CENT","FLA","MIDA","MIDW","NE","NW","NY","SE","SW","TEN","TEX"],"regularizer_kw2":"1","rows":7,"schema":"inertial-grid-v1","source":"EIA-930 aggregate regions","target":"2027-01-02T03:00:00Z"}
